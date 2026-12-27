@@ -44,12 +44,12 @@
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; color: #334155; }
     .req { color: #dc2626; }
-    input[type="text"], input[type="tel"], input[type="date"], input[type="email"], input[type="password"], select, textarea {
+    input[type="text"], input[type="tel"], input[type="date"], input[type="email"], input[type="password"], select {
       width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
       font-size: 0.92rem; background: #fff; color: var(--ink);
     }
     input[readonly] { background: #e2e8f0; color: #475569; cursor: default; }
-    input[type="file"] { width: 100%; padding: 8px; border: 1px dashed #94a3b8; border-radius: 10px; background: #f8fafc; font-size: 0.85rem; }
+    input[type="file"] { width: 100%; padding: 8px; border: 1px dashed #94a3b8; border-radius: 10px; background: #f8fafc; font-size: 0.84rem; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
     .avatar-row { display: flex; align-items: center; gap: 12px; }
@@ -58,12 +58,12 @@
       border: 2px solid #cbd5e1; background: #e2e8f0; flex-shrink: 0;
     }
 
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-    .auth-tab {
-      padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc;
-      font-weight: 700; font-size: 0.88rem; cursor: pointer; color: #475569;
+    .auth-tabs, .main-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .auth-tab, .main-tab {
+      padding: 11px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer; color: #475569;
     }
-    .auth-tab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .auth-tab.active, .main-tab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
 
     .link-row { display: flex; justify-content: flex-end; margin: -6px 0 14px; }
     .link-btn {
@@ -74,7 +74,7 @@
 
     .mgr-bar {
       background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 14px;
-      padding: 12px 16px; margin-bottom: 16px; display: none;
+      padding: 12px 16px; margin-bottom: 14px; display: none;
       justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
     .mgr-bar-info { font-size: 0.86rem; color: #065f46; }
@@ -86,10 +86,6 @@
     .player-box {
       background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
       padding: 14px; margin-bottom: 14px;
-    }
-    .preview-img {
-      max-height: 180px; border-radius: 10px; border: 1px solid var(--border);
-      margin-top: 8px; display: none; object-fit: contain; background: #fff;
     }
     .hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
@@ -108,20 +104,45 @@
     .success-card { text-align: center; padding: 30px 20px; display: none; }
     .success-card h2 { color: var(--green-dark); margin: 10px 0 8px; }
     .btn-back {
-      display: inline-block; margin-top: 16px; padding: 10px 20px; border-radius: 10px;
-      background: #0f172a; color: #fff; text-decoration: none; font-weight: 700; font-size: 0.9rem;
+      display: inline-block; padding: 10px 18px; border-radius: 10px;
+      background: #0f172a; color: #fff; text-decoration: none; font-weight: 700; font-size: 0.88rem;
+      border: none; cursor: pointer;
     }
 
-    @media (max-width: 560px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    /* การ์ดทีมของฉัน */
+    .team-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(15,23,42,0.04);
     }
+    .team-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .team-code { font-weight: 800; color: #059669; font-size: 0.95rem; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .b-wait { background: #fef3c7; color: #92400e; }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-err { background: #fee2e2; color: #991b1b; }
+    .b-gray { background: #f1f5f9; color: #475569; }
+    .note-box {
+      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+      border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; margin: 10px 0;
+    }
+    .slip-box {
+      margin-top: 12px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0;
+      border-radius: 12px;
+    }
+    .btn-slip {
+      margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 10px;
+      background: #059669; color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn-slip:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
 <header class="topbar">
   <a href="./public.html" id="backLink">← กลับหน้ารายการแข่งขัน</a>
-  <span style="font-size:0.82rem; color:#64748b; font-weight:700;">แบบฟอร์มสมัครออนไลน์</span>
+  <span style="font-size:0.82rem; color:#64748b; font-weight:700;">ระบบสมัครแข่งขันออนไลน์</span>
 </header>
 
 <main class="wrap">
@@ -132,15 +153,19 @@
 
   <div id="alertBox" class="alert"></div>
 
-  <!-- แถบสถานะผู้จัดการทีมเมื่อล็อกอินแล้ว -->
+  <!-- แถบสถานะผู้จัดการทีม -->
   <div id="mgrBar" class="mgr-bar">
-    <div class="mgr-bar-info">
-      👤 ผู้จัดการทีม: <b id="mgrEmail">-</b>
-    </div>
+    <div class="mgr-bar-info">👤 ผู้จัดการทีม: <b id="mgrEmail">-</b></div>
     <button type="button" class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>
   </div>
 
-  <!-- กล่องเข้าสู่ระบบ / สมัครใหม่ / ลืมรหัสผ่าน / ตั้งรหัสใหม่ -->
+  <!-- แท็บหลัก (แสดงหลังล็อกอิน) -->
+  <div id="mainTabs" class="main-tabs" style="display:none;">
+    <button type="button" id="mTabReg" class="main-tab active" onclick="setMainTab('reg')">📝 สมัครทีมใหม่</button>
+    <button type="button" id="mTabMy" class="main-tab" onclick="setMainTab('my')">📋 ทีมของฉัน / แนบสลิป</button>
+  </div>
+
+  <!-- กล่องล็อกอิน / สมัคร / ลืมรหัส -->
   <div id="authCard" class="card">
     <div class="section-title" id="authTitle">🔐 ยืนยันตัวตนผู้จัดการทีมก่อนสมัครแข่งขัน</div>
 
@@ -149,7 +174,6 @@
       <button type="button" id="tabSignup" class="auth-tab" onclick="setAuthView('signup')">สมัครผู้จัดการทีมใหม่</button>
     </div>
 
-    <!-- 1) เข้าสู่ระบบ -->
     <form id="loginForm" onsubmit="handleLogin(event)">
       <div class="form-group">
         <label for="loginIdentifier">อีเมล หรือ เบอร์โทรศัพท์ <span class="req">*</span></label>
@@ -165,7 +189,6 @@
       <button type="submit" id="loginBtn" class="btn-submit">เข้าสู่ระบบผู้จัดการทีม</button>
     </form>
 
-    <!-- 2) สมัครผู้จัดการทีมใหม่ -->
     <form id="signupForm" onsubmit="handleSignup(event)" style="display:none;">
       <div class="grid-2">
         <div class="form-group">
@@ -188,11 +211,8 @@
       <button type="submit" id="signupBtn" class="btn-submit">สมัครบัญชีผู้จัดการทีม</button>
     </form>
 
-    <!-- 3) ลืมรหัสผ่าน -->
     <form id="forgotForm" onsubmit="handleForgot(event)" style="display:none;">
-      <p class="hint" style="margin-bottom:14px; font-size:0.86rem;">
-        กรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์เปลี่ยนรหัสผ่านไปให้ทางอีเมลของคุณ
-      </p>
+      <p class="hint" style="margin-bottom:14px; font-size:0.86rem;">กรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์เปลี่ยนรหัสผ่านไปให้</p>
       <div class="form-group">
         <label for="forgotEmail">อีเมลของคุณ <span class="req">*</span></label>
         <input type="email" id="forgotEmail" required placeholder="name@example.com">
@@ -203,11 +223,7 @@
       </div>
     </form>
 
-    <!-- 4) ตั้งรหัสผ่านใหม่ -->
     <form id="resetForm" onsubmit="handleResetPassword(event)" style="display:none;">
-      <p class="hint" style="margin-bottom:14px; font-size:0.86rem; color:#0f172a;">
-        กรุณาตั้งรหัสผ่านใหม่สำหรับบัญชีของคุณ
-      </p>
       <div class="form-group">
         <label for="newPassInput">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร) <span class="req">*</span></label>
         <input type="password" id="newPassInput" required minlength="6" placeholder="••••••••">
@@ -220,7 +236,7 @@
     </form>
   </div>
 
-  <!-- ฟอร์มสมัครแข่งขัน (เหมือนหน้าแอดมิน + แนบสลิป, ไม่มีช่องหมายเหตุ) -->
+  <!-- แท็บ 1: ฟอร์มสมัครทีมใหม่ (ไม่มีช่องสลิป / ไม่มีหมายเหตุ) -->
   <form id="regForm" onsubmit="handleSubmit(event)" style="display:none;">
     <div class="card">
       <div class="section-title">1. ประเภทการแข่งขันและข้อมูลทีม</div>
@@ -245,9 +261,8 @@
     <div class="card">
       <div class="section-title">2. ข้อมูลนักกีฬา</div>
 
-      <!-- ผู้เล่นคนที่ 1 -->
       <div class="player-box">
-        <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px; color:#0f172a;">ผู้เล่นคนที่ 1</div>
+        <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px;">ผู้เล่นคนที่ 1</div>
         <div class="form-group">
           <label for="p1Name">ชื่อ-นามสกุล (คนที่ 1) <span class="req">*</span></label>
           <input type="text" id="p1Name" required placeholder="ระบุชื่อ-นามสกุล">
@@ -269,13 +284,12 @@
         <div class="form-group" style="margin-bottom:0;">
           <label for="p1Photo">รูปนักกีฬาคนที่ 1</label>
           <div class="avatar-row">
-            <img id="p1Preview" class="avatar-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M14 54c3-11 12-16 18-16s15 5 18 16' fill='%2394a3b8'/%3E%3C/svg%3E" alt="รูปคนที่ 1">
+            <img id="p1Preview" class="avatar-preview" src="" alt="รูปคนที่ 1">
             <input type="file" id="p1Photo" accept="image/jpeg,image/png,image/webp" onchange="handleAvatar(1, this)">
           </div>
         </div>
       </div>
 
-      <!-- ผู้เล่นคนที่ 2 (เฉพาะประเภทคู่) -->
       <div class="player-box" id="p2Box" style="display:none;">
         <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px; color:#1e3a8a;">ผู้เล่นคนที่ 2 (เฉพาะประเภทคู่)</div>
         <div class="form-group">
@@ -299,34 +313,35 @@
         <div class="form-group" style="margin-bottom:0;">
           <label for="p2Photo">รูปนักกีฬาคนที่ 2</label>
           <div class="avatar-row">
-            <img id="p2Preview" class="avatar-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M14 54c3-11 12-16 18-16s15 5 18 16' fill='%2394a3b8'/%3E%3C/svg%3E" alt="รูปคนที่ 2">
+            <img id="p2Preview" class="avatar-preview" src="" alt="รูปคนที่ 2">
             <input type="file" id="p2Photo" accept="image/jpeg,image/png,image/webp" onchange="handleAvatar(2, this)">
           </div>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="section-title">3. แนบสลิปการโอนเงิน (Bucket: SLIPS)</div>
-      <div class="form-group">
-        <label for="slipFile">รูปภาพสลิปโอนเงิน (.jpg / .png / .webp ไม่เกิน 5MB)</label>
-        <input type="file" id="slipFile" accept="image/jpeg,image/png,image/webp" onchange="previewSlip(this)">
-        <div class="hint">สามารถแนบภายหลังได้ หากยังไม่ได้โอนเงินให้เว้นว่างไว้ก่อน</div>
-        <img id="slipPreview" class="preview-img" alt="ตัวอย่างสลิป">
-      </div>
-    </div>
-
-    <button type="submit" id="submitBtn" class="btn-submit">✅ ยืนยันการสมัครแข่งขัน</button>
+    <button type="submit" id="submitBtn" class="btn-submit">✅ ส่งใบสมัครเพื่อรอประเมิน</button>
+    <p class="hint" style="text-align:center; margin-top:8px;">* เมื่อเจ้าหน้าที่ประเมินผ่านแล้ว สามารถเข้ามาแนบสลิปโอนเงินได้ที่แท็บ "ทีมของฉัน"</p>
   </form>
 
+  <!-- หน้าแจ้งสมัครสำเร็จ -->
   <div id="successCard" class="card success-card">
     <div style="font-size:3rem;">🎉</div>
     <h2>ส่งใบสมัครเรียบร้อยแล้ว!</h2>
-    <p style="color:#475569; font-size:0.92rem;" id="successDetail">ข้อมูลของคุณถูกบันทึกแล้ว กรุณารอเจ้าหน้าที่ตรวจสอบ</p>
+    <p style="color:#475569; font-size:0.92rem;" id="successDetail"></p>
     <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
-      <button type="button" class="btn-back" style="background:#059669; border:none; cursor:pointer;" onclick="registerAnother()">+ สมัครทีมเพิ่ม</button>
-      <a href="./public.html" id="successBackBtn" class="btn-back">ดูรายชื่อผู้สมัคร</a>
+      <button type="button" class="btn-back" style="background:#059669;" onclick="registerAnother()">+ สมัครทีมเพิ่ม</button>
+      <button type="button" class="btn-back" onclick="setMainTab('my')">📋 ไปหน้าทีมของฉัน</button>
     </div>
+  </div>
+
+  <!-- แท็บ 2: ทีมของฉัน / เช็กผล / แนบสลิป -->
+  <div id="myTeamsSection" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div class="section-title" style="margin:0;">📋 รายการทีมที่สมัครไว้</div>
+      <button type="button" class="link-btn" onclick="loadMyTeams()">🔄 รีเฟรชสถานะ</button>
+    </div>
+    <div id="myTeamsList"></div>
   </div>
 </main>
 
@@ -337,14 +352,20 @@
   const $ = id => document.getElementById(id);
   const wanted = new URLSearchParams(location.search).get('t');
   const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M14 54c3-11 12-16 18-16s15 5 18 16' fill='%2394a3b8'/%3E%3C/svg%3E";
+  $('p1Preview').src = DEFAULT_AVATAR;
+  $('p2Preview').src = DEFAULT_AVATAR;
 
-  let categories = [], tournamentId = '', uploaded = null;
+  let categories = [], tournamentId = '';
   let currentUser = null;
+  let activeMainTab = 'reg';
   let isRecoveryMode = location.hash.includes('type=recovery');
   let avatars = { 1: '', 2: '' };
+  let shownUserId = null;
+  let eventDate = null;
 
   const cleanPhone = s => String(s || '').replace(/[^0-9]/g, '');
   const getRedirectUrl = () => location.origin + location.pathname + (tournamentId ? '?t=' + encodeURIComponent(tournamentId) : '');
+  const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
   function showAlert(msg, type = 'err') {
     const el = $('alertBox');
@@ -355,22 +376,26 @@
   }
   function hideAlert() { $('alertBox').style.display = 'none'; }
 
+  function parseDate(s) {
+    const [y, m, d] = String(s).slice(0, 10).split('-').map(Number);
+    return new Date(y, m - 1, d);
+  }
+
   function updateAge(n) {
     const dobVal = $(`p${n}Dob`).value;
     const out = $(`p${n}Age`);
     if (!dobVal) { out.value = ''; return; }
-    const dob = new Date(dobVal);
-    const today = new Date();
-    let age = today.getFullYear() - dob.getFullYear();
-    const m = today.getMonth() - dob.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+    const dob = parseDate(dobVal);
+    const ref = eventDate ? parseDate(eventDate) : new Date();
+    let age = ref.getFullYear() - dob.getFullYear();
+    const m = ref.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && ref.getDate() < dob.getDate())) age--;
     out.value = age >= 0 ? `${age} ปี` : '';
   }
 
   function resizeImage(file, maxSize = 240) {
     return new Promise((resolve, reject) => {
-      const img = new Image();
-      const url = URL.createObjectURL(file);
+      const img = new Image(), url = URL.createObjectURL(file);
       img.onload = () => {
         URL.revokeObjectURL(url);
         let w = img.width, h = img.height;
@@ -378,186 +403,165 @@
         else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
         resolve(canvas.toDataURL('image/jpeg', 0.8));
       };
-      img.onerror = reject;
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('อ่านรูปไม่ได้')); };
       img.src = url;
     });
   }
 
   async function handleAvatar(n, input) {
     const file = input.files[0];
-    if (!file) {
-      avatars[n] = '';
-      $(`p${n}Preview`).src = DEFAULT_AVATAR;
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      input.value = '';
-      return showAlert('รูปนักกีฬาต้องมีขนาดไม่เกิน 5MB');
-    }
+    avatars[n] = '';
+    $(`p${n}Preview`).src = DEFAULT_AVATAR;
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { input.value = ''; return showAlert('รูปนักกีฬาต้องมีขนาดไม่เกิน 5MB'); }
     try {
       const dataUrl = await resizeImage(file, 240);
       avatars[n] = dataUrl;
       $(`p${n}Preview`).src = dataUrl;
-    } catch {
-      showAlert('ไม่สามารถอ่านไฟล์รูปภาพได้');
-    }
+    } catch { input.value = ''; showAlert('ไม่สามารถอ่านไฟล์รูปภาพได้'); }
   }
 
   function setAuthView(view) {
     hideAlert();
     const forms = { login: 'loginForm', signup: 'signupForm', forgot: 'forgotForm', reset: 'resetForm' };
     Object.entries(forms).forEach(([k, id]) => $(id).style.display = k === view ? 'block' : 'none');
-
     const showTabs = view === 'login' || view === 'signup';
     $('authTabs').style.display = showTabs ? 'grid' : 'none';
     $('tabLogin').classList.toggle('active', view === 'login');
     $('tabSignup').classList.toggle('active', view === 'signup');
-    $('authTitle').textContent = view === 'reset'
-      ? '🔑 ตั้งรหัสผ่านใหม่'
-      : '🔐 ยืนยันตัวตนผู้จัดการทีมก่อนสมัครแข่งขัน';
+    $('authTitle').textContent = view === 'reset' ? '🔑 ตั้งรหัสผ่านใหม่' : '🔐 ยืนยันตัวตนผู้จัดการทีมก่อนสมัครแข่งขัน';
+  }
+
+  function setMainTab(tab) {
+    hideAlert();
+    activeMainTab = tab;
+    $('mTabReg').classList.toggle('active', tab === 'reg');
+    $('mTabMy').classList.toggle('active', tab === 'my');
+    $('successCard').style.display = 'none';
+    $('regForm').style.display = tab === 'reg' ? 'block' : 'none';
+    $('myTeamsSection').style.display = tab === 'my' ? 'block' : 'none';
+    if (tab === 'my') loadMyTeams();
   }
 
   function applyAuthUI(user) {
     currentUser = user || null;
+    const hideMain = () => ['mgrBar', 'mainTabs', 'regForm', 'myTeamsSection', 'successCard']
+      .forEach(id => $(id).style.display = 'none');
+
     if (isRecoveryMode) {
-      $('mgrBar').style.display = 'none';
-      $('regForm').style.display = 'none';
-      $('successCard').style.display = 'none';
+      shownUserId = null;
+      hideMain();
       $('authCard').style.display = 'block';
       setAuthView('reset');
       return;
     }
-    if (currentUser) {
-      const meta = currentUser.user_metadata || {};
-      $('mgrEmail').textContent = (meta.full_name ? meta.full_name + ' • ' : '') + currentUser.email;
-      $('mgrBar').style.display = 'flex';
-      $('authCard').style.display = 'none';
-      if ($('successCard').style.display !== 'block') $('regForm').style.display = 'block';
-      if (meta.phone && !$('phoneInput').value) $('phoneInput').value = meta.phone;
-    } else {
-      $('mgrBar').style.display = 'none';
+    if (!currentUser) {
+      if (shownUserId) { // เพิ่งออกจากระบบ ล้างข้อมูลเดิม
+        shownUserId = null;
+        activeMainTab = 'reg';
+        resetRegForm();
+        $('myTeamsList').innerHTML = '';
+      }
+      hideMain();
       $('authCard').style.display = 'block';
-      $('regForm').style.display = 'none';
-      $('successCard').style.display = 'none';
+      return;
+    }
+    const meta = currentUser.user_metadata || {};
+    $('mgrEmail').textContent = (meta.full_name ? meta.full_name + ' • ' : '') + currentUser.email;
+    $('mgrBar').style.display = 'flex';
+    $('mainTabs').style.display = 'grid';
+    $('authCard').style.display = 'none';
+    if (meta.phone && !$('phoneInput').value) $('phoneInput').value = meta.phone;
+    // สลับหน้าเฉพาะตอนเปลี่ยนผู้ใช้ ไม่ใช่ทุกครั้งที่ session ต่ออายุ
+    if (shownUserId !== currentUser.id) {
+      shownUserId = currentUser.id;
+      setMainTab(activeMainTab);
     }
   }
 
   async function handleLogin(e) {
-    e.preventDefault();
-    hideAlert();
-    const btn = $('loginBtn');
-    btn.disabled = true; btn.textContent = '⏳ กำลังเข้าสู่ระบบ...';
+    e.preventDefault(); hideAlert();
+    const btn = $('loginBtn'); btn.disabled = true; btn.textContent = '⏳ กำลังเข้าสู่ระบบ...';
     try {
-      const identifier = $('loginIdentifier').value.trim();
-      const password = $('loginPass').value;
+      const identifier = $('loginIdentifier').value.trim(), password = $('loginPass').value;
       let loginEmail = identifier.toLowerCase();
-
       if (!identifier.includes('@')) {
-        const { data: resolved, error: resErr } = await sb.rpc('resolve_login_email', { p_identifier: identifier });
+        const { data: resolved, error: resErr } = await sb.rpc('resolve_login_email', { p_identifier: cleanPhone(identifier) });
         if (resErr) throw resErr;
         if (!resolved) throw new Error('ไม่พบบัญชีผู้ใช้จากเบอร์โทรศัพท์นี้');
         loginEmail = resolved;
       }
-
       const { data, error } = await sb.auth.signInWithPassword({ email: loginEmail, password });
       if (error) {
-        if (String(error.message).toLowerCase().includes('email not confirmed')) {
+        if (String(error.message).toLowerCase().includes('email not confirmed'))
           throw new Error('บัญชียังไม่ได้ยืนยันอีเมล กรุณาเปิดอีเมลแล้วกดลิงก์ยืนยันก่อนเข้าสู่ระบบ');
-        }
         throw new Error('อีเมล/เบอร์โทร หรือรหัสผ่านไม่ถูกต้อง');
       }
       applyAuthUI(data.user);
-    } catch (err) {
-      showAlert(err.message || String(err));
-    } finally {
-      btn.disabled = false; btn.textContent = 'เข้าสู่ระบบผู้จัดการทีม';
-    }
+    } catch (err) { showAlert(err.message || String(err)); }
+    finally { btn.disabled = false; btn.textContent = 'เข้าสู่ระบบผู้จัดการทีม'; }
   }
 
   async function handleSignup(e) {
-    e.preventDefault();
-    hideAlert();
-    const btn = $('signupBtn');
-    btn.disabled = true; btn.textContent = '⏳ กำลังสมัครบัญชี...';
+    e.preventDefault(); hideAlert();
+    const btn = $('signupBtn'); btn.disabled = true; btn.textContent = '⏳ กำลังสมัครบัญชี...';
     try {
       const full_name = $('mgrNameInput').value.trim();
       const phone = cleanPhone($('mgrPhoneInput').value);
       const email = $('signupEmail').value.trim().toLowerCase();
       const password = $('signupPass').value;
-
       if (phone.length < 9 || phone.length > 10) throw new Error('กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง (9-10 หลัก)');
-
       const { data: chk, error: chkErr } = await sb.rpc('check_manager_availability', { p_email: email, p_phone: phone });
       if (chkErr) throw chkErr;
       if (chk?.email_used) throw new Error('อีเมลนี้ถูกใช้สมัครไปแล้ว กรุณาเข้าสู่ระบบแทน');
       if (chk?.phone_used) throw new Error('เบอร์โทรศัพท์นี้ถูกใช้สมัครไปแล้ว กรุณาเข้าสู่ระบบแทน');
 
       const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: getRedirectUrl(),
-          data: { full_name, phone, role: 'MANAGER' }
-        }
+        email, password,
+        options: { emailRedirectTo: getRedirectUrl(), data: { full_name, phone, role: 'MANAGER' } }
       });
       if (error) throw error;
-
-      if (data.session) {
-        applyAuthUI(data.user);
-        showAlert('สมัครบัญชีผู้จัดการทีมเรียบร้อยแล้ว', 'ok');
-      } else {
-        setAuthView('login');
-        $('loginIdentifier').value = email;
+      if (data.session) { applyAuthUI(data.user); showAlert('สมัครบัญชีผู้จัดการทีมเรียบร้อยแล้ว', 'ok'); }
+      else {
+        setAuthView('login'); $('loginIdentifier').value = email;
         showAlert('ส่งลิงก์ยืนยันไปที่อีเมล ' + email + ' แล้ว กรุณาเปิดอีเมลและกดลิงก์ยืนยันเพื่อเข้าสู่ระบบทันที', 'ok');
       }
-    } catch (err) {
-      showAlert(err.message || String(err));
-    } finally {
-      btn.disabled = false; btn.textContent = 'สมัครบัญชีผู้จัดการทีม';
-    }
+    } catch (err) { showAlert(err.message || String(err)); }
+    finally { btn.disabled = false; btn.textContent = 'สมัครบัญชีผู้จัดการทีม'; }
   }
 
   async function handleForgot(e) {
-    e.preventDefault();
-    hideAlert();
-    const btn = $('forgotBtn');
-    btn.disabled = true; btn.textContent = '⏳ กำลังส่งลิงก์...';
+    e.preventDefault(); hideAlert();
+    const btn = $('forgotBtn'); btn.disabled = true; btn.textContent = '⏳ กำลังส่งลิงก์...';
     try {
       const email = $('forgotEmail').value.trim().toLowerCase();
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: getRedirectUrl() });
       if (error) throw error;
       showAlert('ส่งลิงก์เปลี่ยนรหัสผ่านไปที่อีเมล ' + email + ' แล้ว กรุณาเปิดอีเมลแล้วกดลิงก์เพื่อตั้งรหัสผ่านใหม่', 'ok');
-    } catch (err) {
-      showAlert('ส่งลิงก์ไม่สำเร็จ: ' + (err.message || String(err)));
-    } finally {
-      btn.disabled = false; btn.textContent = 'ส่งลิงก์เปลี่ยนรหัสผ่านไปที่อีเมล';
-    }
+    } catch (err) { showAlert('ส่งลิงก์ไม่สำเร็จ: ' + (err.message || String(err))); }
+    finally { btn.disabled = false; btn.textContent = 'ส่งลิงก์เปลี่ยนรหัสผ่านไปที่อีเมล'; }
   }
 
   async function handleResetPassword(e) {
-    e.preventDefault();
-    hideAlert();
-    const p1 = $('newPassInput').value;
-    const p2 = $('confirmPassInput').value;
+    e.preventDefault(); hideAlert();
+    const p1 = $('newPassInput').value, p2 = $('confirmPassInput').value;
     if (p1 !== p2) return showAlert('รหัสผ่านใหม่ทั้ง 2 ช่องไม่ตรงกัน');
-
-    const btn = $('resetBtn');
-    btn.disabled = true; btn.textContent = '⏳ กำลังบันทึกรหัสผ่านใหม่...';
+    const btn = $('resetBtn'); btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...';
     try {
       const { data, error } = await sb.auth.updateUser({ password: p1 });
       if (error) throw error;
       isRecoveryMode = false;
       history.replaceState(null, '', location.pathname + location.search);
       applyAuthUI(data.user);
-      showAlert('เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้ว! พร้อมสมัครแข่งขันได้เลย', 'ok');
-    } catch (err) {
-      showAlert('เปลี่ยนรหัสผ่านไม่สำเร็จ: ' + (err.message || String(err)));
-    } finally {
-      btn.disabled = false; btn.textContent = '🔑 บันทึกรหัสผ่านใหม่';
-    }
+      showAlert('เปลี่ยนรหัสผ่านใหม่เรียบร้อยแล้ว!', 'ok');
+    } catch (err) { showAlert('เปลี่ยนรหัสผ่านไม่สำเร็จ: ' + (err.message || String(err))); }
+    finally { btn.disabled = false; btn.textContent = '🔑 บันทึกรหัสผ่านใหม่'; }
   }
 
   async function handleLogout() {
@@ -568,14 +572,94 @@
     showAlert('ออกจากระบบแล้ว', 'ok');
   }
 
-  function previewSlip(input) {
-    const img = $('slipPreview'), file = input.files[0];
-    uploaded = null;
-    img.style.display = 'none';
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { input.value = ''; return showAlert('ไฟล์สลิปต้องไม่เกิน 5MB'); }
-    img.src = URL.createObjectURL(file);
-    img.style.display = 'block';
+  async function loadMyTeams() {
+    if (!currentUser) return;
+    const box = $('myTeamsList');
+    box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">กำลังโหลดข้อมูลทีมของคุณ...</div>';
+    try {
+      const { data, error } = await sb.from('teams')
+        .select('id, tournament_id, team_code, team_name, club_name, verify_status, payment_status, slip_path, admin_note, categories(name, code), players(full_name, nickname, player_no)')
+        .eq('created_by', currentUser.id)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+
+      if (!data.length) {
+        box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">ยังไม่มีทีมที่สมัครไว้ กดแท็บ "📝 สมัครทีมใหม่" ได้เลยครับ</div>';
+        return;
+      }
+
+      box.innerHTML = data.map(t => {
+        const players = (t.players || []).sort((a,b) => (a.player_no||0) - (b.player_no||0))
+          .map(p => esc(p.full_name) + (p.nickname ? ` (${esc(p.nickname)})` : '')).join(' / ');
+
+        const vBadge = t.verify_status === 'VERIFIED'
+          ? '<span class="badge b-ok">✅ ผ่านการประเมิน</span>'
+          : t.verify_status === 'REJECTED'
+          ? '<span class="badge b-err">❌ ไม่ผ่านการประเมิน</span>'
+          : '<span class="badge b-wait">⏳ รอแอดมินประเมิน</span>';
+
+        const pBadge = t.payment_status === 'PAID'
+          ? '<span class="badge b-ok">💚 ชำระเงินแล้ว</span>'
+          : t.payment_status === 'PENDING_VERIFY'
+          ? '<span class="badge b-wait">🟡 ส่งสลิปแล้ว รอตรวจยอด</span>'
+          : '<span class="badge b-gray">⚪ ยังไม่ชำระเงิน</span>';
+
+        const noteHtml = t.admin_note
+          ? `<div class="note-box">💬 <b>หมายเหตุจากแอดมิน:</b> ${esc(t.admin_note)}</div>` : '';
+
+        const canAttachSlip = t.verify_status === 'VERIFIED' && t.payment_status !== 'PAID';
+        const slipHtml = canAttachSlip ? `
+          <div class="slip-box">
+            <label for="slip_${t.id}" style="color:#065f46;">💳 แนบสลิปการโอนเงิน ${t.payment_status === 'PENDING_VERIFY' ? '(ส่งใหม่เพื่อแทนที่ของเดิมได้)' : ''}</label>
+            <input type="file" id="slip_${t.id}" accept="image/jpeg,image/png,image/webp">
+            <button type="button" class="btn-slip" id="btnSlip_${t.id}" onclick="uploadTeamSlip('${t.id}', '${t.tournament_id}')">
+              📤 ${t.payment_status === 'PENDING_VERIFY' ? 'ส่งสลิปใหม่' : 'ยืนยันส่งสลิปโอนเงิน'}
+            </button>
+          </div>` : '';
+
+        return `
+          <div class="team-card">
+            <div class="team-top">
+              <div>
+                <div class="team-code">${esc(t.team_code)} • ${esc(t.categories?.name || '')}</div>
+                <div style="font-weight:700; font-size:0.95rem;">${esc(t.team_name)}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">${vBadge}${pBadge}</div>
+            </div>
+            <div style="font-size:0.84rem; color:#475569;">🏸 นักกีฬา: ${players || '-'}</div>
+            ${noteHtml}
+            ${slipHtml}
+          </div>`;
+      }).join('');
+    } catch (err) {
+      box.innerHTML = `<div class="card" style="color:#dc2626;">โหลดข้อมูลไม่สำเร็จ: ${esc(err.message)}</div>`;
+    }
+  }
+
+  async function uploadTeamSlip(teamId, tId) {
+    hideAlert();
+    const input = $(`slip_${teamId}`);
+    const file = input?.files?.[0];
+    if (!file) return showAlert('กรุณาเลือกรูปภาพสลิปก่อนกดส่ง');
+    if (file.size > 5 * 1024 * 1024) return showAlert('ไฟล์สลิปต้องมีขนาดไม่เกิน 5MB');
+
+    const btn = $(`btnSlip_${teamId}`);
+    btn.disabled = true; btn.textContent = '⏳ กำลังอัปโหลดสลิป...';
+    try {
+      const ext = (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+      const path = `${currentUser.id}/${tId}/${crypto.randomUUID()}.${ext}`;
+      const { error: upErr } = await sb.storage.from('SLIPS').upload(path, file, { contentType: file.type });
+      if (upErr) throw upErr;
+
+      const { error: rpcErr } = await sb.rpc('attach_team_slip', { p_team_id: teamId, p_slip: path });
+      if (rpcErr) throw rpcErr;
+
+      await loadMyTeams();
+      showAlert('แนบสลิปเรียบร้อยแล้ว! กรุณารอเจ้าหน้าที่ตรวจสอบยอดเงิน', 'ok');
+    } catch (err) {
+      showAlert('แนบสลิปไม่สำเร็จ: ' + (err.message || String(err)));
+      btn.disabled = false; btn.textContent = '📤 ยืนยันส่งสลิปโอนเงิน';
+    }
   }
 
   async function init() {
@@ -585,11 +669,10 @@
         if (event === 'PASSWORD_RECOVERY') isRecoveryMode = true;
         applyAuthUI(sess?.user || null);
       });
-
       const { data: { session } } = await sb.auth.getSession();
       applyAuthUI(session?.user || null);
 
-      let q = sb.from('tournaments').select('id,name,venue').eq('status', 'OPEN');
+      let q = sb.from('tournaments').select('*').eq('status', 'OPEN');
       if (wanted) q = q.eq('id', wanted);
       const { data: rows, error } = await q.order('created_at', { ascending: false }).limit(1);
       if (error) throw error;
@@ -597,8 +680,10 @@
 
       const t = rows[0];
       tournamentId = t.id;
+      eventDate = t.start_date || null; // เปลี่ยน start_date ให้ตรงกับคอลัมน์วันแข่งจริง
+      updateAge(1); updateAge(2);
       $('tTitle').textContent = t.name + (t.venue ? ' • ' + t.venue : '');
-      $('backLink').href = $('successBackBtn').href = './public.html?t=' + encodeURIComponent(t.id);
+      $('backLink').href = './public.html?t=' + encodeURIComponent(t.id);
 
       const res = await sb.from('categories').select('id,code,name,mode')
         .eq('tournament_id', t.id).eq('active', true).order('sort_order');
@@ -608,57 +693,37 @@
       const sel = $('catSelect');
       sel.length = 0;
       sel.add(new Option('-- เลือกประเภทการแข่งขัน --', ''));
-      categories.forEach(c => sel.add(new Option(
-        `${c.name} (${c.code}) — ${c.mode === 'DOUBLE' ? 'คู่' : 'เดี่ยว'}`, c.id)));
+      categories.forEach(c => sel.add(new Option(`${c.name} (${c.code}) — ${c.mode === 'DOUBLE' ? 'คู่' : 'เดี่ยว'}`, c.id)));
       $('submitBtn').disabled = !categories.length;
-    } catch (err) {
-      showAlert('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
-    }
+    } catch (err) { showAlert('โหลดข้อมูลไม่สำเร็จ: ' + err.message); }
   }
 
   const isDouble = () => categories.find(c => c.id === $('catSelect').value)?.mode === 'DOUBLE';
-
   function onCatChange() {
     $('p2Box').style.display = isDouble() ? 'block' : 'none';
     $('p2Name').required = isDouble();
   }
 
-  function registerAnother() {
+  function resetRegForm() {
     $('regForm').reset();
-    uploaded = null;
     avatars = { 1: '', 2: '' };
     $('p1Preview').src = DEFAULT_AVATAR;
     $('p2Preview').src = DEFAULT_AVATAR;
-    $('p1Age').value = '';
-    $('p2Age').value = '';
-    $('slipPreview').style.display = 'none';
     $('p2Box').style.display = 'none';
-    $('successCard').style.display = 'none';
-    $('regForm').style.display = 'block';
+    $('p2Name').required = false;
     const meta = currentUser?.user_metadata || {};
     if (meta.phone) $('phoneInput').value = meta.phone;
-    hideAlert();
+  }
+
+  function registerAnother() {
+    setMainTab('reg');
   }
 
   async function handleSubmit(e) {
-    e.preventDefault();
-    hideAlert();
-    if (!currentUser) { return showAlert('กรุณาเข้าสู่ระบบผู้จัดการทีมก่อน'); }
-
-    const btn = $('submitBtn');
-    btn.disabled = true;
-    btn.textContent = '⏳ กำลังบันทึกข้อมูล...';
-
+    e.preventDefault(); hideAlert();
+    if (!currentUser) return showAlert('กรุณาเข้าสู่ระบบผู้จัดการทีมก่อน');
+    const btn = $('submitBtn'); btn.disabled = true; btn.textContent = '⏳ กำลังบันทึกข้อมูล...';
     try {
-      const file = $('slipFile').files[0];
-      if (file && !uploaded) {
-        const ext = (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-        const path = `${currentUser.id}/${tournamentId}/${crypto.randomUUID()}.${ext}`;
-        const { error } = await sb.storage.from('SLIPS').upload(path, file, { contentType: file.type });
-        if (error) throw new Error('อัปโหลดสลิปไม่สำเร็จ: ' + error.message);
-        uploaded = path;
-      }
-
       const players = (isDouble() ? [1, 2] : [1]).map(n => ({
         name: $(`p${n}Name`).value.trim(),
         nick: $(`p${n}Nick`).value.trim(),
@@ -671,20 +736,16 @@
         p_club: $('clubInput').value.trim(),
         p_phone: $('phoneInput').value.trim(),
         p_players: players,
-        p_slip: uploaded || ''
+        p_slip: ''
       });
       if (error) throw error;
 
       $('regForm').style.display = 'none';
       $('successCard').style.display = 'block';
-      $('successDetail').textContent = `รหัสทีมของคุณคือ ${code}` +
-        (uploaded ? ' — แนบสลิปแล้ว รอเจ้าหน้าที่ตรวจสอบ' : ' — ยังไม่ได้แนบสลิป กรุณาติดต่อผู้จัดเพื่อชำระเงิน');
-    } catch (err) {
-      showAlert('บันทึกไม่สำเร็จ: ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = '✅ ยืนยันการสมัครแข่งขัน';
-    }
+      $('successDetail').textContent = `รหัสทีมของคุณคือ ${code} — กรุณารอเจ้าหน้าที่ประเมิน จากนั้นเข้ามาแนบสลิปที่แท็บ "ทีมของฉัน"`;
+      resetRegForm();
+    } catch (err) { showAlert('บันทึกไม่สำเร็จ: ' + err.message); }
+    finally { btn.disabled = false; btn.textContent = '✅ ส่งใบสมัครเพื่อรอประเมิน'; }
   }
 
   init();
