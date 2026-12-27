@@ -48,8 +48,15 @@
       width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
       font-size: 0.92rem; background: #fff; color: var(--ink);
     }
+    input[readonly] { background: #e2e8f0; color: #475569; cursor: default; }
     input[type="file"] { width: 100%; padding: 8px; border: 1px dashed #94a3b8; border-radius: 10px; background: #f8fafc; font-size: 0.85rem; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .avatar-row { display: flex; align-items: center; gap: 12px; }
+    .avatar-preview {
+      width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #cbd5e1; background: #e2e8f0; flex-shrink: 0;
+    }
 
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
     .auth-tab {
@@ -196,7 +203,7 @@
       </div>
     </form>
 
-    <!-- 4) ตั้งรหัสผ่านใหม่ (โผล่ตอนกดลิงก์จากอีเมล) -->
+    <!-- 4) ตั้งรหัสผ่านใหม่ -->
     <form id="resetForm" onsubmit="handleResetPassword(event)" style="display:none;">
       <p class="hint" style="margin-bottom:14px; font-size:0.86rem; color:#0f172a;">
         กรุณาตั้งรหัสผ่านใหม่สำหรับบัญชีของคุณ
@@ -213,10 +220,10 @@
     </form>
   </div>
 
-  <!-- ฟอร์มสมัครแข่งขัน -->
+  <!-- ฟอร์มสมัครแข่งขัน (เหมือนหน้าแอดมิน + แนบสลิป, ไม่มีช่องหมายเหตุ) -->
   <form id="regForm" onsubmit="handleSubmit(event)" style="display:none;">
     <div class="card">
-      <div class="section-title">1. เลือกรุ่นและข้อมูลทีม</div>
+      <div class="section-title">1. ประเภทการแข่งขันและข้อมูลทีม</div>
       <div class="form-group">
         <label for="catSelect">ประเภทการแข่งขัน <span class="req">*</span></label>
         <select id="catSelect" required onchange="onCatChange()">
@@ -225,8 +232,8 @@
       </div>
       <div class="grid-2">
         <div class="form-group">
-          <label for="clubInput">ชื่อทีม / สโมสร / สังกัด</label>
-          <input type="text" id="clubInput" placeholder="เช่น ทีมพนา / อิสระ">
+          <label for="clubInput">ชื่อทีม / สโมสร (เว้นว่างได้ถ้าอิสระ)</label>
+          <input type="text" id="clubInput" placeholder="เช่น ทีมพนา / บ้านทองหยอด">
         </div>
         <div class="form-group">
           <label for="phoneInput">เบอร์โทรติดต่อ <span class="req">*</span></label>
@@ -238,11 +245,12 @@
     <div class="card">
       <div class="section-title">2. ข้อมูลนักกีฬา</div>
 
+      <!-- ผู้เล่นคนที่ 1 -->
       <div class="player-box">
         <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px; color:#0f172a;">ผู้เล่นคนที่ 1</div>
         <div class="form-group">
-          <label for="p1Name">ชื่อ-นามสกุล <span class="req">*</span></label>
-          <input type="text" id="p1Name" required placeholder="กรอกชื่อ-นามสกุล">
+          <label for="p1Name">ชื่อ-นามสกุล (คนที่ 1) <span class="req">*</span></label>
+          <input type="text" id="p1Name" required placeholder="ระบุชื่อ-นามสกุล">
         </div>
         <div class="grid-2">
           <div class="form-group">
@@ -251,16 +259,28 @@
           </div>
           <div class="form-group">
             <label for="p1Dob">วันเดือนปีเกิด</label>
-            <input type="date" id="p1Dob">
+            <input type="date" id="p1Dob" onchange="updateAge(1)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="p1Age">อายุ ณ วันแข่งขัน (คำนวณอัตโนมัติ)</label>
+          <input type="text" id="p1Age" readonly placeholder="เลือกวันเกิดเพื่อคำนวณ">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="p1Photo">รูปนักกีฬาคนที่ 1</label>
+          <div class="avatar-row">
+            <img id="p1Preview" class="avatar-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M14 54c3-11 12-16 18-16s15 5 18 16' fill='%2394a3b8'/%3E%3C/svg%3E" alt="รูปคนที่ 1">
+            <input type="file" id="p1Photo" accept="image/jpeg,image/png,image/webp" onchange="handleAvatar(1, this)">
           </div>
         </div>
       </div>
 
+      <!-- ผู้เล่นคนที่ 2 (เฉพาะประเภทคู่) -->
       <div class="player-box" id="p2Box" style="display:none;">
-        <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px; color:#1e3a8a;">ผู้เล่นคนที่ 2 (ประเภทคู่)</div>
+        <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px; color:#1e3a8a;">ผู้เล่นคนที่ 2 (เฉพาะประเภทคู่)</div>
         <div class="form-group">
-          <label for="p2Name">ชื่อ-นามสกุล <span class="req">*</span></label>
-          <input type="text" id="p2Name" placeholder="กรอกชื่อ-นามสกุล">
+          <label for="p2Name">ชื่อ-นามสกุล (คนที่ 2) <span class="req">*</span></label>
+          <input type="text" id="p2Name" placeholder="ระบุชื่อ-นามสกุล">
         </div>
         <div class="grid-2">
           <div class="form-group">
@@ -269,7 +289,18 @@
           </div>
           <div class="form-group">
             <label for="p2Dob">วันเดือนปีเกิด</label>
-            <input type="date" id="p2Dob">
+            <input type="date" id="p2Dob" onchange="updateAge(2)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="p2Age">อายุ ณ วันแข่งขัน (คนที่ 2)</label>
+          <input type="text" id="p2Age" readonly placeholder="เลือกวันเกิดเพื่อคำนวณ">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="p2Photo">รูปนักกีฬาคนที่ 2</label>
+          <div class="avatar-row">
+            <img id="p2Preview" class="avatar-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M14 54c3-11 12-16 18-16s15 5 18 16' fill='%2394a3b8'/%3E%3C/svg%3E" alt="รูปคนที่ 2">
+            <input type="file" id="p2Photo" accept="image/jpeg,image/png,image/webp" onchange="handleAvatar(2, this)">
           </div>
         </div>
       </div>
@@ -305,10 +336,12 @@
   const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
   const $ = id => document.getElementById(id);
   const wanted = new URLSearchParams(location.search).get('t');
+  const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M14 54c3-11 12-16 18-16s15 5 18 16' fill='%2394a3b8'/%3E%3C/svg%3E";
 
   let categories = [], tournamentId = '', uploaded = null;
   let currentUser = null;
   let isRecoveryMode = location.hash.includes('type=recovery');
+  let avatars = { 1: '', 2: '' };
 
   const cleanPhone = s => String(s || '').replace(/[^0-9]/g, '');
   const getRedirectUrl = () => location.origin + location.pathname + (tournamentId ? '?t=' + encodeURIComponent(tournamentId) : '');
@@ -321,6 +354,57 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function hideAlert() { $('alertBox').style.display = 'none'; }
+
+  function updateAge(n) {
+    const dobVal = $(`p${n}Dob`).value;
+    const out = $(`p${n}Age`);
+    if (!dobVal) { out.value = ''; return; }
+    const dob = new Date(dobVal);
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+    out.value = age >= 0 ? `${age} ปี` : '';
+  }
+
+  function resizeImage(file, maxSize = 240) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        let w = img.width, h = img.height;
+        if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+        else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  async function handleAvatar(n, input) {
+    const file = input.files[0];
+    if (!file) {
+      avatars[n] = '';
+      $(`p${n}Preview`).src = DEFAULT_AVATAR;
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      input.value = '';
+      return showAlert('รูปนักกีฬาต้องมีขนาดไม่เกิน 5MB');
+    }
+    try {
+      const dataUrl = await resizeImage(file, 240);
+      avatars[n] = dataUrl;
+      $(`p${n}Preview`).src = dataUrl;
+    } catch {
+      showAlert('ไม่สามารถอ่านไฟล์รูปภาพได้');
+    }
+  }
 
   function setAuthView(view) {
     hideAlert();
@@ -361,7 +445,6 @@
     }
   }
 
-  // 1) เข้าสู่ระบบ
   async function handleLogin(e) {
     e.preventDefault();
     hideAlert();
@@ -394,7 +477,6 @@
     }
   }
 
-  // 2) สมัครผู้จัดการทีมใหม่
   async function handleSignup(e) {
     e.preventDefault();
     hideAlert();
@@ -438,7 +520,6 @@
     }
   }
 
-  // 3) ลืมรหัสผ่าน -> ส่งลิงก์เข้าเมล
   async function handleForgot(e) {
     e.preventDefault();
     hideAlert();
@@ -446,9 +527,7 @@
     btn.disabled = true; btn.textContent = '⏳ กำลังส่งลิงก์...';
     try {
       const email = $('forgotEmail').value.trim().toLowerCase();
-      const { error } = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: getRedirectUrl()
-      });
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: getRedirectUrl() });
       if (error) throw error;
       showAlert('ส่งลิงก์เปลี่ยนรหัสผ่านไปที่อีเมล ' + email + ' แล้ว กรุณาเปิดอีเมลแล้วกดลิงก์เพื่อตั้งรหัสผ่านใหม่', 'ok');
     } catch (err) {
@@ -458,7 +537,6 @@
     }
   }
 
-  // 4) บันทึกรหัสผ่านใหม่
   async function handleResetPassword(e) {
     e.preventDefault();
     hideAlert();
@@ -548,6 +626,11 @@
   function registerAnother() {
     $('regForm').reset();
     uploaded = null;
+    avatars = { 1: '', 2: '' };
+    $('p1Preview').src = DEFAULT_AVATAR;
+    $('p2Preview').src = DEFAULT_AVATAR;
+    $('p1Age').value = '';
+    $('p2Age').value = '';
     $('slipPreview').style.display = 'none';
     $('p2Box').style.display = 'none';
     $('successCard').style.display = 'none';
@@ -579,7 +662,8 @@
       const players = (isDouble() ? [1, 2] : [1]).map(n => ({
         name: $(`p${n}Name`).value.trim(),
         nick: $(`p${n}Nick`).value.trim(),
-        dob: $(`p${n}Dob`).value
+        dob: $(`p${n}Dob`).value,
+        avatar_url: avatars[n] || ''
       }));
 
       const { data: code, error } = await sb.rpc('register_team', {
