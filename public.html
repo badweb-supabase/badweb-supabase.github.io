@@ -1,224 +1,371 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ข้อมูลรายการแข่งขัน — BAD WEB PRO</title>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:'Prompt',sans-serif}
-  body{background:#f1f5f9;color:#0f172a;min-height:100vh}
-  .topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-  .brand{font-weight:800;color:inherit;text-decoration:none}
-  .btn{display:inline-block;padding:8px 14px;border-radius:10px;font-size:.85rem;font-weight:700;border:1px solid #cbd5e1;background:#fff;color:#0f172a;cursor:pointer;text-decoration:none}
-  .btn-cta{background:#047857;border-color:#047857;color:#fff}
-  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
-  .hero{background:linear-gradient(135deg,#0f172a,#1e293b 55%,#064e3b);color:#fff;border-radius:20px;padding:26px 24px;margin-bottom:16px}
-  .hero h1{font-size:1.6rem;margin-bottom:8px}
-  .meta{display:flex;flex-wrap:wrap;gap:14px;font-size:.9rem;color:#cbd5e1}
-  .menu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
-  .menu button{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:14px 8px;font-weight:700;cursor:pointer}
-  .menu button.active{border-color:#047857;background:#ecfdf5}
-  .panel,.box{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px}
-  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-  select,input{padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:.85rem;background:#fff}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:16px}
-  .scroll{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:.86rem}
-  th,td{padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:left}
-  th{background:#f8fafc;white-space:nowrap}
-  small{color:#64748b}
-  .empty{text-align:center;padding:36px 16px;color:#64748b}
-  @media(max-width:700px){.menu{grid-template-columns:repeat(2,1fr)}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BAD WEB — หน้าสาธารณะรายการแข่งขัน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --navy:#0f172a; --blue:#1d4ed8; --emerald:#059669; --rose:#dc2626; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Prompt','Noto Sans Thai',sans-serif; }
+    body { background:var(--bg); color:var(--ink); min-height:100vh; }
+    .app-shell { display:flex; min-height:100vh; }
+    .sidebar { width:272px; flex-shrink:0; background:var(--navy); color:#e2e8f0; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; z-index:60; transition:transform .2s; }
+    .side-top { padding:18px 16px; border-bottom:1px solid rgba(255,255,255,.1); }
+    .brand-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+    .brand-badge { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#10b981,#2563eb); display:flex; align-items:center; justify-content:center; font-size:1.15rem; }
+    .tour-mini-name { font-size:.92rem; font-weight:800; color:#fff; line-height:1.3; }
+    .tour-mini-sub { font-size:.74rem; color:#94a3b8; margin-top:2px; }
+    .btn-back-hub { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:9px 12px; border-radius:10px; text-decoration:none; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color:#fff; font-size:.84rem; font-weight:700; }
+    .nav-list { padding:12px 10px; display:flex; flex-direction:column; gap:4px; overflow-y:auto; flex:1; }
+    .nav-btn { width:100%; display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:10px; border:none; background:transparent; color:#cbd5e1; font-size:.88rem; font-weight:600; cursor:pointer; text-align:left; text-decoration:none; }
+    .nav-btn:hover { background:rgba(255,255,255,.08); color:#fff; }
+    .nav-btn.active { background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; font-weight:700; }
+    .nav-cta-apply { margin-top:6px; background:linear-gradient(135deg,#10b981,#059669); color:#fff!important; font-weight:800; justify-content:center; }
+    .nav-cta-apply.is-closed { background:#334155; color:#94a3b8!important; pointer-events:none; }
+    .side-foot { padding:12px 16px; border-top:1px solid rgba(255,255,255,.1); font-size:.75rem; color:#94a3b8; }
+    .main-area { flex:1; min-width:0; display:flex; flex-direction:column; }
+    .topbar { position:sticky; top:0; z-index:40; background:rgba(255,255,255,.94); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .topbar-left { display:flex; align-items:center; gap:10px; }
+    .btn-drawer { display:none; padding:7px 11px; border-radius:9px; border:1px solid var(--line); background:#fff; font-weight:700; cursor:pointer; }
+    .topbar-title { font-size:1.05rem; font-weight:800; }
+    .topbar-sub { font-size:.78rem; color:var(--muted); }
+    .topbar-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .sync-chip { font-size:.76rem; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; padding:5px 10px; border-radius:999px; font-weight:700; }
+    .btn-refresh { padding:7px 12px; border-radius:9px; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:.82rem; font-weight:700; cursor:pointer; }
+    .content { padding:20px; max-width:1240px; width:100%; margin:0 auto; }
+    .notice-banner { display:none; margin-bottom:14px; padding:11px 14px; border-radius:12px; background:#fef3c7; border:1px solid #fcd34d; color:#92400e; font-size:.86rem; font-weight:700; }
+    .overview-grid { display:grid; grid-template-columns:320px 1fr; gap:20px; margin-bottom:20px; }
+    .card,.box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
+    .poster-frame { width:100%; aspect-ratio:4/5; border-radius:12px; overflow:hidden; background:linear-gradient(135deg,#0f172a,#1e3a8a,#065f46); display:flex; align-items:center; justify-content:center; color:#fff; }
+    .poster-frame img { width:100%; height:100%; object-fit:cover; display:block; }
+    .meta-pills { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 14px; }
+    .m-pill { padding:5px 11px; border-radius:999px; font-size:.78rem; font-weight:700; background:#f1f5f9; color:#334155; }
+    .m-pill.open { background:#dcfce7; color:#166534; }
+    .m-pill.closed { background:#fee2e2; color:#991b1b; }
+    .btn-apply-big { display:inline-block; padding:11px 20px; border-radius:12px; background:linear-gradient(135deg,#10b981,#059669); color:#fff; font-weight:800; text-decoration:none; margin-bottom:16px; }
+    .btn-apply-big.is-closed { background:#cbd5e1; color:#64748b; pointer-events:none; }
+    .quick-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; }
+    .q-tile { padding:14px; border-radius:12px; border:1px solid var(--line); background:#f8fafc; text-align:left; cursor:pointer; }
+    .q-tile:hover { border-color:var(--blue); background:#eff6ff; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+    .kpi { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; }
+    .kpi .k-lbl { font-size:.78rem; color:var(--muted); font-weight:600; }
+    .kpi .k-val { font-size:1.5rem; font-weight:800; margin-top:2px; }
+    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .inp,.sel { padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:.86rem; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:#fff; }
+    table { width:100%; border-collapse:collapse; font-size:.86rem; }
+    th,td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { background:#f8fafc; font-weight:800; white-space:nowrap; }
+    .grid-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; margin-bottom:14px; }
+    .live-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+    .court-card { border:1px solid var(--line); border-radius:14px; padding:14px; background:#fff; }
+    .court-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:800; }
+    .score-box { background:#0f172a; color:#fff; border-radius:10px; padding:12px; font-weight:800; text-align:center; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:.74rem; font-weight:700; }
+    .b-live { background:#fee2e2; color:var(--rose); }
+    .b-wait { background:#f1f5f9; color:#475569; }
+    .empty { text-align:center; padding:32px 16px; color:var(--muted); }
+    .drawer-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:55; }
+    @media (max-width:900px) {
+      .sidebar { position:fixed; left:0; transform:translateX(-100%); }
+      .sidebar.open { transform:translateX(0); }
+      .drawer-backdrop.open { display:block; }
+      .btn-drawer { display:inline-flex; }
+      .overview-grid { grid-template-columns:1fr; }
+      .kpi-grid { grid-template-columns:repeat(2,1fr); }
+    }
+  </style>
 </head>
 <body>
-<header class="topbar">
-  <a href="./hub.html" class="brand">🏸 <span id="brand">BAD WEB Tournament</span></a>
-  <div>
-    <a href="./hub.html" class="btn">← ศูนย์รวมรายการ</a>
-    <a href="./register.html" id="regLink" class="btn btn-cta">📝 สมัครแข่งขัน</a>
-    <a href="./index.html" class="btn">🔐 ผู้ดูแล / กรรมการ</a>
-  </div>
-</header>
-
-<main class="wrap">
-  <section class="hero">
-    <h1 id="tName">กำลังโหลด...</h1>
-    <div class="meta"><span id="tVenue"></span><span id="tDate"></span><span id="tCourts"></span><span id="conn" role="status"></span></div>
-  </section>
-
-  <nav class="menu">
-    <button type="button" class="active" data-tab="players">👥 รายชื่อผู้สมัคร</button>
-    <button type="button" data-tab="groups">🗂️ รอบแบ่งกลุ่ม</button>
-    <button type="button" data-tab="knockout">🏆 รอบน็อกเอาต์</button>
-    <button type="button" data-tab="schedule">📅 ตารางแข่งขัน</button>
-  </nav>
-
-  <section class="panel">
-    <div class="filters">
-      <select id="catFilter" aria-label="ประเภท"></select>
-      <input id="search" type="search" placeholder="ค้นหาทีม / นักกีฬา" aria-label="ค้นหา">
-      <button type="button" class="btn" id="reload">🔄 รีเฟรช</button>
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-top">
+      <div class="brand-row">
+        <div class="brand-badge">🏸</div>
+        <div>
+          <div class="tour-mini-name" id="sideTourName">กำลังโหลด...</div>
+          <div class="tour-mini-sub" id="sideTourVenue">โหมดสาธารณะ (อ่านอย่างเดียว)</div>
+        </div>
+      </div>
+      <a href="./hub.html" class="btn-back-hub">← 2. กลับไปหน้าเลือกรายการ</a>
     </div>
-    <div id="body"><div class="empty">กำลังโหลดข้อมูล...</div></div>
-  </section>
-</main>
+    <nav class="nav-list">
+      <button type="button" class="nav-btn active" data-tab="overview" onclick="switchTab('overview')"><span>1. ภาพรวมรายการ</span></button>
+      <a href="./register.html" class="nav-btn nav-cta-apply" id="sideApplyLink"><span>3. สมัครแข่งขัน</span></a>
+      <button type="button" class="nav-btn" data-tab="applicants" data-cfg="show_applicants" onclick="switchTab('applicants')"><span>4. รายชื่อนักกีฬา</span></button>
+      <button type="button" class="nav-btn" data-tab="bracket" data-cfg="show_bracket" onclick="switchTab('bracket')"><span>5. สายการแข่งขัน</span></button>
+      <button type="button" class="nav-btn" data-tab="schedule" data-cfg="show_schedule" onclick="switchTab('schedule')"><span>6. ตารางแข่งขัน</span></button>
+      <button type="button" class="nav-btn" data-tab="groups" data-cfg="show_groups" onclick="switchTab('groups')"><span>7. ตารางคะแนนกลุ่ม</span></button>
+      <button type="button" class="nav-btn" data-tab="live" data-cfg="show_live" onclick="switchTab('live')"><span>8. จอคะแนนสด</span></button>
+      <button type="button" class="nav-btn" data-tab="results" data-cfg="show_results" onclick="switchTab('results')"><span>9. สรุปผล</span></button>
+    </nav>
+    <div class="side-foot" id="sideContact">ติดต่อผู้จัด: -</div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn-drawer" onclick="toggleDrawer(true)">☰ เมนู</button>
+        <div>
+          <div class="topbar-title" id="topTabTitle">1. ภาพรวมรายการ</div>
+          <div class="topbar-sub" id="topTourMeta">กำลังเชื่อมต่อข้อมูล...</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="sync-chip" id="lastSyncChip">อัปเดตล่าสุด: -</span>
+        <button type="button" class="btn-refresh" onclick="loadData(true)">🔄 รีเฟรช</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="notice-banner" id="noticeBanner"></div>
+
+      <section id="tab-overview" class="tab-panel">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k-lbl">ทีม/นักกีฬาที่สมัคร</div><div class="k-val" id="kpiTeams">0</div></div>
+          <div class="kpi"><div class="k-lbl">รุ่นการแข่งขัน</div><div class="k-val" id="kpiCats">0</div></div>
+          <div class="kpi"><div class="k-lbl">แมตช์ทั้งหมด</div><div class="k-val" id="kpiMatches">0</div></div>
+          <div class="kpi"><div class="k-lbl">จบแล้ว / กำลังแข่ง</div><div class="k-val" id="kpiDoneLive">0 / 0</div></div>
+        </div>
+        <div class="overview-grid">
+          <div class="card"><div class="poster-frame" id="overviewPoster">🏸</div></div>
+          <div class="card">
+            <h1 id="heroTourName" style="font-size:1.45rem;font-weight:800;">กำลังโหลด...</h1>
+            <div class="meta-pills" id="heroMetaPills"></div>
+            <a href="./register.html" class="btn-apply-big" id="heroApplyLink">✍️ สมัครแข่งขันทันที</a>
+            <div style="font-size:.86rem;font-weight:800;margin-bottom:10px;color:#334155;">เมนูด่วนของรายการ</div>
+            <div class="quick-grid" id="quickMenuGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-applicants" class="tab-panel" style="display:none;">
+        <div class="card">
+          <div class="toolbar">
+            <select id="catFilter" class="sel" onchange="renderAll()"><option value="">ทุกประเภท</option></select>
+            <input id="search" class="inp" type="search" placeholder="ค้นหาทีม / นักกีฬา / สโมสร" oninput="renderAll()" style="min-width:220px;">
+          </div>
+          <div id="applicantsBody"></div>
+        </div>
+      </section>
+
+      <section id="tab-bracket" class="tab-panel" style="display:none;"><div class="card" id="bracketBody"></div></section>
+      <section id="tab-schedule" class="tab-panel" style="display:none;"><div class="card" id="scheduleBody"></div></section>
+      <section id="tab-groups" class="tab-panel" style="display:none;"><div class="card" id="groupsBody"></div></section>
+      <section id="tab-live" class="tab-panel" style="display:none;"><div class="live-grid" id="liveBody"></div></section>
+      <section id="tab-results" class="tab-panel" style="display:none;"><div class="card" id="resultsBody"></div></section>
+    </main>
+  </div>
+</div>
 
 <script src="./supabase-config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const ACTIVE_KEY = 'BADWEB_ACTIVE_TOURNAMENT_ID';
 const params = new URLSearchParams(location.search);
-const wantedId = (params.get('t') || '').trim() || (() => {
-  try { return (localStorage.getItem(ACTIVE_KEY) || '').trim(); } catch (e) { return ''; }
-})();
+const wantedId = (params.get('t') || '').trim() || (() => { try { return (localStorage.getItem(ACTIVE_KEY) || '').trim(); } catch (e) { return ''; } })();
 
-let sb, tab = 'players', loading = false;
-let S = { cats: [], teams: [], players: [], matches: [], courts: [] };
+const TAB_META = {
+  overview:   { title: '1. ภาพรวมรายการ',   cfgKey: null },
+  applicants: { title: '4. รายชื่อนักกีฬา',  cfgKey: 'show_applicants' },
+  bracket:    { title: '5. สายการแข่งขัน',   cfgKey: 'show_bracket' },
+  schedule:   { title: '6. ตารางแข่งขัน',    cfgKey: 'show_schedule' },
+  groups:     { title: '7. ตารางคะแนนกลุ่ม', cfgKey: 'show_groups' },
+  live:       { title: '8. จอคะแนนสด',       cfgKey: 'show_live' },
+  results:    { title: '9. สรุปผล',          cfgKey: 'show_results' }
+};
+
+let sb, tab = 'overview', loading = false, tour = null;
+let publicConfig = { show_applicants:true, show_groups:true, show_bracket:true, show_schedule:true, show_live:true, show_results:true };
+let S = { cats:[], teams:[], players:[], matches:[], courts:[] };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const up = v => String(v || '').toUpperCase();
-const thaiDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const thaiDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'numeric' }) : '';
 
-async function fetchRows(query) {
-  const { data, error } = await query;
+function toggleDrawer(open) {
+  $('sidebar').classList.toggle('open', open);
+  $('drawerBackdrop').classList.toggle('open', open);
+}
+function showNotice(msg) {
+  const el = $('noticeBanner');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(showNotice._t);
+  showNotice._t = setTimeout(() => { el.style.display = 'none'; }, 3600);
+}
+function isTabAllowed(k) {
+  if (k === 'overview') return true;
+  const key = TAB_META[k]?.cfgKey;
+  return key ? (key === 'show_applicants' ? publicConfig.show_applicants !== false : !!publicConfig[key]) : false;
+}
+function applyConfigUI() {
+  document.querySelectorAll('.nav-btn[data-cfg]').forEach(btn => {
+    const k = btn.dataset.tab;
+    btn.style.display = isTabAllowed(k) ? '' : 'none';
+  });
+  const regOpen = tour?.reg_open !== false;
+  const regHref = './register.html?t=' + encodeURIComponent(tour?.id || '');
+  [$('sideApplyLink'), $('heroApplyLink')].forEach(el => {
+    if (!el) return;
+    el.href = regHref;
+    el.classList.toggle('is-closed', !regOpen);
+  });
+  if ($('heroApplyLink')) $('heroApplyLink').textContent = regOpen ? '✍️ สมัครแข่งขันทันที' : '🔒 ปิดรับสมัครแล้ว';
+
+  const tiles = [
+    ['applicants','👥','รายชื่อนักกีฬา'],['bracket','🏆','สายการแข่งขัน'],['schedule','📅','ตารางแข่งขัน'],
+    ['groups','🗂️','ตารางคะแนนกลุ่ม'],['live','📺','จอคะแนนสด'],['results','🥇','สรุปผล']
+  ].filter(([k]) => isTabAllowed(k));
+  $('quickMenuGrid').innerHTML = tiles.length
+    ? tiles.map(([k,i,l]) => `<button type="button" class="q-tile" onclick="switchTab('${k}')"><div style="font-size:1.3rem;">${i}</div><div style="font-weight:800;">${l}</div></button>`).join('')
+    : '<div class="empty">ผู้จัดยังไม่ได้เปิดเมนูย่อยเพิ่มเติม</div>';
+}
+function switchTab(k, guard = false) {
+  if (!isTabAllowed(k)) { switchTab('overview', true); showNotice('หัวข้อนี้ยังไม่เปิดให้ดูบนหน้าสาธารณะ'); return; }
+  tab = k;
+  document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+  $('tab-' + k).style.display = '';
+  document.querySelectorAll('.nav-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === k));
+  $('topTabTitle').textContent = TAB_META[k]?.title || '1. ภาพรวมรายการ';
+  if (!guard) toggleDrawer(false);
+}
+
+async function fetchRows(q) {
+  const { data, error } = await q;
   if (error) throw error;
   return data || [];
 }
 
-async function resolveTournament() {
-  const base = () => sb.from('tournaments').select('id,name,venue,start_date,end_date,courts_count,status,is_published');
-  if (wantedId) {
-    const rows = await fetchRows(base().eq('id', wantedId).limit(1));
-    const tour = rows[0];
-    if (tour && tour.is_published !== false && up(tour.status) !== 'DRAFT') return tour;
-  }
-  const pubRows = await fetchRows(base().neq('status', 'DRAFT').order('created_at', { ascending: false }).limit(1));
-  return pubRows[0] || null;
-}
-
 async function loadData(manual = false) {
-  if (loading) return;
+  if (loading || !sb) return;
   loading = true;
   try {
-    const t = await resolveTournament();
-    if (!t) {
-      $('tName').textContent = 'ยังไม่มีรายการแข่งขันที่เปิดเผย';
-      $('body').innerHTML = '<div class="empty">กรุณากลับมาดูอีกครั้งภายหลัง</div>';
-      return;
+    let tours = [];
+    if (wantedId) {
+      tours = await fetchRows(sb.from('tournaments').select('*').eq('id', wantedId).limit(1));
+      if (tours[0] && (tours[0].is_published === false || up(tours[0].status) === 'DRAFT')) tours = [];
     }
-    try { localStorage.setItem(ACTIVE_KEY, t.id); } catch (e) {}
+    if (!tours.length) {
+      tours = await fetchRows(sb.from('tournaments').select('*').neq('status', 'DRAFT').order('created_at', { ascending: false }).limit(1));
+    }
+    tour = tours[0] || null;
+    if (!tour) { $('heroTourName').textContent = 'ยังไม่มีรายการแข่งขันที่เปิดเผย'; return; }
+    try { localStorage.setItem(ACTIVE_KEY, tour.id); } catch (e) {}
+    publicConfig = { ...publicConfig, ...(tour.public_config || {}) };
 
-    const from = table => sb.from(table);
+    const from = t => sb.from(t);
     const [cats, teams, matches, courts] = await Promise.all([
-      fetchRows(from('categories').select('id,code,name,mode').eq('tournament_id', t.id).eq('active', true).order('sort_order')),
-      fetchRows(from('public_teams').select('id,category_id,team_code,team_name,club_name,group_code').eq('tournament_id', t.id).order('team_code')),
-      fetchRows(from('matches').select('id,category_id,stage,round_label,group_code,day_no,queue_order,match_date,scheduled_time,team_a_id,team_b_id,court_id,status,score_summary,hold_reason').eq('tournament_id', t.id).order('day_no').order('queue_order')),
-      fetchRows(from('courts').select('id,label').eq('tournament_id', t.id))
+      fetchRows(from('categories').select('id,code,name,mode').eq('tournament_id', tour.id).eq('active', true).order('sort_order')),
+      fetchRows(from('public_teams').select('id,category_id,team_code,team_name,club_name,group_code').eq('tournament_id', tour.id).order('team_code')),
+      fetchRows(from('matches').select('id,category_id,stage,round_label,group_code,day_no,queue_order,match_date,scheduled_time,team_a_id,team_b_id,court_id,status,score_summary,hold_reason').eq('tournament_id', tour.id).order('day_no').order('queue_order')),
+      fetchRows(from('courts').select('id,label,current_match_id,status').eq('tournament_id', tour.id))
     ]);
-
     const players = [];
     for (let i = 0; i < teams.length; i += 100) {
-      players.push(...await fetchRows(
-        from('public_players').select('team_id,player_no,full_name,nickname')
-          .in('team_id', teams.slice(i, i + 100).map(x => x.id))
-          .order('player_no')
-      ));
+      players.push(...await fetchRows(from('public_players').select('team_id,player_no,full_name,nickname').in('team_id', teams.slice(i, i + 100).map(x => x.id)).order('player_no')));
     }
-
     S = { cats, teams, players, matches, courts };
 
-    $('brand').textContent = $('tName').textContent = t.name;
-    $('tVenue').textContent = '📍 ' + (t.venue || '-');
-    $('tDate').textContent = '📅 ' + (thaiDate(t.start_date) || '-') +
-      (t.end_date && t.end_date !== t.start_date ? ' ถึง ' + thaiDate(t.end_date) : '');
-    $('tCourts').textContent = '🏸 ' + (t.courts_count ?? '-') + ' สนาม';
-    $('regLink').href = './register.html?t=' + encodeURIComponent(t.id);
+    document.title = `${tour.name} — BAD WEB`;
+    $('sideTourName').textContent = $('heroTourName').textContent = tour.name;
+    $('sideTourVenue').textContent = tour.venue || '-';
+    $('sideContact').textContent = 'ติดต่อผู้จัด: ' + (tour.contact_info || '-');
+    $('topTourMeta').textContent = `${tour.venue || '-'} • ${thaiDate(tour.start_date) || 'รอประกาศวัน'} • ${tour.courts_count ?? '-'} สนาม`;
+    $('overviewPoster').innerHTML = tour.poster_url
+      ? `<img src="${esc(tour.poster_url)}" alt="${esc(tour.name)}">`
+      : `<div style="text-align:center;padding:20px;"><div style="font-size:3rem;">🏸</div><div style="font-weight:800;">${esc(tour.name)}</div></div>`;
+    $('heroMetaPills').innerHTML = [
+      `<span class="m-pill ${tour.reg_open !== false ? 'open' : 'closed'}">${tour.reg_open !== false ? '🟢 เปิดรับสมัคร' : '🔒 ปิดรับสมัคร'}</span>`,
+      tour.venue ? `<span class="m-pill">📍 ${esc(tour.venue)}</span>` : '',
+      tour.start_date ? `<span class="m-pill">📅 ${esc(thaiDate(tour.start_date))}</span>` : '',
+      tour.contact_info ? `<span class="m-pill">📞 ${esc(tour.contact_info)}</span>` : ''
+    ].filter(Boolean).join('');
+
+    const done = matches.filter(m => up(m.status) === 'FINISHED').length;
+    const live = matches.filter(m => up(m.status) === 'LIVE').length;
+    $('kpiTeams').textContent = teams.length;
+    $('kpiCats').textContent = cats.length;
+    $('kpiMatches').textContent = matches.length;
+    $('kpiDoneLive').textContent = `${done} / ${live}`;
 
     const prev = $('catFilter').value;
-    $('catFilter').innerHTML = '<option value="">ทุกประเภท</option>' +
-      cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.code)})</option>`).join('');
+    $('catFilter').innerHTML = '<option value="">ทุกประเภท</option>' + cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.code)})</option>`).join('');
     $('catFilter').value = cats.some(c => c.id === prev) ? prev : '';
 
-    $('conn').textContent = (manual ? 'รีเฟรชแล้ว • ' : '') + 'อัปเดต ' + new Date().toLocaleTimeString('th-TH');
-    render();
+    applyConfigUI();
+    renderAll();
+    if (!isTabAllowed(tab)) switchTab('overview', true);
+    $('lastSyncChip').textContent = (manual ? 'รีเฟรชแล้ว • ' : '') + 'อัปเดต ' + new Date().toLocaleTimeString('th-TH');
   } catch (err) {
     console.error(err);
-    $('conn').textContent = '⚠️ โหลดข้อมูลไม่สำเร็จ: ' + err.message;
+    showNotice('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
   } finally {
     loading = false;
   }
 }
 
-const playerNames = id => S.players.filter(p => p.team_id === id)
-  .map(p => p.full_name + (p.nickname ? ` (${p.nickname})` : '')).join(' / ');
-const teamText = id => {
-  const t = S.teams.find(x => x.id === id);
-  return t ? [t.team_name, playerNames(id)].filter(Boolean).join(' — ') : 'รอผล';
-};
-const table = (head, rows) => rows.length
-  ? `<div class="scroll"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+const playerNames = id => S.players.filter(p => p.team_id === id).map(p => p.full_name + (p.nickname ? ` (${p.nickname})` : '')).join(' / ');
+const teamText = id => { const t = S.teams.find(x => x.id === id); return t ? [t.team_name, playerNames(id)].filter(Boolean).join(' — ') : 'รอผล'; };
+const makeTable = (head, rows) => rows.length
+  ? `<div class="table-wrap"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
   : '<div class="empty">ยังไม่มีข้อมูลในหมวดนี้</div>';
 
-function render() {
+function renderAll() {
   const cat = $('catFilter').value;
   const q = $('search').value.trim().toLowerCase();
   const code = id => S.cats.find(c => c.id === id)?.code || '-';
   const inCat = x => !cat || x.category_id === cat;
   const hit = text => !q || text.toLowerCase().includes(q);
-  const filteredTeams = S.teams.filter(t => inCat(t) && hit([t.team_code, t.team_name, t.club_name, playerNames(t.id)].join(' ')));
+  const fTeams = S.teams.filter(t => inCat(t) && hit([t.team_code, t.team_name, t.club_name, playerNames(t.id)].join(' ')));
 
-  if (tab === 'players') {
-    $('body').innerHTML = table(['รหัส', 'รุ่น', 'ทีม / นักกีฬา', 'สโมสร'], filteredTeams.map(t =>
-      `<tr><td>${esc(t.team_code)}</td><td>${esc(code(t.category_id))}</td><td><b>${esc(t.team_name)}</b><br><small>${esc(playerNames(t.id))}</small></td><td>${esc(t.club_name || '-')}</td></tr>`));
-    return;
-  }
+  $('applicantsBody').innerHTML = makeTable(['รหัส','รุ่น','ทีม / นักกีฬา','สโมสร'], fTeams.map(t =>
+    `<tr><td>${esc(t.team_code)}</td><td>${esc(code(t.category_id))}</td><td><b>${esc(t.team_name)}</b><br><small style="color:var(--muted)">${esc(playerNames(t.id))}</small></td><td>${esc(t.club_name || '-')}</td></tr>`));
 
-  let cards = '';
-  if (tab === 'groups') {
-    const groups = {};
-    filteredTeams.filter(t => t.group_code).forEach(t => {
-      const key = code(t.category_id) + ' กลุ่ม ' + String(t.group_code).replace(/^G/, '');
-      (groups[key] ||= []).push(t);
+  const groups = {};
+  fTeams.filter(t => t.group_code).forEach(t => {
+    const k = code(t.category_id) + ' กลุ่ม ' + String(t.group_code).replace(/^G/, '');
+    (groups[k] ||= []).push(t);
+  });
+  const groupCards = '<div class="grid-cards">' + Object.keys(groups).sort((a,b)=>a.localeCompare(b,'th',{numeric:true})).map(k =>
+    `<div class="box"><b>${esc(k)}</b>${groups[k].map(t => `<p style="margin-top:6px;">${esc(t.team_name)}<br><small style="color:var(--muted)">${esc(playerNames(t.id))}</small></p>`).join('')}</div>`).join('') + '</div>';
+
+  const matchRows = stage => S.matches.filter(m => inCat(m) && (!stage || m.stage === stage) && hit([teamText(m.team_a_id), teamText(m.team_b_id), m.round_label].join(' ')))
+    .map(m => {
+      const court = S.courts.find(c => c.id === m.court_id)?.label || 'คิวรอ';
+      const st = up(m.status);
+      const status = st === 'LIVE' ? '🔴 กำลังแข่ง' : st === 'FINISHED' ? 'จบแล้ว' : m.hold_reason ? 'พัก / เลื่อน' : 'รอแข่ง';
+      return `<tr><td>วันที่ ${esc(m.day_no)} คิว ${esc(m.queue_order || '-')}<br><small style="color:var(--muted)">${esc(thaiDate(m.match_date))}</small></td>
+        <td>${esc(code(m.category_id))}<br><small style="color:var(--muted)">${esc(m.round_label)}</small></td>
+        <td>${esc(teamText(m.team_a_id))} <b>พบ</b> ${esc(teamText(m.team_b_id))}</td>
+        <td>${esc(court)}<br><small style="color:var(--muted)">${esc(String(m.scheduled_time || '').slice(0,5))}</small></td>
+        <td>${esc(st === 'SCHEDULED' ? '-' : (m.score_summary || '-'))}</td><td>${status}</td></tr>`;
     });
-    cards = '<div class="grid">' + Object.keys(groups).sort((a, b) => a.localeCompare(b, 'th', { numeric: true })).map(k =>
-      `<div class="box"><b>${esc(k)}</b>${groups[k].map(t => `<p>${esc(t.team_name)}<br><small>${esc(playerNames(t.id))}</small></p>`).join('')}</div>`).join('') + '</div>';
-  }
 
-  const rows = S.matches.filter(m => inCat(m)
-    && (tab === 'schedule' || m.stage === (tab === 'groups' ? 'GROUP' : 'KNOCKOUT'))
-    && hit([teamText(m.team_a_id), teamText(m.team_b_id), m.round_label].join(' ')));
+  $('groupsBody').innerHTML = groupCards + makeTable(['วัน/คิว','รุ่น/รอบ','คู่แข่งขัน','สนาม/เวลา','คะแนน','สถานะ'], matchRows('GROUP'));
+  $('bracketBody').innerHTML = makeTable(['วัน/คิว','รุ่น/รอบ','คู่แข่งขัน','สนาม/เวลา','คะแนน','สถานะ'], matchRows('KNOCKOUT'));
+  $('scheduleBody').innerHTML = makeTable(['วัน/คิว','รุ่น/รอบ','คู่แข่งขัน','สนาม/เวลา','คะแนน','สถานะ'], matchRows(null));
 
-  $('body').innerHTML = cards + table(['วัน / คิว', 'รุ่น / รอบ', 'คู่แข่งขัน', 'สนาม / เวลา', 'คะแนน', 'สถานะ'], rows.map(m => {
-    const court = S.courts.find(c => c.id === m.court_id)?.label || 'คิวรอ';
-    const st = up(m.status);
-    const status = st === 'LIVE' ? '🔴 กำลังแข่ง' : st === 'FINISHED' ? 'จบแล้ว' : m.hold_reason ? 'พัก / เลื่อน' : 'รอแข่ง';
-    return `<tr><td>วันที่ ${esc(m.day_no)} คิว ${esc(m.queue_order || '-')}<br><small>${esc(thaiDate(m.match_date))}</small></td>
-      <td>${esc(code(m.category_id))}<br><small>${esc(m.round_label)}</small></td>
-      <td>${esc(teamText(m.team_a_id))}<br><small>พบ</small><br>${esc(teamText(m.team_b_id))}</td>
-      <td>${esc(court)}<br><small>${esc(String(m.scheduled_time || '').slice(0, 5))}</small></td>
-      <td>${esc(st === 'SCHEDULED' ? '-' : (m.score_summary || '-'))}</td><td>${status}</td></tr>`;
-  }));
+  const liveMatches = S.matches.filter(m => up(m.status) === 'LIVE');
+  $('liveBody').innerHTML = liveMatches.length
+    ? liveMatches.map(m => `<div class="court-card"><div class="court-head"><span>${esc(S.courts.find(c=>c.id===m.court_id)?.label || 'สนาม')}</span><span class="badge b-live">LIVE</span></div><div style="font-size:.82rem;color:var(--muted);margin-bottom:6px;">${esc(code(m.category_id))} • ${esc(m.round_label || '')}</div><div class="score-box">${esc(teamText(m.team_a_id))} vs ${esc(teamText(m.team_b_id))}<div style="margin-top:6px;font-size:1.2rem;">${esc(m.score_summary || '0 - 0')}</div></div></div>`).join('')
+    : '<div class="card empty">ขณะนี้ยังไม่มีแมตช์ที่กำลังแข่งขันสด</div>';
+
+  const doneMatches = S.matches.filter(m => up(m.status) === 'FINISHED');
+  $('resultsBody').innerHTML = makeTable(['รุ่น','รอบ','คู่แข่งขัน','คะแนนสรุป'], doneMatches.map(m =>
+    `<tr><td>${esc(code(m.category_id))}</td><td>${esc(m.round_label || '-')}</td><td>${esc(teamText(m.team_a_id))} พบ ${esc(teamText(m.team_b_id))}</td><td><b>${esc(m.score_summary || '-')}</b></td></tr>`));
 }
-
-document.querySelectorAll('.menu button').forEach(b => b.onclick = () => {
-  tab = b.dataset.tab;
-  document.querySelectorAll('.menu button').forEach(x => x.classList.toggle('active', x === b));
-  if (sb) render();
-});
-$('catFilter').onchange = $('search').oninput = () => render();
-$('reload').onclick = () => sb && loadData(true);
 
 const cfg = window.SUPABASE_CONFIG;
 if (cfg?.url && cfg?.anonKey && window.supabase) {
   sb = window.supabase.createClient(cfg.url, cfg.anonKey);
   loadData(false);
   setInterval(() => { if (!document.hidden) loadData(false); }, 15000);
-} else {
-  $('tName').textContent = 'เชื่อมต่อระบบไม่ได้';
-  $('body').innerHTML = '<div class="empty">ตรวจสอบไฟล์ supabase-config.js ว่ามี url และ anonKey</div>';
 }
 </script>
 </body>
