@@ -906,8 +906,16 @@
     '</div>';
   }
 
-  function patchCategoryPickerCards_() {
+ function patchCategoryPickerCards_() {
     const wrapIds = ['standingsOverviewWrap', 'bracketOverviewWrap'];
+    const safeEsc = (typeof esc === 'function') ? esc : function(s) { return String(s || ''); };
+    const accents = [
+      'linear-gradient(180deg,#0f172a,#fbbf24)',
+      'linear-gradient(180deg,#059669,#34d399)',
+      'linear-gradient(180deg,#2563eb,#38bdf8)',
+      'linear-gradient(180deg,#e11d48,#fb7185)'
+    ];
+
     wrapIds.forEach(function(wrapId) {
       const wrap = document.getElementById(wrapId);
       if (!wrap) return;
@@ -915,50 +923,60 @@
       if (!oldCards.length) return;
 
       const isStandings = wrapId === 'standingsOverviewWrap';
-      const html = Array.from(oldCards).map(function(card) {
+      const allPlayers = (typeof DB !== 'undefined' && Array.isArray(DB.players)) ? DB.players : [];
+      const allMatches = (typeof DB !== 'undefined' && Array.isArray(DB.matches)) ? DB.matches : [];
+
+      wrap.innerHTML = Array.from(oldCards).map(function(card, i) {
         const onclickAttr = card.getAttribute('onclick') || '';
-        const code = (card.querySelector('.cat-picker-code') || {}).textContent || '';
-        const modeLabel = (card.querySelector('.cat-picker-mode') || {}).textContent || '';
-        const title = (card.querySelector('.cat-picker-title') || {}).textContent || code;
-        const meta = (card.querySelector('.cat-picker-meta') || {}).textContent || '';
+        const code = ((card.querySelector('.cat-picker-code') || {}).textContent || '').trim();
+        const modeLabel = ((card.querySelector('.cat-picker-mode') || {}).textContent || '').trim() || 'คู่ (2 คน)';
+        const title = ((card.querySelector('.cat-picker-title') || {}).textContent || code).trim();
 
-        // ดึงตัวเลขจากข้อความสรุปเพื่อทำแถบความคืบหน้าและป้ายสถานะ
-        let done = 0, total = 0, badge = isStandings ? 'ตารางคะแนนกลุ่ม' : 'สายการแข่งขัน';
-        const matchNums = meta.match(/(\d+)\s*\/\s*(\d+)/);
-        if (matchNums) {
-          done = Number(matchNums[1] || 0);
-          total = Number(matchNums[2] || 0);
-          badge = isStandings
-            ? (total > 0 && done >= total ? 'ครบทุกคู่แล้ว' : 'รับรองผล ' + done + '/' + total)
-            : (total > 0 && done >= total ? 'จบสายแล้ว' : 'แข่งแล้ว ' + done + '/' + total);
-        }
+        const teamCount = allPlayers.filter(function(p) {
+          return String(p.category || '').toUpperCase() === code.toUpperCase();
+        }).length;
 
-        return buildLuxuryCategoryCard_({
-          code: code.trim(),
-          modeLabel: modeLabel.trim(),
-          title: title.trim(),
-          meta: meta.trim(),
-          done: done,
-          total: total,
-          badge: badge,
-          onClick: onclickAttr
+        const catMatches = allMatches.filter(function(m) {
+          const matchCat = String(m.category || '').toUpperCase() === code.toUpperCase();
+          return isStandings ? (matchCat && m.stage === 'GROUP') : matchCat;
         });
-      }).join('');
 
-      wrap.innerHTML = html;
+        const doneCount = catMatches.filter(function(m) {
+          return m.status === 'Finished' || m.certified === 'Yes';
+        }).length;
+        const certCount = catMatches.filter(function(m) {
+          return m.certified === 'Yes';
+        }).length;
+
+        const total = catMatches.length;
+        const pct = total > 0 ? Math.min(100, Math.round((doneCount / total) * 100)) : 0;
+        const isDoneAll = total > 0 && doneCount >= total;
+        const badgeTxt = isStandings
+          ? (isDoneAll ? '✅ ครบทุกคู่แล้ว' : '⏳ รับรองผล ' + certCount + '/' + total)
+          : (isDoneAll ? '🏆 จบสายแล้ว' : '⚡ แข่งแล้ว ' + doneCount + '/' + total);
+
+        return '<div class="lux-cat-card" style="--cat-accent:' + accents[i % accents.length] + ';" onclick="' + onclickAttr + '">' +
+          '<div>' +
+            '<div class="lux-cat-top">' +
+              '<span class="lux-cat-code">' + safeEsc(code) + '</span>' +
+              '<span class="lux-cat-mode">' + safeEsc(modeLabel) + '</span>' +
+            '</div>' +
+            '<div class="lux-cat-title" style="margin-top:12px;">' + safeEsc(title) + '</div>' +
+            '<div class="lux-cat-stats" style="margin-top:12px;">' +
+              '<div class="lux-cat-stat"><b>' + teamCount + '</b><span>ทีมสมัคร</span></div>' +
+              '<div class="lux-cat-stat"><b>' + doneCount + '/' + total + '</b><span>แข่งแล้ว</span></div>' +
+              '<div class="lux-cat-stat"><b>' + certCount + '</b><span>รับรองผล</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="lux-cat-meter"><i style="width:' + pct + '%;"></i></div>' +
+            '<div class="lux-cat-foot" style="margin-top:12px;">' +
+              '<span class="lux-cat-pill' + (isDoneAll ? '' : ' is-wait') + '">' + safeEsc(badgeTxt) + '</span>' +
+              '<span class="lux-cat-arrow">→</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
     });
   }
-
-  window.addEventListener('DOMContentLoaded', function() {
-    setTimeout(patchCategoryPickerCards_, 120);
-    if (typeof window.renderAllViews === 'function' && !window.renderAllViews._luxCatPatched) {
-      const origRenderAll = window.renderAllViews;
-      window.renderAllViews = function() {
-        const res = origRenderAll.apply(this, arguments);
-        patchCategoryPickerCards_();
-        return res;
-      };
-      window.renderAllViews._luxCatPatched = true;
-    }
-  });
 })();
