@@ -30,112 +30,171 @@
       display: flex; align-items: center; justify-content: center; color: #fff;
     }
     [data-role="manager-only"], [data-role="admin-only"], .pl-tm-admin-note { display: none !important; }
-button[onclick*="window.print"], #stPrintBtn { display: none !important; }
-/* === LUXURY PUBLIC HOME V2 === */
-.lux-home-wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    button[onclick*="window.print"], #stPrintBtn { display: none !important; }
 
-/* 1. Poster 16:9 */
-.lux-poster-frame {
-  width: 100%; aspect-ratio: 16 / 9; max-height: 430px; border-radius: 22px; overflow: hidden;
-  background: linear-gradient(135deg, #0b1120 0%, #1e293b 50%, #0f172a 100%);
-  box-shadow: 0 20px 45px rgba(11, 17, 32, 0.16); border: 1px solid rgba(255,255,255,0.12);
-  display: flex; align-items: center; justify-content: center; position: relative;
-}
-.lux-poster-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    /* === LUXURY PUBLIC HOME V2 === */
+    .lux-home-wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
 
-/* 2. Horizontal Compact Title Bar */
-.lux-info-bar {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  padding: 16px 24px; border-radius: 18px;
-  background: linear-gradient(135deg, #0b1120 0%, #172554 100%);
-  border: 1px solid rgba(251, 191, 36, 0.28);
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14); color: #fff;
-}
-.lux-info-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.lux-gold-tag {
-  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-  padding: 4px 10px; border-radius: 999px;
-  background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35);
-}
-.lux-tour-title { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.01em; color: #ffffff; }
-.lux-tour-meta { font-size: 0.84rem; color: #cbd5e1; font-weight: 500; }
+    /* 1. Poster 16:9 */
+    .lux-poster-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 430px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 50%, #0f172a 100%);
+      box-shadow: 0 20px 45px rgba(11, 17, 32, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      isolation: isolate;
+    }
+    .lux-poster-frame::before {
+      content: "";
+      position: absolute;
+      inset: -24px;
+      background-image: var(--poster-bg, none);
+      background-size: cover;
+      background-position: center;
+      filter: blur(26px) brightness(0.52) saturate(1.25);
+      transform: scale(1.08);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .lux-poster-frame img {
+      position: relative;
+      z-index: 1;
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
 
-/* 3. Prominent Center CTA Button */
-.lux-cta-zone { display: flex; justify-content: center; padding: 6px 0; }
-.lux-apply-hero {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-width: 280px; padding: 15px 38px; border-radius: 999px;
-  background: linear-gradient(135deg, #059669 0%, #10b981 55%, #047857 100%);
-  color: #ffffff !important; font-size: 1.08rem; font-weight: 800; text-decoration: none;
-  box-shadow: 0 12px 28px rgba(16, 185, 129, 0.34), inset 0 1px 0 rgba(255,255,255,0.35);
-  border: 1px solid rgba(255,255,255,0.2);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-}
-.lux-apply-hero:hover {
-  transform: translateY(-3px); filter: brightness(1.06);
-  box-shadow: 0 18px 34px rgba(16, 185, 129, 0.44);
-}
+    /* 2. Horizontal Compact Title Bar */
+    .lux-info-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 16px 24px; border-radius: 18px;
+      background: linear-gradient(135deg, #0b1120 0%, #172554 100%);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14); color: #fff;
+    }
+    .lux-info-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .lux-gold-tag {
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .lux-tour-title { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.01em; color: #ffffff; }
+    .lux-tour-meta { font-size: 0.84rem; color: #cbd5e1; font-weight: 500; }
 
-/* 4. 4 Quick-Nav Cards */
-.lux-nav-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-@media (max-width: 900px) { .lux-nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
-.lux-nav-card {
-  position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 10px; padding: 24px 16px; border-radius: 20px;
-  background: #ffffff; border: 1.5px solid #e2e8f0; cursor: pointer; text-align: center;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-.lux-nav-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1); }
-.lux-nav-icon {
-  width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center;
-  justify-content: center; font-size: 1.5rem; transition: transform 0.2s ease;
-}
-.lux-nav-card:hover .lux-nav-icon { transform: scale(1.08); }
-.lux-nav-title { font-size: 0.98rem; font-weight: 800; color: #0f172a; }
-.lux-nav-sub { font-size: 0.76rem; color: #64748b; font-weight: 500; }
+    /* 3. Prominent Center CTA Button */
+    .lux-cta-zone {
+      display: flex;
+      justify-content: center;
+      padding: 10px 0 4px;
+    }
+    .lux-apply-hero {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 640px;
+      min-height: 68px;
+      padding: 18px 48px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #047857 0%, #10b981 52%, #059669 100%);
+      color: #ffffff !important;
+      font-size: 1.38rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      box-shadow:
+        0 16px 36px rgba(16, 185, 129, 0.38),
+        0 0 0 2px rgba(251, 191, 36, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .lux-apply-hero:hover {
+      transform: translateY(-3px) scale(1.01);
+      filter: brightness(1.06);
+      box-shadow:
+        0 22px 44px rgba(16, 185, 129, 0.48),
+        0 0 0 3px rgba(251, 191, 36, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    @media (max-width: 640px) {
+      .lux-apply-hero {
+        max-width: 100%;
+        min-height: 60px;
+        padding: 15px 24px;
+        font-size: 1.15rem;
+      }
+    }
 
-.lux-nav-card.c-cyan:hover { border-color: #06b6d4; }
-.lux-nav-card.c-cyan .lux-nav-icon { background: #ecfeff; color: #0891b2; }
-.lux-nav-card.c-amber:hover { border-color: #f59e0b; }
-.lux-nav-card.c-amber .lux-nav-icon { background: #fffbeb; color: #d97706; }
-.lux-nav-card.c-blue:hover { border-color: #3b82f6; }
-.lux-nav-card.c-blue .lux-nav-icon { background: #eff6ff; color: #2563eb; }
-.lux-nav-card.c-rose:hover { border-color: #f43f5e; }
-.lux-nav-card.c-rose .lux-nav-icon { background: #fff1f2; color: #e11d48; }
+    /* 4. 4 Quick-Nav Cards */
+    .lux-nav-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 900px) { .lux-nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+    .lux-nav-card {
+      position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 10px; padding: 24px 16px; border-radius: 20px;
+      background: #ffffff; border: 1.5px solid #e2e8f0; cursor: pointer; text-align: center;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .lux-nav-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1); }
+    .lux-nav-icon {
+      width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center;
+      justify-content: center; font-size: 1.5rem; transition: transform 0.2s ease;
+    }
+    .lux-nav-card:hover .lux-nav-icon { transform: scale(1.08); }
+    .lux-nav-title { font-size: 0.98rem; font-weight: 800; color: #0f172a; }
+    .lux-nav-sub { font-size: 0.76rem; color: #64748b; font-weight: 500; }
 
-/* 5. Live Scoreboard Section on Home */
-.lux-live-section {
-  background: #0b1120; border-radius: 22px; padding: 22px; color: #fff;
-  border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 18px 40px rgba(11, 17, 32, 0.18);
-}
-.lux-live-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 14px;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-}
-.lux-live-title { display: flex; align-items: center; gap: 10px; font-size: 1.08rem; font-weight: 800; }
-.lux-live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-.lux-live-card {
-  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 16px; padding: 16px; transition: border-color 0.2s ease;
-}
-.lux-live-card:hover { border-color: rgba(251, 191, 36, 0.45); }
-.lux-live-meta {
-  display: flex; justify-content: space-between; align-items: center;
-  font-size: 0.76rem; color: #94a3b8; margin-bottom: 12px; font-weight: 700;
-}
-.lux-live-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
-.lux-live-row + .lux-live-row { border-top: 1px dashed rgba(255,255,255,0.1); }
-.lux-live-team { font-size: 0.92rem; font-weight: 700; color: #f8fafc; }
-.lux-live-score {
-  font-family: 'Inter', sans-serif; font-size: 1.45rem; font-weight: 900;
-  color: #fbbf24; min-width: 38px; text-align: right;
-}
-.lux-live-empty {
-  text-align: center; padding: 34px 16px; color: #94a3b8; font-size: 0.9rem;
-  background: rgba(255,255,255,0.03); border-radius: 14px; border: 1px dashed rgba(255,255,255,0.12);
-}
+    .lux-nav-card.c-cyan:hover { border-color: #06b6d4; }
+    .lux-nav-card.c-cyan .lux-nav-icon { background: #ecfeff; color: #0891b2; }
+    .lux-nav-card.c-amber:hover { border-color: #f59e0b; }
+    .lux-nav-card.c-amber .lux-nav-icon { background: #fffbeb; color: #d97706; }
+    .lux-nav-card.c-blue:hover { border-color: #3b82f6; }
+    .lux-nav-card.c-blue .lux-nav-icon { background: #eff6ff; color: #2563eb; }
+    .lux-nav-card.c-rose:hover { border-color: #f43f5e; }
+    .lux-nav-card.c-rose .lux-nav-icon { background: #fff1f2; color: #e11d48; }
+
+    /* 5. Live Scoreboard Section on Home */
+    .lux-live-section {
+      background: #0b1120; border-radius: 22px; padding: 22px; color: #fff;
+      border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 18px 40px rgba(11, 17, 32, 0.18);
+    }
+    .lux-live-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .lux-live-title { display: flex; align-items: center; gap: 10px; font-size: 1.08rem; font-weight: 800; }
+    .lux-live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .lux-live-card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 16px; transition: border-color 0.2s ease;
+    }
+    .lux-live-card:hover { border-color: rgba(251, 191, 36, 0.45); }
+    .lux-live-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.76rem; color: #94a3b8; margin-bottom: 12px; font-weight: 700;
+    }
+    .lux-live-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+    .lux-live-row + .lux-live-row { border-top: 1px dashed rgba(255,255,255,0.1); }
+    .lux-live-team { font-size: 0.92rem; font-weight: 700; color: #f8fafc; }
+    .lux-live-score {
+      font-family: 'Inter', sans-serif; font-size: 1.45rem; font-weight: 900;
+      color: #fbbf24; min-width: 38px; text-align: right;
+    }
+    .lux-live-empty {
+      text-align: center; padding: 34px 16px; color: #94a3b8; font-size: 0.9rem;
+      background: rgba(255,255,255,0.03); border-radius: 14px; border: 1px dashed rgba(255,255,255,0.12);
+    }
   </style>
 </head>
 <body>
@@ -184,13 +243,13 @@ button[onclick*="window.print"], #stPrintBtn { display: none !important; }
 
     <main class="content-area">
 
-     <!-- 1. ภาพรวมรายการ (Luxury Modern Home) -->
+      <!-- 1. ภาพรวมรายการ (Luxury Modern Home) -->
       <section id="overviewPage" class="page-section active">
         <div class="lux-home-wrap">
 
           <!-- 1) โปสเตอร์ 16:9 ด้านบนสุด -->
           <div class="lux-poster-frame" id="pubPosterBox">
-            <div style="text-align:center; padding:20px;">
+            <div style="text-align:center; padding:20px; position:relative; z-index:1;">
               <div style="font-size:3rem; margin-bottom:6px;">🏸</div>
               <div style="font-weight:800; font-size:1.15rem; letter-spacing:0.06em; color:#fbbf24;">BAD WEB TOURNAMENT</div>
               <div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">แนะนำขนาดโปสเตอร์ 16:9 แนวนอน (1920 × 1080 px)</div>
@@ -474,12 +533,25 @@ button[onclick*="window.print"], #stPrintBtn { display: none !important; }
 <script src="./supabase-bridge.js"></script>
 <script src="./app-comp.js"></script>
 <script>
+  function syncPosterBackdrop_() {
+    const posterBox = document.getElementById('pubPosterBox');
+    if (!posterBox) return;
+    const img = posterBox.querySelector('img');
+    if (img && img.src) {
+      posterBox.style.setProperty('--poster-bg', 'url("' + img.src.replace(/"/g, '%22') + '")');
+    } else {
+      posterBox.style.removeProperty('--poster-bg');
+    }
+  }
+
   new MutationObserver(() => {
     document.querySelectorAll('button').forEach(btn => {
       if (btn.textContent.trim() === 'เปิดสนาม') btn.style.display = 'none';
     });
+    syncPosterBackdrop_();
   }).observe(document.body, { childList: true, subtree: true });
-function renderHomeLiveBoard_() {
+
+  function renderHomeLiveBoard_() {
     const box = document.getElementById('homeLiveBoardContainer');
     if (!box || typeof DB === 'undefined') return;
     const liveMatches = (DB.matches || []).filter(m => m.status === 'Live');
@@ -521,6 +593,7 @@ function renderHomeLiveBoard_() {
       window.renderOverviewDashboard = function() {
         origOv.apply(this, arguments);
         renderHomeLiveBoard_();
+        syncPosterBackdrop_();
       };
     }
   });
