@@ -62,8 +62,13 @@
     .auth-tab, .main-tab {
       padding: 11px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff;
       font-weight: 700; font-size: 0.9rem; cursor: pointer; color: #475569;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .auth-tab.active, .main-tab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .tab-count {
+      background: #fbbf24; color: #0f172a; font-size: 0.72rem; font-weight: 800;
+      padding: 1px 7px; border-radius: 999px;
+    }
 
     .link-row { display: flex; justify-content: flex-end; margin: -6px 0 14px; }
     .link-btn {
@@ -76,8 +81,41 @@
       background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 14px;
       padding: 12px 16px; margin-bottom: 14px; display: none;
       justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      position: relative;
     }
     .mgr-bar-info { font-size: 0.86rem; color: #065f46; }
+    .mgr-actions { display: flex; align-items: center; gap: 8px; position: relative; }
+    .bell-btn {
+      position: relative; padding: 7px 11px; border-radius: 10px;
+      border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+      font-size: 0.95rem; font-weight: 800; cursor: pointer;
+    }
+    .bell-badge {
+      position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px;
+      padding: 0 5px; border-radius: 999px; background: #dc2626; color: #fff;
+      font-size: 0.68rem; font-weight: 800; display: none; align-items: center; justify-content: center;
+    }
+    .bell-badge.has-unread { display: inline-flex; }
+    .bell-popover {
+      display: none; position: absolute; right: 0; top: 46px; width: 340px; max-width: 92vw;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22); z-index: 60; overflow: hidden;
+    }
+    .bell-popover.open { display: block; }
+    .bell-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 14px; background: #0f172a; color: #fff; font-size: 0.84rem; font-weight: 800;
+    }
+    .bell-list { max-height: 300px; overflow-y: auto; }
+    .bell-item {
+      padding: 11px 14px; border-bottom: 1px solid #f1f5f9; font-size: 0.82rem; cursor: pointer;
+    }
+    .bell-item:hover { background: #f8fafc; }
+    .bell-item.is-unread { background: #fffbeb; border-left: 3px solid #f59e0b; }
+    .bell-title { font-weight: 800; color: #0f172a; margin-bottom: 2px; }
+    .bell-body { color: #475569; line-height: 1.4; }
+    .bell-empty { padding: 20px 14px; text-align: center; color: #64748b; font-size: 0.82rem; }
+
     .btn-logout {
       padding: 6px 12px; border-radius: 8px; border: 1px solid #dc2626;
       background: #fff; color: #dc2626; font-size: 0.8rem; font-weight: 700; cursor: pointer;
@@ -109,7 +147,6 @@
       border: none; cursor: pointer;
     }
 
-    /* การ์ดทีมของฉัน */
     .team-card {
       background: #fff; border: 1px solid var(--border); border-radius: 16px;
       padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(15,23,42,0.04);
@@ -153,16 +190,30 @@
 
   <div id="alertBox" class="alert"></div>
 
-  <!-- แถบสถานะผู้จัดการทีม -->
+  <!-- แถบสถานะผู้จัดการทีม + กระดิ่งแจ้งเตือน -->
   <div id="mgrBar" class="mgr-bar">
     <div class="mgr-bar-info">👤 ผู้จัดการทีม: <b id="mgrEmail">-</b></div>
-    <button type="button" class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>
+    <div class="mgr-actions">
+      <button type="button" id="bellBtn" class="bell-btn" onclick="toggleBellPopover(event)" title="การแจ้งเตือน">
+        🔔 <span id="bellBadge" class="bell-badge">0</span>
+      </button>
+      <button type="button" class="btn-logout" onclick="handleLogout()">ออกจากระบบ</button>
+      <div id="bellPopover" class="bell-popover" onclick="event.stopPropagation()">
+        <div class="bell-head">
+          <span>🔔 การแจ้งเตือนทีมของฉัน</span>
+          <button type="button" class="link-btn" style="color:#fbbf24; font-size:0.76rem;" onclick="markAllNotificationsRead()">อ่านทั้งหมด</button>
+        </div>
+        <div id="bellList" class="bell-list">
+          <div class="bell-empty">กำลังโหลดการแจ้งเตือน...</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- แท็บหลัก (แสดงหลังล็อกอิน) -->
   <div id="mainTabs" class="main-tabs" style="display:none;">
     <button type="button" id="mTabReg" class="main-tab active" onclick="setMainTab('reg')">📝 สมัครทีมใหม่</button>
-    <button type="button" id="mTabMy" class="main-tab" onclick="setMainTab('my')">📋 ทีมของฉัน / แนบสลิป</button>
+    <button type="button" id="mTabMy" class="main-tab" onclick="setMainTab('my')">📋 ทีมของฉัน <span id="myTeamCountBadge" class="tab-count" style="display:none;">0</span></button>
   </div>
 
   <!-- กล่องล็อกอิน / สมัคร / ลืมรหัส -->
@@ -236,7 +287,7 @@
     </form>
   </div>
 
-  <!-- แท็บ 1: ฟอร์มสมัครทีมใหม่ (ไม่มีช่องสลิป / ไม่มีหมายเหตุ) -->
+  <!-- แท็บ 1: ฟอร์มสมัครทีมใหม่ -->
   <form id="regForm" onsubmit="handleSubmit(event)" style="display:none;">
     <div class="card">
       <div class="section-title">1. ประเภทการแข่งขันและข้อมูลทีม</div>
@@ -321,7 +372,7 @@
     </div>
 
     <button type="submit" id="submitBtn" class="btn-submit">✅ ส่งใบสมัครเพื่อรอประเมิน</button>
-    <p class="hint" style="text-align:center; margin-top:8px;">* เมื่อเจ้าหน้าที่ประเมินผ่านแล้ว สามารถเข้ามาแนบสลิปโอนเงินได้ที่แท็บ "ทีมของฉัน"</p>
+    <p class="hint" style="text-align:center; margin-top:8px;">* แนบสลิปได้ทั้งตอนสมัครหรือหลังแอดมินประเมินผ่านที่แท็บ "ทีมของฉัน"</p>
   </form>
 
   <!-- หน้าแจ้งสมัครสำเร็จ -->
@@ -350,18 +401,22 @@
   const cfg = window.SUPABASE_CONFIG || {};
   const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
   const $ = id => document.getElementById(id);
-  const wanted = new URLSearchParams(location.search).get('t');
+  const params = new URLSearchParams(location.search);
+  const wanted = params.get('t');
+  const wantedTab = params.get('tab') === 'my' ? 'my' : 'reg';
   const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M14 54c3-11 12-16 18-16s15 5 18 16' fill='%2394a3b8'/%3E%3C/svg%3E";
   $('p1Preview').src = DEFAULT_AVATAR;
   $('p2Preview').src = DEFAULT_AVATAR;
 
   let categories = [], tournamentId = '';
   let currentUser = null;
-  let activeMainTab = 'reg';
+  let activeMainTab = wantedTab;
   let isRecoveryMode = location.hash.includes('type=recovery');
   let avatars = { 1: '', 2: '' };
   let shownUserId = null;
   let eventDate = null;
+  let myTeamsCache = [];
+  let notificationsCache = [];
 
   const cleanPhone = s => String(s || '').replace(/[^0-9]/g, '');
   const getRedirectUrl = () => location.origin + location.pathname + (tournamentId ? '?t=' + encodeURIComponent(tournamentId) : '');
@@ -449,6 +504,124 @@
     if (tab === 'my') loadMyTeams();
   }
 
+  function getReadIds_() {
+    if (!currentUser) return [];
+    try { return JSON.parse(localStorage.getItem('BADWEB_READ_NOTIFS_' + currentUser.id) || '[]'); }
+    catch { return []; }
+  }
+
+  function saveReadIds_(ids) {
+    if (!currentUser) return;
+    try { localStorage.setItem('BADWEB_READ_NOTIFS_' + currentUser.id, JSON.stringify(Array.from(new Set(ids)))); }
+    catch {}
+  }
+
+  function renderBellUi_() {
+    const readIds = new Set(getReadIds_());
+    const unread = notificationsCache.filter(n => !n.is_read && !readIds.has(n.id));
+    const badge = $('bellBadge');
+    badge.textContent = String(unread.length);
+    badge.classList.toggle('has-unread', unread.length > 0);
+
+    const list = $('bellList');
+    if (!notificationsCache.length) {
+      list.innerHTML = '<div class="bell-empty">ยังไม่มีการแจ้งเตือนสำหรับทีมของคุณ</div>';
+      return;
+    }
+    list.innerHTML = notificationsCache.map(n => {
+      const isUnread = !n.is_read && !readIds.has(n.id);
+      return `<div class="bell-item ${isUnread ? 'is-unread' : ''}" onclick="openNotificationTarget('${esc(n.id)}')">
+        <div class="bell-title">${esc(n.title)}</div>
+        <div class="bell-body">${esc(n.body)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  async function loadNotifications_() {
+    if (!currentUser) return;
+    const derived = [];
+    myTeamsCache.forEach(t => {
+      const label = `${t.team_code || ''} ${t.team_name || ''}`.trim();
+      if (t.admin_note) {
+        derived.push({
+          id: `note_${t.id}_${encodeURIComponent(t.admin_note.slice(0, 24))}`,
+          title: `💬 หมายเหตุจากแอดมิน (${label})`,
+          body: t.admin_note,
+          is_read: false,
+          tab: 'my'
+        });
+      }
+      if (t.verify_status === 'VERIFIED' || t.verify_status === 'REJECTED') {
+        derived.push({
+          id: `verify_${t.id}_${t.verify_status}`,
+          title: t.verify_status === 'VERIFIED' ? `✅ ผ่านการประเมิน (${label})` : `❌ ไม่ผ่านการประเมิน (${label})`,
+          body: t.verify_status === 'VERIFIED' ? 'ทีมของคุณผ่านการประเมินแล้ว สามารถแนบสลิปได้ทันที' : 'กรุณาตรวจสอบหมายเหตุจากแอดมิน',
+          is_read: false,
+          tab: 'my'
+        });
+      }
+      if (t.payment_status === 'PAID') {
+        derived.push({
+          id: `pay_${t.id}_PAID`,
+          title: `💚 ชำระเงินแล้ว (${label})`,
+          body: 'เจ้าหน้าที่ตรวจสอบยอดเงินเรียบร้อยแล้ว',
+          is_read: false,
+          tab: 'my'
+        });
+      }
+    });
+
+    let dbNotifs = [];
+    try {
+      const { data, error } = await sb.from('notifications')
+        .select('id, title, body, is_read, created_at')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (!error && Array.isArray(data)) {
+        dbNotifs = data.map(d => ({ ...d, tab: 'my' }));
+      }
+    } catch {}
+
+    notificationsCache = [...dbNotifs, ...derived];
+    renderBellUi_();
+  }
+
+  function toggleBellPopover(e) {
+    e.stopPropagation();
+    $('bellPopover').classList.toggle('open');
+  }
+
+  async function openNotificationTarget(id) {
+    const ids = getReadIds_();
+    ids.push(id);
+    saveReadIds_(ids);
+    try {
+      if (!id.startsWith('note_') && !id.startsWith('verify_') && !id.startsWith('pay_')) {
+        await sb.from('notifications').update({ is_read: true }).eq('id', id);
+      }
+    } catch {}
+    renderBellUi_();
+    $('bellPopover').classList.remove('open');
+    setMainTab('my');
+  }
+
+  async function markAllNotificationsRead() {
+    const ids = getReadIds_().concat(notificationsCache.map(n => n.id));
+    saveReadIds_(ids);
+    try {
+      if (currentUser) {
+        await sb.from('notifications').update({ is_read: true }).eq('user_id', currentUser.id).eq('is_read', false);
+      }
+    } catch {}
+    renderBellUi_();
+  }
+
+  document.addEventListener('click', () => {
+    const pop = $('bellPopover');
+    if (pop) pop.classList.remove('open');
+  });
+
   function applyAuthUI(user) {
     currentUser = user || null;
     const hideMain = () => ['mgrBar', 'mainTabs', 'regForm', 'myTeamsSection', 'successCard']
@@ -462,11 +635,14 @@
       return;
     }
     if (!currentUser) {
-      if (shownUserId) { // เพิ่งออกจากระบบ ล้างข้อมูลเดิม
+      if (shownUserId) {
         shownUserId = null;
-        activeMainTab = 'reg';
+        activeMainTab = wantedTab;
+        myTeamsCache = [];
+        notificationsCache = [];
         resetRegForm();
         $('myTeamsList').innerHTML = '';
+        renderBellUi_();
       }
       hideMain();
       $('authCard').style.display = 'block';
@@ -478,10 +654,10 @@
     $('mainTabs').style.display = 'grid';
     $('authCard').style.display = 'none';
     if (meta.phone && !$('phoneInput').value) $('phoneInput').value = meta.phone;
-    // สลับหน้าเฉพาะตอนเปลี่ยนผู้ใช้ ไม่ใช่ทุกครั้งที่ session ต่ออายุ
     if (shownUserId !== currentUser.id) {
       shownUserId = currentUser.id;
       setMainTab(activeMainTab);
+      if (activeMainTab === 'reg') loadMyTeams();
     }
   }
 
@@ -572,23 +748,42 @@
     showAlert('ออกจากระบบแล้ว', 'ok');
   }
 
+  function updateTeamCountBadge_() {
+    const badge = $('myTeamCountBadge');
+    if (!badge) return;
+    const count = myTeamsCache.length;
+    badge.textContent = String(count);
+    badge.style.display = count > 0 ? 'inline-block' : 'none';
+  }
+
   async function loadMyTeams() {
     if (!currentUser) return;
     const box = $('myTeamsList');
     box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">กำลังโหลดข้อมูลทีมของคุณ...</div>';
     try {
-      const { data, error } = await sb.from('teams')
+      let query = sb.from('teams')
         .select('id, tournament_id, team_code, team_name, club_name, verify_status, payment_status, slip_path, admin_note, categories(name, code), players(full_name, nickname, player_no)')
         .eq('created_by', currentUser.id)
         .order('created_at', { ascending: false });
-      if (error) throw error;
+      if (tournamentId) query = query.eq('tournament_id', tournamentId);
 
-      if (!data.length) {
-        box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">ยังไม่มีทีมที่สมัครไว้ กดแท็บ "📝 สมัครทีมใหม่" ได้เลยครับ</div>';
+      const { data, error } = await query;
+      if (error) throw error;
+      myTeamsCache = data || [];
+      updateTeamCountBadge_();
+      await loadNotifications_();
+
+      if (!myTeamsCache.length) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:#475569;">
+          <div style="font-size:2rem; margin-bottom:8px;">🏸</div>
+          <div style="font-weight:800; font-size:1rem; margin-bottom:4px;">ยังไม่มีทีมที่สมัครในรายการนี้</div>
+          <div style="font-size:0.84rem; color:#64748b; margin-bottom:14px;">เริ่มต้นสมัครทีมแรกของคุณเพื่อเข้าสู่ระบบประเมินและติดตามผล</div>
+          <button type="button" class="btn-back" style="background:#059669;" onclick="setMainTab('reg')">+ สมัครทีมใหม่</button>
+        </div>`;
         return;
       }
 
-      box.innerHTML = data.map(t => {
+      box.innerHTML = myTeamsCache.map(t => {
         const players = (t.players || []).sort((a,b) => (a.player_no||0) - (b.player_no||0))
           .map(p => esc(p.full_name) + (p.nickname ? ` (${esc(p.nickname)})` : '')).join(' / ');
 
@@ -607,10 +802,10 @@
         const noteHtml = t.admin_note
           ? `<div class="note-box">💬 <b>หมายเหตุจากแอดมิน:</b> ${esc(t.admin_note)}</div>` : '';
 
-        const canAttachSlip = t.verify_status === 'VERIFIED' && t.payment_status !== 'PAID';
+        const canAttachSlip = t.payment_status !== 'PAID';
         const slipHtml = canAttachSlip ? `
           <div class="slip-box">
-            <label for="slip_${t.id}" style="color:#065f46;">💳 แนบสลิปการโอนเงิน ${t.payment_status === 'PENDING_VERIFY' ? '(ส่งใหม่เพื่อแทนที่ของเดิมได้)' : ''}</label>
+            <label for="slip_${t.id}" style="color:#065f46;">💳 แนบสลิปการโอนเงิน ${t.payment_status === 'PENDING_VERIFY' ? '(ส่งใหม่เพื่อแทนที่ของเดิมได้)' : t.verify_status !== 'VERIFIED' ? '(แนบล่วงหน้าได้ ระบบจะส่งให้เจ้าหน้าที่ตรวจ)' : ''}</label>
             <input type="file" id="slip_${t.id}" accept="image/jpeg,image/png,image/webp">
             <button type="button" class="btn-slip" id="btnSlip_${t.id}" onclick="uploadTeamSlip('${t.id}', '${t.tournament_id}')">
               📤 ${t.payment_status === 'PENDING_VERIFY' ? 'ส่งสลิปใหม่' : 'ยืนยันส่งสลิปโอนเงิน'}
@@ -680,7 +875,7 @@
 
       const t = rows[0];
       tournamentId = t.id;
-      eventDate = t.start_date || null; // เปลี่ยน start_date ให้ตรงกับคอลัมน์วันแข่งจริง
+      eventDate = t.start_date || null;
       updateAge(1); updateAge(2);
       $('tTitle').textContent = t.name + (t.venue ? ' • ' + t.venue : '');
       $('backLink').href = './public.html?t=' + encodeURIComponent(t.id);
@@ -695,6 +890,7 @@
       sel.add(new Option('-- เลือกประเภทการแข่งขัน --', ''));
       categories.forEach(c => sel.add(new Option(`${c.name} (${c.code}) — ${c.mode === 'DOUBLE' ? 'คู่' : 'เดี่ยว'}`, c.id)));
       $('submitBtn').disabled = !categories.length;
+      if (currentUser) await loadMyTeams();
     } catch (err) { showAlert('โหลดข้อมูลไม่สำเร็จ: ' + err.message); }
   }
 
@@ -742,8 +938,9 @@
 
       $('regForm').style.display = 'none';
       $('successCard').style.display = 'block';
-      $('successDetail').textContent = `รหัสทีมของคุณคือ ${code} — กรุณารอเจ้าหน้าที่ประเมิน จากนั้นเข้ามาแนบสลิปที่แท็บ "ทีมของฉัน"`;
+      $('successDetail').textContent = `รหัสทีมของคุณคือ ${code} — แนบสลิปได้ทันทีหรือรอหลังประเมินที่แท็บ "ทีมของฉัน"`;
       resetRegForm();
+      await loadMyTeams();
     } catch (err) { showAlert('บันทึกไม่สำเร็จ: ' + err.message); }
     finally { btn.disabled = false; btn.textContent = '✅ ส่งใบสมัครเพื่อรอประเมิน'; }
   }

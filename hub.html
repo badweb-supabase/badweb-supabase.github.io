@@ -331,7 +331,20 @@
 
   <!-- FILTER BAR -->
   <section class="filter-bar">
-    <input type="text" id="searchInput" class="search-box" placeholder="🔍 ค้นหาชื่อรายการแข่งขัน หรือสถานที่..." oninput="renderCards()">
+    <input
+      type="search"
+      id="searchInput"
+      name="tournament_filter_q"
+      class="search-box"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      readonly
+      onfocus="this.removeAttribute('readonly')"
+      placeholder="🔍 ค้นหาชื่อรายการแข่งขัน หรือสถานที่..."
+      oninput="renderCards()"
+    >
     <div class="filter-pills">
       <button type="button" class="f-pill active" onclick="setFilter('ALL', this)">ทั้งหมด</button>
       <button type="button" class="f-pill" onclick="setFilter('OPEN', this)">🟢 เปิดรับสมัคร</button>
@@ -769,7 +782,6 @@
         .select('id, code, name, venue, start_date, end_date, status, poster_url, is_published, reg_open, reg_close_at')
         .order('start_date', { ascending: true, nullsFirst: false });
 
-      // คนทั่วไปเห็นเฉพาะรายการที่เผยแพร่แล้ว ส่วน ADMIN ที่ล็อกอินเห็นทุกรายการรวมฉบับร่าง
       if (!isHubAdmin) {
         query = query.eq('is_published', true);
       }
@@ -782,6 +794,24 @@
       grid.innerHTML = `<div class="empty-state" style="color:#dc2626;">โหลดรายการแข่งขันไม่สำเร็จ: ${esc(err.message || err)}</div>`;
     }
   }
+
+  (function guardHubSearchAutofill_() {
+    function scrubEmail_() {
+      const inp = document.getElementById('searchInput');
+      if (!inp) return;
+      const val = (inp.value || '').trim();
+      if (val.includes('@')) {
+        inp.value = '';
+        if (typeof renderCards === 'function') renderCards();
+      }
+    }
+    window.addEventListener('DOMContentLoaded', function() {
+      [0, 150, 600, 1500].forEach(function(ms) {
+        setTimeout(scrubEmail_, ms);
+      });
+    });
+    window.addEventListener('pageshow', scrubEmail_);
+  })();
 
   (async function initHub() {
     applyHubConfig();
