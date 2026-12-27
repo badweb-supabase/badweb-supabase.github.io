@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BAD WEB — ศูนย์รวมรายการแข่งขันแบดมินตัน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', 'Noto Sans Thai', sans-serif; }
+    body {
+      min-height: 100vh;
+      color: #0f172a;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.92), transparent 48%),
+        radial-gradient(circle at 88% 15%, rgba(219, 39, 119, 0.88), transparent 46%),
+        radial-gradient(circle at 16% 88%, rgba(16, 185, 129, 0.88), transparent 50%),
+        radial-gradient(circle at 85% 85%, rgba(30, 58, 138, 0.95), transparent 52%),
+        #0f172a;
+      background-attachment: fixed;
+      padding: 28px 16px 96px;
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    /* ===== HERO SECTION ===== */
+    .hero-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; margin-bottom: 30px; gap: 16px;
+    }
+    .hero-banner {
+      width: 100%; max-width: 560px; border-radius: 22px; overflow: hidden;
+      background: linear-gradient(135deg, #0b1120 0%, #1e293b 55%, #064e3b 100%);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.45);
+      padding: 28px 22px; color: #fff; position: relative;
+    }
+    .hero-banner.has-img { padding: 0; border: 2px solid rgba(255,255,255,0.28); }
+    .hero-banner img { width: 100%; display: block; object-fit: cover; max-height: 280px; }
+    .hero-badge-top {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18); border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a; font-size: 0.78rem; font-weight: 700; margin-bottom: 8px;
+    }
+    .hero-banner h1 {
+      font-size: clamp(1.55rem, 4vw, 2.15rem); font-weight: 800; line-height: 1.2;
+      background: linear-gradient(90deg, #ffffff, #fde68a, #fbbf24);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .hero-banner p { font-size: 0.9rem; color: #cbd5e1; }
+
+    .hub-title-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 36px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(6, 78, 59, 0.9));
+      border: 1.5px solid #fbbf24; color: #fff;
+      font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 800;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35);
+    }
+
+    .social-row {
+      display: flex; align-items: stretch; justify-content: center;
+      gap: 12px; flex-wrap: wrap; width: 100%; max-width: 460px;
+    }
+    .fb-card {
+      flex: 1; min-width: 240px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 16px; border-radius: 16px; text-decoration: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: 1px solid rgba(255, 255, 255, 0.25); color: #fff;
+      box-shadow: 0 10px 24px rgba(29, 78, 216, 0.35); transition: transform .15s ease;
+    }
+    .fb-card:hover { transform: translateY(-2px); }
+    .fb-left { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .fb-icon {
+      width: 38px; height: 38px; border-radius: 50%; background: #fff; color: #1d4ed8;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.25rem; flex-shrink: 0;
+    }
+    .fb-btn-pill {
+      background: #fff; color: #1d4ed8; font-size: 0.78rem; font-weight: 800;
+      padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+    }
+    .guide-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; width: 82px; padding: 10px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.92); color: #0f172a; text-decoration: none;
+      font-size: 0.76rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.6);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2); cursor: pointer; transition: transform .15s ease;
+    }
+    .guide-btn:hover { transform: translateY(-2px); }
+
+    /* ===== FILTER BAR ===== */
+    .filter-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 22px;
+      background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 18px; padding: 12px 14px;
+    }
+    .search-box {
+      flex: 1; min-width: 220px; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.94);
+      font-size: 0.9rem; color: #0f172a; outline: none;
+    }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-pill {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.22); color: #fff; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; transition: all .15s ease;
+    }
+    .f-pill.active, .f-pill:hover { background: #fff; color: #0f172a; border-color: #fff; }
+
+    /* ===== TOURNAMENT CARDS GRID ===== */
+    .tour-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 22px;
+    }
+    .tour-card {
+      background: rgba(243, 240, 255, 0.92); backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.72); border-radius: 24px;
+      padding: 16px; display: flex; flex-direction: column;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.25);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .tour-card:hover { transform: translateY(-4px); box-shadow: 0 22px 44px rgba(15, 23, 42, 0.34); }
+
+    .poster-box {
+      position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 360px;
+      border-radius: 16px; overflow: hidden; margin-bottom: 14px;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a, #065f46);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .poster-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .poster-fallback {
+      color: #fff; text-align: center; padding: 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+
+    .cal-badge {
+      position: absolute; top: 10px; right: 10px; min-width: 72px;
+      background: #fff; border-radius: 12px; overflow: hidden; text-align: center;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+    }
+    .cal-month {
+      background: linear-gradient(135deg, #7c3aed, #9333ea);
+      color: #fff; font-size: 0.72rem; font-weight: 700; padding: 4px 8px;
+    }
+    .cal-day { font-size: 1.25rem; font-weight: 800; color: #0f172a; padding: 4px 8px 0; line-height: 1.1; }
+    .cal-year { font-size: 0.72rem; font-weight: 600; color: #64748b; padding-bottom: 5px; }
+
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      margin-bottom: 10px; background: #fff;
+    }
+    .st-open { color: #059669; }
+    .st-soon { color: #7c3aed; }
+    .st-live { color: #dc2626; }
+    .st-done { color: #64748b; }
+
+    .tour-name {
+      font-size: 1.14rem; font-weight: 800; color: #0f172a; line-height: 1.35;
+      margin-bottom: 12px; min-height: 3rem;
+    }
+
+    .info-chip {
+      background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+      font-size: 0.85rem; color: #334155; font-weight: 500;
+      display: flex; align-items: flex-start; gap: 8px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+
+    .btn-enter {
+      margin-top: auto; padding: 12px 16px; border-radius: 14px; text-align: center;
+      background: #fff; color: #0f172a; text-decoration: none; font-weight: 800; font-size: 0.92rem;
+      border: 1.5px solid #cbd5e1; transition: all .15s ease; display: block;
+    }
+    .btn-enter:hover { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    .empty-state {
+      grid-column: 1 / -1; background: rgba(255,255,255,0.92); border-radius: 20px;
+      padding: 40px 20px; text-align: center; color: #475569;
+    }
+
+    /* ===== FLOATING BUTTONS ===== */
+    .fab-admin {
+      position: fixed; left: 16px; bottom: 16px; z-index: 50;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 16px; border-radius: 999px; text-decoration: none;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      color: #0f172a; font-size: 0.82rem; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 8px 20px rgba(15,23,42,0.22);
+    }
+    .fab-admin:hover { background: #0f172a; color: #fff; }
+
+    .fab-line {
+      position: fixed; right: 18px; bottom: 18px; z-index: 50;
+      width: 56px; height: 56px; border-radius: 50%; text-decoration: none;
+      background: #06c755; color: #fff; font-weight: 800; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+      border: 3px solid #fff; box-shadow: 0 10px 24px rgba(6, 199, 85, 0.45);
+      transition: transform .15s ease;
+    }
+    .fab-line:hover { transform: scale(1.06); }
+
+    /* ===== GUIDE MODAL ===== */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 480px; background: #fff; border-radius: 20px; padding: 22px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+    .modal-box h3 { font-size: 1.1rem; margin-bottom: 10px; color: #0f172a; }
+    .modal-box ol { padding-left: 20px; color: #334155; font-size: 0.9rem; line-height: 1.7; margin-bottom: 16px; }
+    .btn-close {
+      width: 100%; padding: 10px; border: none; border-radius: 12px;
+      background: #0f172a; color: #fff; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- HERO -->
+  <section class="hero-wrap">
+    <div id="heroBanner" class="hero-banner">
+      <div class="hero-badge-top">🏸 BAD WEB PRO PLATFORM</div>
+      <h1>BADMINTON TOURNAMENT HUB</h1>
+      <p>ระบบจัดการแข่งขันแบดมินตันและคะแนนสดครบวงจร</p>
+    </div>
+
+    <div class="hub-title-pill">ศูนย์รวมรายการแข่งขัน</div>
+
+    <div class="social-row">
+      <a id="fbLink" href="#" target="_blank" rel="noopener" class="fb-card">
+        <div class="fb-left">
+          <div class="fb-icon">f</div>
+          <div>
+            <div style="font-weight:800; font-size:0.95rem;">เพจ Facebook</div>
+            <div style="font-size:0.74rem; opacity:0.9;">ข่าวสาร · ผลการแข่ง</div>
+          </div>
+        </div>
+        <span class="fb-btn-pill">ติดตาม →</span>
+      </a>
+      <button type="button" class="guide-btn" onclick="toggleGuide(true)">
+        <span style="font-size:1.5rem;">📗</span>
+        <span>คู่มือ</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- FILTER BAR -->
+  <section class="filter-bar">
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 ค้นหาชื่อรายการแข่งขัน หรือสถานที่..." oninput="renderCards()">
+    <div class="filter-pills">
+      <button type="button" class="f-pill active" onclick="setFilter('ALL', this)">ทั้งหมด</button>
+      <button type="button" class="f-pill" onclick="setFilter('OPEN', this)">🟢 เปิดรับสมัคร</button>
+      <button type="button" class="f-pill" onclick="setFilter('SOON', this)">🟣 เร็วๆ นี้</button>
+      <button type="button" class="f-pill" onclick="setFilter('LIVE', this)">🔴 กำลังแข่ง</button>
+      <button type="button" class="f-pill" onclick="setFilter('DONE', this)">⚪ จบแล้ว</button>
+    </div>
+  </section>
+
+  <!-- TOURNAMENT CARDS -->
+  <section id="tourGrid" class="tour-grid">
+    <div class="empty-state">⏳ กำลังโหลดรายการแข่งขัน...</div>
+  </section>
+</div>
+
+<!-- FLOATING BUTTONS -->
+<a id="adminLink" href="./index.html" class="fab-admin">👤 เข้าสู่ระบบ (Admin)</a>
+<a id="lineLink" href="#" target="_blank" rel="noopener" class="fab-line" title="ติดต่อสอบถามทาง LINE">LINE</a>
+
+<!-- GUIDE MODAL -->
+<div id="guideModal" class="modal-bg" onclick="if(event.target===this) toggleGuide(false)">
+  <div class="modal-box">
+    <h3>📗 คู่มือการใช้งานระบบสมัครแข่งขัน</h3>
+    <ol>
+      <li>เลือกรายการแข่งขันที่ต้องการ แล้วกดปุ่ม <b>"เข้าชมรายการแข่งขัน →"</b></li>
+      <li>กดปุ่ม <b>"สมัครแข่งขัน"</b> และเข้าสู่ระบบผู้จัดการทีม (หรือสมัครบัญชีใหม่)</li>
+      <li>กรอกข้อมูลนักกีฬาและส่งใบสมัครเพื่อรอเจ้าหน้าที่ประเมิน</li>
+      <li>เมื่อสถานะเป็น <b>"ผ่านการประเมิน"</b> ให้เข้าไปแนบสลิปที่แท็บ <b>"ทีมของฉัน / แนบสลิป"</b></li>
+      <li>ติดตามสายการแข่งขัน ตารางเวลา และผลคะแนนสดได้ทันทีในหน้ารายการ</li>
+    </ol>
+    <button type="button" class="btn-close" onclick="toggleGuide(false)">เข้าใจแล้ว</button>
+  </div>
+</div>
+
+<script src="./supabase-config.js"></script>
+<script>
+  // ===== ตั้งค่าลิงก์ส่วนกลาง (แก้ตรงนี้ได้เลย) =====
+  const HUB_CONFIG = {
+    heroImageUrl: '',            // ใส่ลิงก์รูปแบนเนอร์กลางได้ (ถ้าเว้นว่างจะใช้การ์ดกราฟิกเริ่มต้น)
+    facebookUrl: 'https://facebook.com',
+    lineUrl: 'https://line.me',
+    adminUrl: './index.html'     // ถ้าภายหลังสลับชื่อไฟล์หน้าแอดมินเป็น admin.html ให้แก้ตรงนี้
+  };
+
+  const cfg = window.SUPABASE_CONFIG || {};
+  const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+  const TH_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+  let allTournaments = [];
+  let activeFilter = 'ALL';
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  function applyHubConfig() {
+    document.getElementById('fbLink').href = HUB_CONFIG.facebookUrl;
+    document.getElementById('lineLink').href = HUB_CONFIG.lineUrl;
+    document.getElementById('adminLink').href = HUB_CONFIG.adminUrl;
+    if (HUB_CONFIG.heroImageUrl) {
+      const hero = document.getElementById('heroBanner');
+      hero.classList.add('has-img');
+      hero.innerHTML = `<img src="${esc(HUB_CONFIG.heroImageUrl)}" alt="BAD WEB Banner">`;
+    }
+  }
+
+  function toggleGuide(show) {
+    document.getElementById('guideModal').style.display = show ? 'flex' : 'none';
+  }
+
+  function parseDateParts(iso) {
+    if (!iso) return null;
+    const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+    if (!y || !m || !d) return null;
+    return { y, beYear: y + 543, m, monthName: TH_MONTHS[m - 1] || '', d, dd: String(d).padStart(2, '0') };
+  }
+
+  function formatThaiRange(startIso, endIso) {
+    const s = parseDateParts(startIso);
+    const e = parseDateParts(endIso);
+    if (!s) return { calMonth: 'เร็วๆ นี้', calDay: '-', calYear: '', fullText: 'รอประกาศวันแข่งขัน' };
+    if (!e || startIso.slice(0,10) === endIso.slice(0,10)) {
+      return {
+        calMonth: s.monthName,
+        calDay: s.dd,
+        calYear: String(s.beYear),
+        fullText: `${s.dd} ${s.monthName} ${s.beYear}`
+      };
+    }
+    const sameMonth = s.y === e.y && s.m === e.m;
+    return {
+      calMonth: s.monthName,
+      calDay: sameMonth ? `${s.dd}-${e.dd}` : s.dd,
+      calYear: String(s.beYear),
+      fullText: sameMonth
+        ? `${s.dd} - ${e.dd} ${s.monthName} ${s.beYear}`
+        : `${s.dd} ${s.monthName} - ${e.dd} ${e.monthName} ${e.beYear}`
+    };
+  }
+
+  function getStatusMeta(t) {
+    const st = String(t.status || '').toUpperCase();
+    if (st === 'LIVE' || st === 'ONGOING') return { code: 'LIVE', label: 'กำลังแข่งขัน', cls: 'st-live' };
+    if (st === 'CLOSED' || st === 'COMPLETED' || st === 'FINISHED') return { code: 'DONE', label: 'จบการแข่งขัน', cls: 'st-done' };
+    if (t.reg_open) return { code: 'OPEN', label: 'เปิดรับสมัคร', cls: 'st-open' };
+    return { code: 'SOON', label: 'เร็วๆ นี้', cls: 'st-soon' };
+  }
+
+  function setFilter(code, btn) {
+    activeFilter = code;
+    document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderCards();
+  }
+
+  function renderCards() {
+    const grid = document.getElementById('tourGrid');
+    const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+    const filtered = allTournaments.filter(t => {
+      const meta = getStatusMeta(t);
+      if (activeFilter !== 'ALL' && meta.code !== activeFilter) return false;
+      if (q) {
+        const hay = `${t.name || ''} ${t.venue || ''} ${t.code || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty-state">
+        <div style="font-size:2rem; margin-bottom:8px;">🏸</div>
+        <div style="font-weight:700; margin-bottom:4px;">ไม่พบรายการแข่งขันที่เผยแพร่</div>
+        <div style="font-size:0.84rem; color:#64748b;">ลองเปลี่ยนคำค้นหา หรือรอผู้จัดเปิดเผยแพร่รายการใหม่</div>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(t => {
+      const d = formatThaiRange(t.start_date, t.end_date);
+      const st = getStatusMeta(t);
+      const posterHtml = t.poster_url
+        ? `<img src="${esc(t.poster_url)}" alt="${esc(t.name)}" loading="lazy">`
+        : `<div class="poster-fallback">
+             <div style="font-size:3rem;">🏸</div>
+             <div style="font-weight:800; font-size:1.05rem;">${esc(t.name)}</div>
+           </div>`;
+
+      return `
+        <article class="tour-card">
+          <div class="poster-box">
+            ${posterHtml}
+            <div class="cal-badge">
+              <div class="cal-month">${esc(d.calMonth)}</div>
+              <div class="cal-day">${esc(d.calDay)}</div>
+              <div class="cal-year">${esc(d.calYear)}</div>
+            </div>
+          </div>
+          <span class="status-pill ${st.cls}">● ${esc(st.label)}</span>
+          <h2 class="tour-name">${esc(t.name)}</h2>
+          <div class="info-chip"><span>📅</span><span>${esc(d.fullText)}</span></div>
+          <div class="info-chip"><span>📍</span><span>${esc(t.venue || 'รอประกาศสถานที่')}</span></div>
+          <a href="./public.html?t=${encodeURIComponent(t.id)}" class="btn-enter">เข้าชมรายการแข่งขัน →</a>
+        </article>`;
+    }).join('');
+  }
+
+  async function loadTournaments() {
+    const grid = document.getElementById('tourGrid');
+    try {
+      const { data, error } = await sb
+        .from('tournaments')
+        .select('id, code, name, venue, start_date, end_date, status, poster_url, is_published, reg_open, reg_close_at')
+        .eq('is_published', true)
+        .order('start_date', { ascending: true, nullsFirst: false });
+      if (error) throw error;
+      allTournaments = data || [];
+      renderCards();
+    } catch (err) {
+      grid.innerHTML = `<div class="empty-state" style="color:#dc2626;">โหลดรายการแข่งขันไม่สำเร็จ: ${esc(err.message || err)}</div>`;
+    }
+  }
+
+  applyHubConfig();
+  loadTournaments();
+</script>
+</body>
+</html>
