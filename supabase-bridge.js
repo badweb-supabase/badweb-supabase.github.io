@@ -873,4 +873,92 @@
   window.addEventListener('DOMContentLoaded', function() {
     setTimeout(installDrawUiEnhancements_, 0);
   });
+/* ---------- 6. Luxury Category Picker Cards (Standings + Bracket) ---------- */
+  function buildLuxuryCategoryCard_(opts) {
+    const accents = [
+      'linear-gradient(180deg,#2563eb,#38bdf8)',
+      'linear-gradient(180deg,#059669,#34d399)',
+      'linear-gradient(180deg,#0891b2,#22d3ee)',
+      'linear-gradient(180deg,#d97706,#fbbf24)',
+      'linear-gradient(180deg,#e11d48,#fb7185)'
+    ];
+    const code = String(opts.code || '');
+    const idx = Math.abs(code.charCodeAt(0) || 0) % accents.length;
+    const pct = opts.total > 0 ? Math.min(100, Math.round((opts.done / opts.total) * 100)) : 0;
+    const safeEsc = (typeof esc === 'function') ? esc : function(s) { return String(s || ''); };
+
+    return '<div class="lux-cat-card" style="--cat-accent:' + accents[idx] + ';" onclick="' + opts.onClick + '">' +
+      '<div>' +
+        '<div class="lux-cat-top">' +
+          '<span class="lux-cat-code">' + safeEsc(code) + '</span>' +
+          '<span class="lux-cat-mode">' + safeEsc(opts.modeLabel || '') + '</span>' +
+        '</div>' +
+        '<div class="lux-cat-title" style="margin-top:10px;">' + safeEsc(opts.title || code) + '</div>' +
+        '<div class="lux-cat-meta" style="margin-top:4px;">' + safeEsc(opts.meta || '') + '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div class="lux-cat-meter"><i style="width:' + pct + '%;"></i></div>' +
+        '<div class="lux-cat-foot" style="margin-top:12px;">' +
+          '<span class="lux-cat-pill">' + safeEsc(opts.badge || '') + '</span>' +
+          '<span class="lux-cat-arrow">→</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function patchCategoryPickerCards_() {
+    const wrapIds = ['standingsOverviewWrap', 'bracketOverviewWrap'];
+    wrapIds.forEach(function(wrapId) {
+      const wrap = document.getElementById(wrapId);
+      if (!wrap) return;
+      const oldCards = wrap.querySelectorAll('.cat-picker-card');
+      if (!oldCards.length) return;
+
+      const isStandings = wrapId === 'standingsOverviewWrap';
+      const html = Array.from(oldCards).map(function(card) {
+        const onclickAttr = card.getAttribute('onclick') || '';
+        const code = (card.querySelector('.cat-picker-code') || {}).textContent || '';
+        const modeLabel = (card.querySelector('.cat-picker-mode') || {}).textContent || '';
+        const title = (card.querySelector('.cat-picker-title') || {}).textContent || code;
+        const meta = (card.querySelector('.cat-picker-meta') || {}).textContent || '';
+
+        // ดึงตัวเลขจากข้อความสรุปเพื่อทำแถบความคืบหน้าและป้ายสถานะ
+        let done = 0, total = 0, badge = isStandings ? 'ตารางคะแนนกลุ่ม' : 'สายการแข่งขัน';
+        const matchNums = meta.match(/(\d+)\s*\/\s*(\d+)/);
+        if (matchNums) {
+          done = Number(matchNums[1] || 0);
+          total = Number(matchNums[2] || 0);
+          badge = isStandings
+            ? (total > 0 && done >= total ? 'ครบทุกคู่แล้ว' : 'รับรองผล ' + done + '/' + total)
+            : (total > 0 && done >= total ? 'จบสายแล้ว' : 'แข่งแล้ว ' + done + '/' + total);
+        }
+
+        return buildLuxuryCategoryCard_({
+          code: code.trim(),
+          modeLabel: modeLabel.trim(),
+          title: title.trim(),
+          meta: meta.trim(),
+          done: done,
+          total: total,
+          badge: badge,
+          onClick: onclickAttr
+        });
+      }).join('');
+
+      wrap.innerHTML = html;
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(patchCategoryPickerCards_, 120);
+    if (typeof window.renderAllViews === 'function' && !window.renderAllViews._luxCatPatched) {
+      const origRenderAll = window.renderAllViews;
+      window.renderAllViews = function() {
+        const res = origRenderAll.apply(this, arguments);
+        patchCategoryPickerCards_();
+        return res;
+      };
+      window.renderAllViews._luxCatPatched = true;
+    }
+  });
 })();
