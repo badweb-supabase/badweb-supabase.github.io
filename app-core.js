@@ -979,6 +979,7 @@ function normalizePlayersFromDb_(teamRows, playerRows) {
       groupCode: t.group_code || '',
       verifyStatus: mapVerifyDbToUi_(t.verify_status, t.status),
       payStatus: mapPayDbToUi_(t.payment_status),
+slipPath: t.slip_path || '',
       status: t.status || 'Approved',
       note: t.admin_note || '',
       adminNote: t.admin_note || '',
@@ -2377,6 +2378,7 @@ function openPlayerDetailModal_(playerId) {
         adminNoteHtml +
       '</div>' +
       '<div class="pl-dm-foot">' +
+(p.slipPath ? '<button type="button" class="btn btn-success btn-sm" onclick="closePlayerDetailModal_(); openSlipModal_(\'' + esc(p.id) + '\')">🧾 ดูสลิปโอนเงิน</button>' : '') +
         (canManage ? '<button type="button" class="btn btn-primary btn-sm" onclick="closePlayerDetailModal_(); openPlayerModal(\'' + esc(p.id) + '\')">✏️ แก้ไขข้อมูล</button>' : '') +
         '<button type="button" class="btn btn-outline btn-sm" onclick="closePlayerDetailModal_()">ปิดหน้าต่าง</button>' +
       '</div>' +
@@ -2489,7 +2491,7 @@ function renderPlayersTable() {
     const vs = p.verifyStatus || 'รอตรวจสอบ';
     const ps = p.payStatus || 'ยังไม่ชำระ';
     const vStateCls = vs === 'ผ่าน' ? 'is-pass' : ((vs === 'ไม่ผ่าน' || vs === 'ถอนตัว') ? 'is-fail' : 'is-pend');
-    const pStateCls = ps === 'ชำระเงินแล้ว' ? 'is-paid' : 'is-unpaid';
+    const pStateCls = ps === 'ชำระเงินแล้ว' ? 'is-paid' : (ps === 'รอตรวจสอบสลิป' ? 'is-pend' : 'is-unpaid');
 
     const isD = isDoubleCategory(p.category);
     const age1 = calcAgeFromDob(p.dob1);
@@ -2515,7 +2517,9 @@ function renderPlayersTable() {
         '</select>' +
         '<select class="pl-tm-select ' + pStateCls + '" onclick="event.stopPropagation()" onchange="updatePlayerPayStatus(\'' + esc(p.id) + '\', this.value)">' +
           '<option value="ยังไม่ชำระ"' + (ps === 'ยังไม่ชำระ' ? ' selected' : '') + '>ยังไม่ชำระ</option>' +
+'<option value="รอตรวจสอบสลิป"' + (ps === 'รอตรวจสอบสลิป' ? ' selected' : '') + '>🟡 รอตรวจสอบสลิป</option>' +
           '<option value="ชำระเงินแล้ว"' + (ps === 'ชำระเงินแล้ว' ? ' selected' : '') + '>ชำระเงินแล้ว</option>' +
+'<option value="ไม่ผ่านการชำระ"' + (ps === 'ไม่ผ่านการชำระ' ? ' selected' : '') + '>ไม่ผ่านการชำระ</option>' +
         '</select>')
       : ('<span class="pl-tm-pill ' + vStateCls + '">' + esc(vs) + '</span>' +
          '<span class="pl-tm-pill ' + pStateCls + '">' + esc(ps) + '</span>');
@@ -2524,8 +2528,13 @@ function renderPlayersTable() {
       ? '<span class="pl-tm-group has-group">กลุ่ม ' + esc(p.groupCode) + '</span>'
       : '<span class="pl-tm-group">ยังไม่จัดกลุ่ม</span>';
 
+    const slipBtnHtml = p.slipPath
+      ? '<button type="button" class="pl-btn-ghost" style="color:#059669;border-color:#a7f3d0;background:#ecfdf5;" onclick="openSlipModal_(\'' + esc(p.id) + '\')">🧾 ดูสลิป</button>'
+      : '';
+
     const actionsHtml = canManage
       ? ('<div class="pl-tm-actions" onclick="event.stopPropagation()">' +
+          slipBtnHtml +
           '<button type="button" class="pl-btn-ghost" onclick="openPlayerModal(\'' + esc(p.id) + '\')">✏️ แก้ไข</button>' +
           '<button type="button" class="pl-btn-del" title="ลบทีมนี้" onclick="deletePlayer(\'' + esc(p.id) + '\')">🗑️</button>' +
         '</div>')
@@ -3418,4 +3427,73 @@ function renderAuditLogsTable() {
         '<td>' + esc(r.matchId || '-') + '</td>' +
         '<td>' + esc(r.note || '-') + diffHtml + '</td></tr>';
     }).join('') + '</tbody></table>';
+}
+/* ================= SLIP VIEWER & APPROVAL MODAL ================= */
+
+async function openSlipModal_(playerId) {
+  const p = (DB.players || []).find(function(x) { return String(x.id) === String(playerId); });
+  if (!p || !p.slipPath) {
+    showToast('ทีมนี้ยังไม่ได้แนบสลิปโอนเงิน', 'warning');
+    return;
+  }
+
+  let overlay = document.getElementById('plSlipModalOverlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'plSlipModalOverlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,0.68);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px;';
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) closeSlipModal_();
+    });
+    document.body.appendChild(overlay);
+  }
+
+  const canManage = isManagerRole_();
+  overlay.innerHTML =
+    '<div style="width:100%;max-width:460px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.35);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#0f172a;color:#fff;">' +
+        '<div>' +
+          '<div style="font-weight:800;font-size:1rem;">🧾 สลิปโอนเงิน • ' + esc(p.teamId || p.id) + '</div>' +
+          '<div style="font-size:0.78rem;color:#cbd5e1;">' + esc(p.teamName || p.club) + ' (' + esc(p.payStatus) + ')</div>' +
+        '</div>' +
+        '<button type="button" onclick="closeSlipModal_()" style="border:none;background:rgba(255,255,255,0.16);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;">✕</button>' +
+      '</div>' +
+      '<div id="plSlipImgWrap" style="padding:16px;text-align:center;background:#f8fafc;min-height:220px;display:flex;align-items:center;justify-content:center;">' +
+        '<span style="color:#64748b;font-size:0.88rem;">⏳ กำลังโหลดรูปสลิป...</span>' +
+      '</div>' +
+      '<div style="padding:12px 16px;border-top:1px solid #e2e8f0;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;background:#fff;">' +
+        (canManage && p.payStatus !== 'ชำระเงินแล้ว'
+          ? '<button type="button" class="btn btn-success btn-sm" onclick="approveSlipPayment_(\'' + esc(p.id) + '\', \'ชำระเงินแล้ว\')">✅ ยืนยันชำระเงินแล้ว</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="approveSlipPayment_(\'' + esc(p.id) + '\', \'ไม่ผ่านการชำระ\')">❌ สลิปไม่ถูกต้อง</button>'
+          : '') +
+        '<button type="button" class="btn btn-outline btn-sm" onclick="closeSlipModal_()">ปิด</button>' +
+      '</div>' +
+    '</div>';
+  overlay.style.display = 'flex';
+
+  try {
+    const sb = getSb_();
+    const { data, error } = await sb.storage.from('SLIPS').createSignedUrl(p.slipPath, 300);
+    if (error) throw error;
+    const wrap = document.getElementById('plSlipImgWrap');
+    if (wrap) {
+      wrap.innerHTML =
+        '<a href="' + esc(data.signedUrl) + '" target="_blank" rel="noopener" title="คลิกเพื่อเปิดรูปขนาดเต็ม">' +
+          '<img src="' + esc(data.signedUrl) + '" alt="สลิปโอนเงิน" style="max-width:100%;max-height:60vh;border-radius:10px;border:1px solid #cbd5e1;object-fit:contain;">' +
+        '</a>';
+    }
+  } catch (err) {
+    const wrap = document.getElementById('plSlipImgWrap');
+    if (wrap) wrap.innerHTML = '<div style="color:#dc2626;font-size:0.86rem;">โหลดรูปสลิปไม่สำเร็จ: ' + esc(err.message || err) + '</div>';
+  }
+}
+
+function closeSlipModal_() {
+  const overlay = document.getElementById('plSlipModalOverlay');
+  if (overlay) overlay.style.display = 'none';
+}
+
+async function approveSlipPayment_(playerId, nextPayStatus) {
+  closeSlipModal_();
+  await updatePlayerPayStatus(playerId, nextPayStatus);
 }
