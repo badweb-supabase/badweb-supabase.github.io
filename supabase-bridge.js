@@ -385,7 +385,6 @@
           }, 0);
           if (maxExistingQ >= qOrder) qOrder = maxExistingQ + 1;
         }
-        // จัดรอบด้วย Circle Method เพื่อให้ทุกทีมเล่นรอบละ 1 ครั้ง และสลับกลุ่มทีละรอบ (A, B, C รอบ 1 ครบก่อนค่อยขึ้นรอบ 2)
         const groupKeys = Object.keys(lk.groups).sort();
         const groupRoundsMap = {};
         let maxRounds = 0;
@@ -393,7 +392,7 @@
         groupKeys.forEach(function(gk) {
           const members = (lk.groups[gk] || []).slice();
           if (members.length < 2) { groupRoundsMap[gk] = []; return; }
-          if (members.length % 2 === 1) members.push(null); // BYE
+          if (members.length % 2 === 1) members.push(null);
           const n = members.length;
           const rounds = [];
           for (let r = 0; r < n - 1; r++) {
@@ -695,7 +694,7 @@
     }
   };
 
- /* ---------- 4. Proxy google.script.run -> Supabase API ---------- */
+  /* ---------- 4. Proxy google.script.run -> Supabase API ---------- */
   function createRunner_(onSuccess, onFailure) {
     const runner = {
       withSuccessHandler: function(fn) { return createRunner_(fn, onFailure); },
@@ -720,7 +719,6 @@
     });
     return runner;
   }
-
 
   window.google = window.google || {};
   window.google.script = window.google.script || {};
@@ -751,7 +749,6 @@
       document.head.appendChild(st);
     }
 
-    // 1) Stepper เหลือ 5 ขั้นตอน (ยุบขั้นที่ 6)
     window.gdRenderStepperHtml_ = function() {
       const steps = [
         { n: 1, title: 'ตรวจสอบทีม', done: true },
@@ -769,7 +766,6 @@
       }).join('') + '</div>';
     };
 
-    // 2) Step 1: เพิ่มรูปนักกีฬาในตารางตรวจสอบข้อมูล
     window.gdRenderStep1Html_ = function(cat, insp) {
       const catName = gdGetCatDisplayName_(cat);
       const isD = (typeof isDoubleCategory === 'function') ? isDoubleCategory(cat) : true;
@@ -821,7 +817,6 @@
       '</div>';
     };
 
-    // 3) Step 5: เพิ่มปุ่มลัด "ไปสร้างตารางแข่งขันรอบกลุ่ม →" เมื่อยืนยันผลแล้ว
     if (typeof window.gdRenderStep5Html_ === 'function' && !window.gdRenderStep5Html_._shortcutPatched) {
       const origStep5 = window.gdRenderStep5Html_;
       window.gdRenderStep5Html_ = function(cat) {
@@ -835,7 +830,6 @@
       window.gdRenderStep5Html_._shortcutPatched = true;
     }
 
-    // 4) Split View 2 คอลัมน์ (ซ้าย 42% เวทีสุ่ม / ขวา 58% กล่องกลุ่ม) + ตัดขั้นที่ 6 ออก
     window.renderGroupBuilder = function() {
       const root = document.getElementById('groupBuilderCard');
       if (!root) return;
@@ -873,40 +867,9 @@
   window.addEventListener('DOMContentLoaded', function() {
     setTimeout(installDrawUiEnhancements_, 0);
   });
-/* ---------- 6. Luxury Category Picker Cards (Standings + Bracket) ---------- */
-  function buildLuxuryCategoryCard_(opts) {
-    const accents = [
-      'linear-gradient(180deg,#2563eb,#38bdf8)',
-      'linear-gradient(180deg,#059669,#34d399)',
-      'linear-gradient(180deg,#0891b2,#22d3ee)',
-      'linear-gradient(180deg,#d97706,#fbbf24)',
-      'linear-gradient(180deg,#e11d48,#fb7185)'
-    ];
-    const code = String(opts.code || '');
-    const idx = Math.abs(code.charCodeAt(0) || 0) % accents.length;
-    const pct = opts.total > 0 ? Math.min(100, Math.round((opts.done / opts.total) * 100)) : 0;
-    const safeEsc = (typeof esc === 'function') ? esc : function(s) { return String(s || ''); };
 
-    return '<div class="lux-cat-card" style="--cat-accent:' + accents[idx] + ';" onclick="' + opts.onClick + '">' +
-      '<div>' +
-        '<div class="lux-cat-top">' +
-          '<span class="lux-cat-code">' + safeEsc(code) + '</span>' +
-          '<span class="lux-cat-mode">' + safeEsc(opts.modeLabel || '') + '</span>' +
-        '</div>' +
-        '<div class="lux-cat-title" style="margin-top:10px;">' + safeEsc(opts.title || code) + '</div>' +
-        '<div class="lux-cat-meta" style="margin-top:4px;">' + safeEsc(opts.meta || '') + '</div>' +
-      '</div>' +
-      '<div>' +
-        '<div class="lux-cat-meter"><i style="width:' + pct + '%;"></i></div>' +
-        '<div class="lux-cat-foot" style="margin-top:12px;">' +
-          '<span class="lux-cat-pill">' + safeEsc(opts.badge || '') + '</span>' +
-          '<span class="lux-cat-arrow">→</span>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
-  }
-
- function patchCategoryPickerCards_() {
+  /* ---------- 6. Luxury Category Picker Cards (Standings + Bracket) ---------- */
+  function patchCategoryPickerCards_() {
     const wrapIds = ['standingsOverviewWrap', 'bracketOverviewWrap'];
     const safeEsc = (typeof esc === 'function') ? esc : function(s) { return String(s || ''); };
     const accents = [
@@ -930,7 +893,7 @@
         const onclickAttr = card.getAttribute('onclick') || '';
         const code = ((card.querySelector('.cat-picker-code') || {}).textContent || '').trim();
         const modeLabel = ((card.querySelector('.cat-picker-mode') || {}).textContent || '').trim() || 'คู่ (2 คน)';
-        const title = ((card.querySelector('.cat-picker-title') || {}).textContent || code).trim();
+        const title = ((card.querySelector('.cat-picker-title, .cat-picker-name') || {}).textContent || code).trim();
 
         const teamCount = allPlayers.filter(function(p) {
           return String(p.category || '').toUpperCase() === code.toUpperCase();
@@ -979,4 +942,33 @@
       }).join('');
     });
   }
+
+  function bindCategoryPickerObserver_() {
+    ['standingsOverviewWrap', 'bracketOverviewWrap'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (!el || el._luxObs) return;
+      el._luxObs = true;
+      new MutationObserver(function() {
+        if (el.querySelector('.cat-picker-card')) patchCategoryPickerCards_();
+      }).observe(el, { childList: true, subtree: true });
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+      patchCategoryPickerCards_();
+      bindCategoryPickerObserver_();
+    }, 120);
+
+    if (typeof window.renderAllViews === 'function' && !window.renderAllViews._luxCatPatched) {
+      const origRenderAll = window.renderAllViews;
+      window.renderAllViews = function() {
+        const res = origRenderAll.apply(this, arguments);
+        patchCategoryPickerCards_();
+        bindCategoryPickerObserver_();
+        return res;
+      };
+      window.renderAllViews._luxCatPatched = true;
+    }
+  });
 })();

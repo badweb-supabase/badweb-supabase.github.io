@@ -90,10 +90,13 @@
     .lux-tour-title { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.01em; color: #ffffff; }
     .lux-tour-meta { font-size: 0.84rem; color: #cbd5e1; font-weight: 500; }
 
-    /* 3. Prominent Center CTA Button */
+    /* 3. Prominent Center CTA Buttons */
     .lux-cta-zone {
       display: flex;
       justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
       padding: 10px 0 4px;
     }
     .lux-apply-hero {
@@ -126,12 +129,37 @@
         0 0 0 3px rgba(251, 191, 36, 0.65),
         inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
+    .lux-manager-hero {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 54px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      background: #0b1120;
+      color: #fbbf24 !important;
+      border: 1.5px solid rgba(251, 191, 36, 0.5);
+      font-size: 1rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 10px 24px rgba(11, 17, 32, 0.16);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .lux-manager-hero:hover {
+      transform: translateY(-2px);
+      background: #172554;
+      border-color: #fbbf24;
+    }
     @media (max-width: 640px) {
       .lux-apply-hero {
         max-width: 100%;
         min-height: 60px;
         padding: 15px 24px;
         font-size: 1.15rem;
+      }
+      .lux-manager-hero {
+        width: 100%;
       }
     }
 
@@ -195,93 +223,6 @@
       text-align: center; padding: 34px 16px; color: #94a3b8; font-size: 0.9rem;
       background: rgba(255,255,255,0.03); border-radius: 14px; border: 1px dashed rgba(255,255,255,0.12);
     }
-/* === LUXURY CATEGORY PICKER CARDS (ADMIN + PUBLIC) === */
-.cat-picker-wrap {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-  gap: 16px;
-}
-/* === LUXURY CATEGORY PICKER V2 (ADMIN + PUBLIC) === */
-.cat-picker-wrap {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 380px));
-  gap: 18px;
-  align-items: stretch;
-}
-@media (max-width: 640px) {
-  .cat-picker-wrap { grid-template-columns: 1fr; }
-}
-.lux-cat-card {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 20px 20px 18px 24px;
-  border-radius: 22px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
-  cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-.lux-cat-card::before {
-  content: "";
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 6px;
-  background: var(--cat-accent, linear-gradient(180deg, #0f172a, #fbbf24));
-}
-.lux-cat-card:hover {
-  transform: translateY(-4px);
-  border-color: #93c5fd;
-  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
-}
-.lux-cat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.lux-cat-code {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 44px; height: 34px; padding: 0 13px; border-radius: 999px;
-  background: linear-gradient(135deg, #0b1120 0%, #1e3a8a 100%);
-  color: #fbbf24; font-weight: 900; font-size: 0.9rem; letter-spacing: 0.05em;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
-}
-.lux-cat-mode {
-  padding: 4px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
-  background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe;
-}
-.lux-cat-title { font-size: 1.14rem; font-weight: 800; color: #0f172a; line-height: 1.25; }
-.lux-cat-stats {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
-}
-.lux-cat-stat {
-  background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;
-  padding: 8px 6px; text-align: center;
-}
-.lux-cat-stat b { display: block; font-size: 0.98rem; font-weight: 900; color: #0f172a; }
-.lux-cat-stat span { font-size: 0.68rem; color: #64748b; font-weight: 700; }
-.lux-cat-meter {
-  width: 100%; height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden;
-}
-.lux-cat-meter > i {
-  display: block; height: 100%; border-radius: 999px;
-  background: linear-gradient(90deg, #059669, #10b981, #fbbf24);
-  transition: width 0.35s ease;
-}
-.lux-cat-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.lux-cat-pill {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px;
-  border-radius: 999px; font-size: 0.74rem; font-weight: 800;
-  background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
-}
-.lux-cat-pill.is-wait { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-.lux-cat-arrow {
-  width: 36px; height: 36px; border-radius: 999px;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: #0b1120; color: #fbbf24; font-weight: 900;
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-.lux-cat-card:hover .lux-cat-arrow { transform: translateX(3px); background: #1e3a8a; }
   </style>
 </head>
 <body>
@@ -352,10 +293,13 @@
             <div id="ovTMeta" class="lux-tour-meta">📍 - • 📅 - • 🏟️ -</div>
           </div>
 
-          <!-- 3) ปุ่มสมัครแข่งขันเด่นตรงกลาง -->
+          <!-- 3) ปุ่มสมัครแข่งขันเด่นตรงกลาง + ปุ่มผู้จัดการทีม -->
           <div class="lux-cta-zone">
             <a href="./register.html" id="heroApplyLink" class="lux-apply-hero">
               <span>✍️</span><span>สมัครแข่งขันทันที</span>
+            </a>
+            <a href="./manager.html" id="heroManagerLink" class="lux-manager-hero">
+              <span>👔</span><span>ผู้จัดการทีม</span>
             </a>
           </div>
 
@@ -631,6 +575,19 @@
     }
   }
 
+  function syncPublicTourLinks_() {
+    const params = new URLSearchParams(window.location.search);
+    const tid = params.get('t') || localStorage.getItem('BADWEB_ACTIVE_TOURNAMENT_ID') || '';
+    if (!tid) return;
+    ['heroApplyLink', 'heroManagerLink'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const url = new URL(el.getAttribute('href'), window.location.href);
+      url.searchParams.set('t', tid);
+      el.setAttribute('href', url.pathname + url.search);
+    });
+  }
+
   new MutationObserver(() => {
     document.querySelectorAll('button').forEach(btn => {
       if (btn.textContent.trim() === 'เปิดสนาม') btn.style.display = 'none';
@@ -675,12 +632,14 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
+    syncPublicTourLinks_();
     if (typeof window.renderOverviewDashboard === 'function') {
       const origOv = window.renderOverviewDashboard;
       window.renderOverviewDashboard = function() {
         origOv.apply(this, arguments);
         renderHomeLiveBoard_();
         syncPosterBackdrop_();
+        syncPublicTourLinks_();
       };
     }
   });
