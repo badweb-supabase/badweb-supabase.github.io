@@ -3,188 +3,386 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>สมัครแข่งขันแบดมินตัน — BAD WEB PRO</title>
+  <title>พอร์ทัลผู้จัดการทีมและสมัครแข่งขัน — BAD WEB PRO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f1f5f9;
-      --card: #ffffff;
+      --surface: #ffffff;
+      --navy-950: #070b14;
+      --navy-900: #0b1120;
+      --navy-800: #0f172a;
+      --navy-600: #1e3a8a;
+      --gold: #fbbf24;
+      --green: #10b981;
+      --green-dark: #059669;
       --ink: #0f172a;
       --muted: #64748b;
-      --green: #059669;
-      --green-dark: #047857;
       --border: #e2e8f0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', 'Noto Sans Thai', sans-serif; }
-    body { background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 48px; }
+    body {
+      background:
+        radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.08), transparent 36%),
+        radial-gradient(circle at 10% 12%, rgba(30, 58, 138, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 56px;
+    }
 
+    /* Topbar */
     .topbar {
-      background: #fff; border-bottom: 1px solid var(--border);
-      padding: 12px 18px; display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
-    .topbar a { text-decoration: none; color: var(--ink); font-weight: 700; font-size: 0.88rem; }
+    .topbar a {
+      text-decoration: none;
+      color: var(--navy-900);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .topbar a:hover { background: #eff6ff; border-color: #93c5fd; color: var(--navy-600); }
+    .topbar-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
 
-    .wrap { max-width: 680px; margin: 20px auto; padding: 0 14px; }
-    .card {
-      background: #fff; border: 1px solid var(--border); border-radius: 18px;
-      padding: 22px 20px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05); margin-bottom: 16px;
-    }
+    .wrap { max-width: 740px; margin: 24px auto; padding: 0 16px; }
+
+    /* Hero Banner */
     .hero-head {
-      background: linear-gradient(135deg, #0f172a, #064e3b);
-      color: #fff; border-radius: 18px; padding: 22px 20px; margin-bottom: 16px;
+      background: linear-gradient(135deg, #070b14 0%, #0f172a 52%, #064e3b 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 26px 24px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      box-shadow: 0 18px 40px rgba(11, 17, 32, 0.16);
+      position: relative;
+      overflow: hidden;
     }
-    .hero-head h1 { font-size: 1.35rem; font-weight: 800; margin-bottom: 4px; }
-    .hero-head p { font-size: 0.85rem; color: #cbd5e1; }
+    .hero-head::after {
+      content: "";
+      position: absolute;
+      right: -36px;
+      top: -36px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.22), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      margin-bottom: 10px;
+    }
+    .hero-head h1 { font-size: 1.48rem; font-weight: 900; margin-bottom: 4px; position: relative; z-index: 1; }
+    .hero-head p { font-size: 0.88rem; color: #cbd5e1; position: relative; z-index: 1; }
 
-    .section-title { font-size: 1rem; font-weight: 800; margin-bottom: 12px; color: #0f172a; }
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; color: #334155; }
-    .req { color: #dc2626; }
-    input[type="text"], input[type="tel"], input[type="date"], input[type="email"], input[type="password"], select {
-      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
-      font-size: 0.92rem; background: #fff; color: var(--ink);
-    }
-    input[readonly] { background: #e2e8f0; color: #475569; cursor: default; }
-    input[type="file"] { width: 100%; padding: 8px; border: 1px dashed #94a3b8; border-radius: 10px; background: #f8fafc; font-size: 0.84rem; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-    .avatar-row { display: flex; align-items: center; gap: 12px; }
-    .avatar-preview {
-      width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
-      border: 2px solid #cbd5e1; background: #e2e8f0; flex-shrink: 0;
-    }
-
-    .auth-tabs, .main-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
-    .auth-tab, .main-tab {
-      padding: 11px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff;
-      font-weight: 700; font-size: 0.9rem; cursor: pointer; color: #475569;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .auth-tab.active, .main-tab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .tab-count {
-      background: #fbbf24; color: #0f172a; font-size: 0.72rem; font-weight: 800;
-      padding: 1px 7px; border-radius: 999px;
-    }
-
-    .link-row { display: flex; justify-content: flex-end; margin: -6px 0 14px; }
-    .link-btn {
-      background: none; border: none; color: #0284c7; font-size: 0.84rem;
-      font-weight: 700; cursor: pointer; text-decoration: underline;
-    }
-    .sub-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; }
-
+    /* Manager Bar + Bell */
     .mgr-bar {
-      background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 14px;
-      padding: 12px 16px; margin-bottom: 14px; display: none;
-      justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid var(--green);
+      border-radius: 18px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
       position: relative;
     }
-    .mgr-bar-info { font-size: 0.86rem; color: #065f46; }
+    .mgr-bar-info { font-size: 0.88rem; color: #334155; display: flex; align-items: center; gap: 8px; }
+    .mgr-bar-info b { color: var(--navy-900); }
     .mgr-actions { display: flex; align-items: center; gap: 8px; position: relative; }
     .bell-btn {
-      position: relative; padding: 7px 11px; border-radius: 10px;
-      border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
-      font-size: 0.95rem; font-weight: 800; cursor: pointer;
+      position: relative;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
     }
+    .bell-btn:hover { background: #eff6ff; border-color: #93c5fd; }
     .bell-badge {
-      position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px;
+      position: absolute; top: -6px; right: -6px; min-width: 19px; height: 19px;
       padding: 0 5px; border-radius: 999px; background: #dc2626; color: #fff;
       font-size: 0.68rem; font-weight: 800; display: none; align-items: center; justify-content: center;
     }
     .bell-badge.has-unread { display: inline-flex; }
     .bell-popover {
-      display: none; position: absolute; right: 0; top: 46px; width: 340px; max-width: 92vw;
-      background: #fff; border: 1px solid #cbd5e1; border-radius: 16px;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22); z-index: 60; overflow: hidden;
+      display: none; position: absolute; right: 0; top: 48px; width: 350px; max-width: 92vw;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 18px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22); z-index: 60; overflow: hidden;
     }
     .bell-popover.open { display: block; }
     .bell-head {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 14px; background: #0f172a; color: #fff; font-size: 0.84rem; font-weight: 800;
+      padding: 12px 15px; background: #0b1120; color: #fff; font-size: 0.84rem; font-weight: 800;
     }
     .bell-list { max-height: 300px; overflow-y: auto; }
-    .bell-item {
-      padding: 11px 14px; border-bottom: 1px solid #f1f5f9; font-size: 0.82rem; cursor: pointer;
-    }
+    .bell-item { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; font-size: 0.82rem; cursor: pointer; }
     .bell-item:hover { background: #f8fafc; }
     .bell-item.is-unread { background: #fffbeb; border-left: 3px solid #f59e0b; }
     .bell-title { font-weight: 800; color: #0f172a; margin-bottom: 2px; }
     .bell-body { color: #475569; line-height: 1.4; }
-    .bell-empty { padding: 20px 14px; text-align: center; color: #64748b; font-size: 0.82rem; }
+    .bell-empty { padding: 22px 14px; text-align: center; color: #64748b; font-size: 0.82rem; }
 
     .btn-logout {
-      padding: 6px 12px; border-radius: 8px; border: 1px solid #dc2626;
-      background: #fff; color: #dc2626; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      padding: 8px 14px; border-radius: 12px; border: 1px solid #fecaca;
+      background: #fef2f2; color: #dc2626; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+    }
+    .btn-logout:hover { background: #dc2626; color: #fff; }
+
+    /* Two Big Choice Cards (หน้าเลือกหัวข้อก่อนเข้าดูรายละเอียด) */
+    .hub-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .choice-card {
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 22px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .choice-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+    }
+    .choice-card.is-new::before { background: linear-gradient(90deg, #059669, #10b981, #34d399); }
+    .choice-card.is-my::before { background: linear-gradient(90deg, #0b1120, #1e3a8a, #fbbf24); }
+    .choice-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+    }
+    .choice-card.is-new:hover { border-color: #10b981; }
+    .choice-card.is-my:hover { border-color: #1e3a8a; }
+    .choice-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .choice-icon {
+      width: 56px; height: 56px; border-radius: 18px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.7rem;
+    }
+    .choice-card.is-new .choice-icon { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .choice-card.is-my .choice-icon { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+    .choice-count-pill {
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+    }
+    .choice-title { font-size: 1.22rem; font-weight: 900; color: var(--navy-900); margin-bottom: 4px; }
+    .choice-desc { font-size: 0.84rem; color: var(--muted); line-height: 1.5; }
+    .choice-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 12px; border-top: 1px dashed #e2e8f0;
+      font-size: 0.84rem; font-weight: 800; color: var(--navy-600);
+    }
+    .choice-card.is-new .choice-foot { color: #059669; }
+    .choice-arrow {
+      width: 34px; height: 34px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #0b1120; color: #fbbf24; font-weight: 900;
     }
 
+    /* Sub-page Top Bar (เมื่อกดเข้าดูรายละเอียด) */
+    .detail-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .btn-back-menu {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--navy-900);
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-back-menu:hover { background: #0b1120; color: #fbbf24; border-color: #0b1120; }
+    .detail-switch-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .detail-switch-btn:hover { background: #1d4ed8; color: #fff; }
+
+    /* Cards & Form Controls */
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 20px;
+      padding: 22px 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05); margin-bottom: 16px;
+    }
+    .section-title { font-size: 1.04rem; font-weight: 800; margin-bottom: 14px; color: var(--navy-900); display: flex; align-items: center; gap: 8px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: #334155; }
+    .req { color: #dc2626; }
+    input[type="text"], input[type="tel"], input[type="date"], input[type="email"], input[type="password"], select {
+      width: 100%; padding: 11px 14px; border: 1.5px solid #cbd5e1; border-radius: 12px;
+      font-size: 0.92rem; background: #f8fafc; color: var(--ink); outline: none; transition: 0.15s;
+    }
+    input:focus, select:focus { background: #fff; border-color: var(--navy-600); box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.12); }
+    input[readonly] { background: #e2e8f0; color: #475569; cursor: default; }
+    input[type="file"] { width: 100%; padding: 9px; border: 1.5px dashed #94a3b8; border-radius: 12px; background: #f8fafc; font-size: 0.84rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .avatar-row { display: flex; align-items: center; gap: 12px; }
+    .avatar-preview {
+      width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+      border: 2.5px solid #cbd5e1; background: #e2e8f0; flex-shrink: 0;
+    }
+
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; background: #f1f5f9; padding: 5px; border-radius: 14px; }
+    .auth-tab {
+      padding: 10px; border: none; border-radius: 10px; background: transparent;
+      font-weight: 800; font-size: 0.9rem; cursor: pointer; color: #64748b; transition: 0.15s;
+    }
+    .auth-tab.active { background: #0b1120; color: #fbbf24; box-shadow: 0 4px 10px rgba(11, 17, 32, 0.2); }
+
+    .link-row { display: flex; justify-content: flex-end; margin: -6px 0 14px; }
+    .link-btn { background: none; border: none; color: #0284c7; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
+    .sub-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; }
+
     .player-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 14px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px;
     }
     .hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
     .btn-submit {
-      width: 100%; padding: 14px; border: none; border-radius: 12px;
-      background: linear-gradient(135deg, var(--green), var(--green-dark));
-      color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.25);
+      width: 100%; padding: 15px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #047857 0%, #10b981 55%, #059669 100%);
+      color: #fff; font-size: 1.02rem; font-weight: 900; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
+      transition: transform 0.15s, filter 0.15s;
     }
+    .btn-submit:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .alert { padding: 12px 14px; border-radius: 12px; font-size: 0.88rem; margin-bottom: 14px; display: none; }
+    .alert { padding: 12px 16px; border-radius: 14px; font-size: 0.88rem; font-weight: 600; margin-bottom: 14px; display: none; }
     .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
 
-    .success-card { text-align: center; padding: 30px 20px; display: none; }
+    .success-card { text-align: center; padding: 34px 22px; display: none; }
     .success-card h2 { color: var(--green-dark); margin: 10px 0 8px; }
     .btn-back {
-      display: inline-block; padding: 10px 18px; border-radius: 10px;
-      background: #0f172a; color: #fff; text-decoration: none; font-weight: 700; font-size: 0.88rem;
+      display: inline-block; padding: 11px 20px; border-radius: 12px;
+      background: #0b1120; color: #fbbf24; text-decoration: none; font-weight: 800; font-size: 0.88rem;
       border: none; cursor: pointer;
     }
 
+    /* Team Cards */
     .team-card {
-      background: #fff; border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(15,23,42,0.04);
+      background: #fff; border: 1px solid var(--border); border-left: 5px solid #0b1120;
+      border-radius: 18px; padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
     }
     .team-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .team-code { font-weight: 800; color: #059669; font-size: 0.95rem; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .team-code { font-weight: 800; color: #059669; font-size: 0.92rem; }
+    .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
     .b-wait { background: #fef3c7; color: #92400e; }
     .b-ok { background: #dcfce7; color: #166534; }
     .b-err { background: #fee2e2; color: #991b1b; }
     .b-gray { background: #f1f5f9; color: #475569; }
     .note-box {
       background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
-      border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; margin: 10px 0;
+      border-radius: 12px; padding: 10px 13px; font-size: 0.84rem; margin: 10px 0;
     }
     .slip-box {
-      margin-top: 12px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0;
-      border-radius: 12px;
+      margin-top: 12px; padding: 14px; background: #f0fdf4; border: 1px solid #bbf7d0;
+      border-radius: 14px;
     }
     .btn-slip {
-      margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 10px;
-      background: #059669; color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      margin-top: 10px; width: 100%; padding: 11px; border: none; border-radius: 11px;
+      background: #059669; color: #fff; font-weight: 800; font-size: 0.88rem; cursor: pointer;
     }
     .btn-slip:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .grid-2, .hub-choice-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
 
 <header class="topbar">
   <a href="./public.html" id="backLink">← กลับหน้ารายการแข่งขัน</a>
-  <span style="font-size:0.82rem; color:#64748b; font-weight:700;">ระบบสมัครแข่งขันออนไลน์</span>
+  <span class="topbar-tag">BAD WEB PORTAL</span>
 </header>
 
 <main class="wrap">
   <div class="hero-head">
-    <h1>📝 สมัครแข่งขันแบดมินตัน</h1>
+    <div class="hero-pill">🏸 TEAM MANAGER PORTAL</div>
+    <h1>สมัครแข่งขันและจัดการทีม</h1>
     <p id="tTitle">กำลังโหลดข้อมูลรายการแข่งขัน...</p>
   </div>
 
@@ -210,15 +408,9 @@
     </div>
   </div>
 
-  <!-- แท็บหลัก (แสดงหลังล็อกอิน) -->
-  <div id="mainTabs" class="main-tabs" style="display:none;">
-    <button type="button" id="mTabReg" class="main-tab active" onclick="setMainTab('reg')">📝 สมัครทีมใหม่</button>
-    <button type="button" id="mTabMy" class="main-tab" onclick="setMainTab('my')">📋 ทีมของฉัน <span id="myTeamCountBadge" class="tab-count" style="display:none;">0</span></button>
-  </div>
-
   <!-- กล่องล็อกอิน / สมัคร / ลืมรหัส -->
   <div id="authCard" class="card">
-    <div class="section-title" id="authTitle">🔐 ยืนยันตัวตนผู้จัดการทีมก่อนสมัครแข่งขัน</div>
+    <div class="section-title" id="authTitle">🔐 ยืนยันตัวตนผู้จัดการทีมก่อนดำเนินการ</div>
 
     <div id="authTabs" class="auth-tabs">
       <button type="button" id="tabLogin" class="auth-tab active" onclick="setAuthView('login')">เข้าสู่ระบบ</button>
@@ -287,113 +479,157 @@
     </form>
   </div>
 
+  <!-- หน้าเลือกเมนู 2 หัวข้อหลัก (แสดงก่อนเข้าดูรายละเอียด) -->
+  <section id="hubChoiceView" style="display:none;">
+    <div class="hub-choice-grid">
+      <button type="button" class="choice-card is-new" onclick="setMainTab('reg')">
+        <div>
+          <div class="choice-top">
+            <div class="choice-icon">✍️</div>
+          </div>
+          <div class="choice-title" style="margin-top:14px;">สมัครทีมใหม่</div>
+          <div class="choice-desc">เลือกรุ่นการแข่งขัน กรอกข้อมูลนักกีฬา และส่งใบสมัครเข้าสู่ระบบ</div>
+        </div>
+        <div class="choice-foot">
+          <span>เริ่มกรอกใบสมัคร</span>
+          <span class="choice-arrow">→</span>
+        </div>
+      </button>
+
+      <button type="button" class="choice-card is-my" onclick="setMainTab('my')">
+        <div>
+          <div class="choice-top">
+            <div class="choice-icon">📋</div>
+            <span id="myTeamCountBadge" class="choice-count-pill">0 ทีม</span>
+          </div>
+          <div class="choice-title" style="margin-top:14px;">ทีมของฉัน / แนบสลิป</div>
+          <div class="choice-desc">ตรวจสอบสถานะประเมิน อ่านหมายเหตุจากแอดมิน และแนบสลิปโอนเงิน</div>
+        </div>
+        <div class="choice-foot">
+          <span>เข้าดูรายการทีม</span>
+          <span class="choice-arrow">→</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
   <!-- แท็บ 1: ฟอร์มสมัครทีมใหม่ -->
-  <form id="regForm" onsubmit="handleSubmit(event)" style="display:none;">
-    <div class="card">
-      <div class="section-title">1. ประเภทการแข่งขันและข้อมูลทีม</div>
-      <div class="form-group">
-        <label for="catSelect">ประเภทการแข่งขัน <span class="req">*</span></label>
-        <select id="catSelect" required onchange="onCatChange()">
-          <option value="">-- กำลังโหลดประเภท --</option>
-        </select>
-      </div>
-      <div class="grid-2">
-        <div class="form-group">
-          <label for="clubInput">ชื่อทีม / สโมสร (เว้นว่างได้ถ้าอิสระ)</label>
-          <input type="text" id="clubInput" placeholder="เช่น ทีมพนา / บ้านทองหยอด">
-        </div>
-        <div class="form-group">
-          <label for="phoneInput">เบอร์โทรติดต่อ <span class="req">*</span></label>
-          <input type="tel" id="phoneInput" required placeholder="08x-xxx-xxxx">
-        </div>
-      </div>
+  <section id="regSection" style="display:none;">
+    <div class="detail-nav-bar">
+      <button type="button" class="btn-back-menu" onclick="setMainTab('menu')">← กลับหน้าเลือกเมนู</button>
+      <button type="button" class="detail-switch-btn" onclick="setMainTab('my')">📋 ไปหน้าทีมของฉัน</button>
     </div>
 
-    <div class="card">
-      <div class="section-title">2. ข้อมูลนักกีฬา</div>
-
-      <div class="player-box">
-        <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px;">ผู้เล่นคนที่ 1</div>
+    <form id="regForm" onsubmit="handleSubmit(event)">
+      <div class="card">
+        <div class="section-title">1. ประเภทการแข่งขันและข้อมูลทีม</div>
         <div class="form-group">
-          <label for="p1Name">ชื่อ-นามสกุล (คนที่ 1) <span class="req">*</span></label>
-          <input type="text" id="p1Name" required placeholder="ระบุชื่อ-นามสกุล">
+          <label for="catSelect">ประเภทการแข่งขัน <span class="req">*</span></label>
+          <select id="catSelect" required onchange="onCatChange()">
+            <option value="">-- กำลังโหลดประเภท --</option>
+          </select>
         </div>
         <div class="grid-2">
           <div class="form-group">
-            <label for="p1Nick">ชื่อเล่น</label>
-            <input type="text" id="p1Nick" placeholder="ชื่อเล่น">
+            <label for="clubInput">ชื่อทีม / สโมสร (เว้นว่างได้ถ้าอิสระ)</label>
+            <input type="text" id="clubInput" placeholder="เช่น ทีมพนา / บ้านทองหยอด">
           </div>
           <div class="form-group">
-            <label for="p1Dob">วันเดือนปีเกิด</label>
-            <input type="date" id="p1Dob" onchange="updateAge(1)">
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="p1Age">อายุ ณ วันแข่งขัน (คำนวณอัตโนมัติ)</label>
-          <input type="text" id="p1Age" readonly placeholder="เลือกวันเกิดเพื่อคำนวณ">
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="p1Photo">รูปนักกีฬาคนที่ 1</label>
-          <div class="avatar-row">
-            <img id="p1Preview" class="avatar-preview" src="" alt="รูปคนที่ 1">
-            <input type="file" id="p1Photo" accept="image/jpeg,image/png,image/webp" onchange="handleAvatar(1, this)">
+            <label for="phoneInput">เบอร์โทรติดต่อ <span class="req">*</span></label>
+            <input type="tel" id="phoneInput" required placeholder="08x-xxx-xxxx">
           </div>
         </div>
       </div>
 
-      <div class="player-box" id="p2Box" style="display:none;">
-        <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px; color:#1e3a8a;">ผู้เล่นคนที่ 2 (เฉพาะประเภทคู่)</div>
-        <div class="form-group">
-          <label for="p2Name">ชื่อ-นามสกุล (คนที่ 2) <span class="req">*</span></label>
-          <input type="text" id="p2Name" placeholder="ระบุชื่อ-นามสกุล">
-        </div>
-        <div class="grid-2">
+      <div class="card">
+        <div class="section-title">2. ข้อมูลนักกีฬา</div>
+
+        <div class="player-box">
+          <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px;">ผู้เล่นคนที่ 1</div>
           <div class="form-group">
-            <label for="p2Nick">ชื่อเล่น</label>
-            <input type="text" id="p2Nick" placeholder="ชื่อเล่น">
+            <label for="p1Name">ชื่อ-นามสกุล (คนที่ 1) <span class="req">*</span></label>
+            <input type="text" id="p1Name" required placeholder="ระบุชื่อ-นามสกุล">
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="p1Nick">ชื่อเล่น</label>
+              <input type="text" id="p1Nick" placeholder="ชื่อเล่น">
+            </div>
+            <div class="form-group">
+              <label for="p1Dob">วันเดือนปีเกิด</label>
+              <input type="date" id="p1Dob" onchange="updateAge(1)">
+            </div>
           </div>
           <div class="form-group">
-            <label for="p2Dob">วันเดือนปีเกิด</label>
-            <input type="date" id="p2Dob" onchange="updateAge(2)">
+            <label for="p1Age">อายุ ณ วันแข่งขัน (คำนวณอัตโนมัติ)</label>
+            <input type="text" id="p1Age" readonly placeholder="เลือกวันเกิดเพื่อคำนวณ">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="p1Photo">รูปนักกีฬาคนที่ 1</label>
+            <div class="avatar-row">
+              <img id="p1Preview" class="avatar-preview" src="" alt="รูปคนที่ 1">
+              <input type="file" id="p1Photo" accept="image/jpeg,image/png,image/webp" onchange="handleAvatar(1, this)">
+            </div>
           </div>
         </div>
-        <div class="form-group">
-          <label for="p2Age">อายุ ณ วันแข่งขัน (คนที่ 2)</label>
-          <input type="text" id="p2Age" readonly placeholder="เลือกวันเกิดเพื่อคำนวณ">
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label for="p2Photo">รูปนักกีฬาคนที่ 2</label>
-          <div class="avatar-row">
-            <img id="p2Preview" class="avatar-preview" src="" alt="รูปคนที่ 2">
-            <input type="file" id="p2Photo" accept="image/jpeg,image/png,image/webp" onchange="handleAvatar(2, this)">
+
+        <div class="player-box" id="p2Box" style="display:none;">
+          <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px; color:#1e3a8a;">ผู้เล่นคนที่ 2 (เฉพาะประเภทคู่)</div>
+          <div class="form-group">
+            <label for="p2Name">ชื่อ-นามสกุล (คนที่ 2) <span class="req">*</span></label>
+            <input type="text" id="p2Name" placeholder="ระบุชื่อ-นามสกุล">
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="p2Nick">ชื่อเล่น</label>
+              <input type="text" id="p2Nick" placeholder="ชื่อเล่น">
+            </div>
+            <div class="form-group">
+              <label for="p2Dob">วันเดือนปีเกิด</label>
+              <input type="date" id="p2Dob" onchange="updateAge(2)">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="p2Age">อายุ ณ วันแข่งขัน (คนที่ 2)</label>
+            <input type="text" id="p2Age" readonly placeholder="เลือกวันเกิดเพื่อคำนวณ">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="p2Photo">รูปนักกีฬาคนที่ 2</label>
+            <div class="avatar-row">
+              <img id="p2Preview" class="avatar-preview" src="" alt="รูปคนที่ 2">
+              <input type="file" id="p2Photo" accept="image/jpeg,image/png,image/webp" onchange="handleAvatar(2, this)">
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <button type="submit" id="submitBtn" class="btn-submit">✅ ส่งใบสมัครเพื่อรอประเมิน</button>
-    <p class="hint" style="text-align:center; margin-top:8px;">* แนบสลิปได้ทั้งตอนสมัครหรือหลังแอดมินประเมินผ่านที่แท็บ "ทีมของฉัน"</p>
-  </form>
+      <button type="submit" id="submitBtn" class="btn-submit">✅ ส่งใบสมัครเพื่อรอประเมิน</button>
+      <p class="hint" style="text-align:center; margin-top:8px;">* แนบสลิปได้ทั้งตอนสมัครหรือหลังแอดมินประเมินผ่านที่เมนู "ทีมของฉัน"</p>
+    </form>
+  </section>
 
   <!-- หน้าแจ้งสมัครสำเร็จ -->
   <div id="successCard" class="card success-card">
     <div style="font-size:3rem;">🎉</div>
     <h2>ส่งใบสมัครเรียบร้อยแล้ว!</h2>
     <p style="color:#475569; font-size:0.92rem;" id="successDetail"></p>
-    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
-      <button type="button" class="btn-back" style="background:#059669;" onclick="registerAnother()">+ สมัครทีมเพิ่ม</button>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px;">
+      <button type="button" class="btn-back" style="background:#059669; color:#fff;" onclick="setMainTab('reg')">+ สมัครทีมเพิ่ม</button>
       <button type="button" class="btn-back" onclick="setMainTab('my')">📋 ไปหน้าทีมของฉัน</button>
     </div>
   </div>
 
   <!-- แท็บ 2: ทีมของฉัน / เช็กผล / แนบสลิป -->
-  <div id="myTeamsSection" style="display:none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <div class="section-title" style="margin:0;">📋 รายการทีมที่สมัครไว้</div>
-      <button type="button" class="link-btn" onclick="loadMyTeams()">🔄 รีเฟรชสถานะ</button>
+  <section id="myTeamsSection" style="display:none;">
+    <div class="detail-nav-bar">
+      <button type="button" class="btn-back-menu" onclick="setMainTab('menu')">← กลับหน้าเลือกเมนู</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="detail-switch-btn" onclick="setMainTab('reg')">+ สมัครทีมใหม่</button>
+        <button type="button" class="link-btn" onclick="loadMyTeams()">🔄 รีเฟรช</button>
+      </div>
     </div>
     <div id="myTeamsList"></div>
-  </div>
+  </section>
 </main>
 
 <script src="./supabase-config.js"></script>
@@ -403,7 +639,8 @@
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const wanted = params.get('t');
-  const wantedTab = params.get('tab') === 'my' ? 'my' : 'reg';
+  const rawTab = params.get('tab');
+  const wantedTab = rawTab === 'my' ? 'my' : (rawTab === 'reg' || rawTab === 'new' ? 'reg' : 'menu');
   const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M14 54c3-11 12-16 18-16s15 5 18 16' fill='%2394a3b8'/%3E%3C/svg%3E";
   $('p1Preview').src = DEFAULT_AVATAR;
   $('p2Preview').src = DEFAULT_AVATAR;
@@ -490,18 +727,17 @@
     $('authTabs').style.display = showTabs ? 'grid' : 'none';
     $('tabLogin').classList.toggle('active', view === 'login');
     $('tabSignup').classList.toggle('active', view === 'signup');
-    $('authTitle').textContent = view === 'reset' ? '🔑 ตั้งรหัสผ่านใหม่' : '🔐 ยืนยันตัวตนผู้จัดการทีมก่อนสมัครแข่งขัน';
+    $('authTitle').textContent = view === 'reset' ? '🔑 ตั้งรหัสผ่านใหม่' : '🔐 ยืนยันตัวตนผู้จัดการทีมก่อนดำเนินการ';
   }
 
   function setMainTab(tab) {
     hideAlert();
     activeMainTab = tab;
-    $('mTabReg').classList.toggle('active', tab === 'reg');
-    $('mTabMy').classList.toggle('active', tab === 'my');
     $('successCard').style.display = 'none';
-    $('regForm').style.display = tab === 'reg' ? 'block' : 'none';
+    $('hubChoiceView').style.display = tab === 'menu' ? 'block' : 'none';
+    $('regSection').style.display = tab === 'reg' ? 'block' : 'none';
     $('myTeamsSection').style.display = tab === 'my' ? 'block' : 'none';
-    if (tab === 'my') loadMyTeams();
+    if (tab === 'my' || tab === 'menu') loadMyTeams();
   }
 
   function getReadIds_() {
@@ -547,8 +783,7 @@
           id: `note_${t.id}_${encodeURIComponent(t.admin_note.slice(0, 24))}`,
           title: `💬 หมายเหตุจากแอดมิน (${label})`,
           body: t.admin_note,
-          is_read: false,
-          tab: 'my'
+          is_read: false
         });
       }
       if (t.verify_status === 'VERIFIED' || t.verify_status === 'REJECTED') {
@@ -556,8 +791,7 @@
           id: `verify_${t.id}_${t.verify_status}`,
           title: t.verify_status === 'VERIFIED' ? `✅ ผ่านการประเมิน (${label})` : `❌ ไม่ผ่านการประเมิน (${label})`,
           body: t.verify_status === 'VERIFIED' ? 'ทีมของคุณผ่านการประเมินแล้ว สามารถแนบสลิปได้ทันที' : 'กรุณาตรวจสอบหมายเหตุจากแอดมิน',
-          is_read: false,
-          tab: 'my'
+          is_read: false
         });
       }
       if (t.payment_status === 'PAID') {
@@ -565,8 +799,7 @@
           id: `pay_${t.id}_PAID`,
           title: `💚 ชำระเงินแล้ว (${label})`,
           body: 'เจ้าหน้าที่ตรวจสอบยอดเงินเรียบร้อยแล้ว',
-          is_read: false,
-          tab: 'my'
+          is_read: false
         });
       }
     });
@@ -578,9 +811,7 @@
         .eq('user_id', currentUser.id)
         .order('created_at', { ascending: false })
         .limit(20);
-      if (!error && Array.isArray(data)) {
-        dbNotifs = data.map(d => ({ ...d, tab: 'my' }));
-      }
+      if (!error && Array.isArray(data)) dbNotifs = data;
     } catch {}
 
     notificationsCache = [...dbNotifs, ...derived];
@@ -624,7 +855,7 @@
 
   function applyAuthUI(user) {
     currentUser = user || null;
-    const hideMain = () => ['mgrBar', 'mainTabs', 'regForm', 'myTeamsSection', 'successCard']
+    const hideMain = () => ['mgrBar', 'hubChoiceView', 'regSection', 'myTeamsSection', 'successCard']
       .forEach(id => $(id).style.display = 'none');
 
     if (isRecoveryMode) {
@@ -651,13 +882,11 @@
     const meta = currentUser.user_metadata || {};
     $('mgrEmail').textContent = (meta.full_name ? meta.full_name + ' • ' : '') + currentUser.email;
     $('mgrBar').style.display = 'flex';
-    $('mainTabs').style.display = 'grid';
     $('authCard').style.display = 'none';
     if (meta.phone && !$('phoneInput').value) $('phoneInput').value = meta.phone;
     if (shownUserId !== currentUser.id) {
       shownUserId = currentUser.id;
       setMainTab(activeMainTab);
-      if (activeMainTab === 'reg') loadMyTeams();
     }
   }
 
@@ -751,15 +980,15 @@
   function updateTeamCountBadge_() {
     const badge = $('myTeamCountBadge');
     if (!badge) return;
-    const count = myTeamsCache.length;
-    badge.textContent = String(count);
-    badge.style.display = count > 0 ? 'inline-block' : 'none';
+    badge.textContent = `${myTeamsCache.length} ทีม`;
   }
 
   async function loadMyTeams() {
     if (!currentUser) return;
     const box = $('myTeamsList');
-    box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">กำลังโหลดข้อมูลทีมของคุณ...</div>';
+    if (activeMainTab === 'my') {
+      box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">กำลังโหลดข้อมูลทีมของคุณ...</div>';
+    }
     try {
       let query = sb.from('teams')
         .select('id, tournament_id, team_code, team_name, club_name, verify_status, payment_status, slip_path, admin_note, categories(name, code), players(full_name, nickname, player_no)')
@@ -775,10 +1004,10 @@
 
       if (!myTeamsCache.length) {
         box.innerHTML = `<div class="card" style="text-align:center; color:#475569;">
-          <div style="font-size:2rem; margin-bottom:8px;">🏸</div>
-          <div style="font-weight:800; font-size:1rem; margin-bottom:4px;">ยังไม่มีทีมที่สมัครในรายการนี้</div>
-          <div style="font-size:0.84rem; color:#64748b; margin-bottom:14px;">เริ่มต้นสมัครทีมแรกของคุณเพื่อเข้าสู่ระบบประเมินและติดตามผล</div>
-          <button type="button" class="btn-back" style="background:#059669;" onclick="setMainTab('reg')">+ สมัครทีมใหม่</button>
+          <div style="font-size:2.2rem; margin-bottom:8px;">🏸</div>
+          <div style="font-weight:800; font-size:1.05rem; margin-bottom:4px;">ยังไม่มีทีมที่สมัครในรายการนี้</div>
+          <div style="font-size:0.84rem; color:#64748b; margin-bottom:16px;">เริ่มต้นสมัครทีมแรกของคุณเพื่อเข้าสู่ระบบประเมินและติดตามผล</div>
+          <button type="button" class="btn-back" style="background:#059669; color:#fff;" onclick="setMainTab('reg')">+ สมัครทีมใหม่</button>
         </div>`;
         return;
       }
@@ -817,11 +1046,11 @@
             <div class="team-top">
               <div>
                 <div class="team-code">${esc(t.team_code)} • ${esc(t.categories?.name || '')}</div>
-                <div style="font-weight:700; font-size:0.95rem;">${esc(t.team_name)}</div>
+                <div style="font-weight:800; font-size:1rem; color:#0f172a;">${esc(t.team_name)}</div>
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">${vBadge}${pBadge}</div>
             </div>
-            <div style="font-size:0.84rem; color:#475569;">🏸 นักกีฬา: ${players || '-'}</div>
+            <div style="font-size:0.86rem; color:#475569;">🏸 นักกีฬา: ${players || '-'}</div>
             ${noteHtml}
             ${slipHtml}
           </div>`;
@@ -911,10 +1140,6 @@
     if (meta.phone) $('phoneInput').value = meta.phone;
   }
 
-  function registerAnother() {
-    setMainTab('reg');
-  }
-
   async function handleSubmit(e) {
     e.preventDefault(); hideAlert();
     if (!currentUser) return showAlert('กรุณาเข้าสู่ระบบผู้จัดการทีมก่อน');
@@ -936,9 +1161,9 @@
       });
       if (error) throw error;
 
-      $('regForm').style.display = 'none';
+      $('regSection').style.display = 'none';
       $('successCard').style.display = 'block';
-      $('successDetail').textContent = `รหัสทีมของคุณคือ ${code} — แนบสลิปได้ทันทีหรือรอหลังประเมินที่แท็บ "ทีมของฉัน"`;
+      $('successDetail').textContent = `รหัสทีมของคุณคือ ${code} — แนบสลิปได้ทันทีหรือรอหลังประเมินที่เมนู "ทีมของฉัน"`;
       resetRegForm();
       await loadMyTeams();
     } catch (err) { showAlert('บันทึกไม่สำเร็จ: ' + err.message); }

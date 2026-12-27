@@ -24,6 +24,17 @@
       text-decoration: none;
     }
     .pub-apply-btn.is-closed { background: #334155 !important; color: #94a3b8 !important; pointer-events: none; }
+    .pub-mgr-btn {
+      margin: 2px 0 8px; justify-content: center; font-weight: 800 !important;
+      background: rgba(251, 191, 36, 0.14) !important;
+      border: 1px solid rgba(251, 191, 36, 0.45) !important;
+      color: #fbbf24 !important;
+      text-decoration: none;
+    }
+    .pub-mgr-btn:hover {
+      background: rgba(251, 191, 36, 0.24) !important;
+      color: #fde68a !important;
+    }
     .pub-poster-wrap {
       width: 100%; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden;
       background: linear-gradient(135deg, #0f172a, #1e3a8a, #065f46);
@@ -90,13 +101,13 @@
     .lux-tour-title { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.01em; color: #ffffff; }
     .lux-tour-meta { font-size: 0.84rem; color: #cbd5e1; font-weight: 500; }
 
-    /* 3. Prominent Center CTA Buttons */
+    /* 3. Prominent Center CTA Buttons (ซ้อนแนวตั้งตรงกลาง) */
     .lux-cta-zone {
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
       padding: 10px 0 4px;
     }
     .lux-apply-hero {
@@ -134,13 +145,14 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 54px;
-      padding: 14px 28px;
+      min-width: 240px;
+      min-height: 48px;
+      padding: 12px 32px;
       border-radius: 999px;
       background: #0b1120;
       color: #fbbf24 !important;
-      border: 1.5px solid rgba(251, 191, 36, 0.5);
-      font-size: 1rem;
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      font-size: 0.98rem;
       font-weight: 800;
       text-decoration: none;
       box-shadow: 0 10px 24px rgba(11, 17, 32, 0.16);
@@ -293,17 +305,17 @@
             <div id="ovTMeta" class="lux-tour-meta">📍 - • 📅 - • 🏟️ -</div>
           </div>
 
-          <!-- 3) ปุ่มสมัครแข่งขันเด่นตรงกลาง + ปุ่มผู้จัดการทีม -->
+          <!-- 3) ปุ่มสมัครแข่งขันเด่นตรงกลาง + ปุ่มผู้จัดการทีมอยู่ด้านล่างตรงกลาง -->
           <div class="lux-cta-zone">
             <a href="./register.html" id="heroApplyLink" class="lux-apply-hero">
               <span>✍️</span><span>สมัครแข่งขันทันที</span>
             </a>
-            <a href="./manager.html" id="heroManagerLink" class="lux-manager-hero">
+            <a href="./register.html?tab=my" id="heroManagerLink" class="lux-manager-hero">
               <span>👔</span><span>ผู้จัดการทีม</span>
             </a>
           </div>
 
-          <!-- 4) ปุ่มนำทาง 4 หน้าหลัก (แทนกล่องสถิติ 4 ช่องเดิม) -->
+          <!-- 4) ปุ่มนำทาง 4 หน้าหลัก -->
           <div class="lux-nav-grid">
             <button type="button" class="lux-nav-card c-cyan" onclick="navigateTo('playersPage')">
               <div class="lux-nav-icon">👥</div>
@@ -330,7 +342,7 @@
             </button>
           </div>
 
-          <!-- 5) โซนจอคะแนนสด (แทนตารางแมตช์ล่าสุด) -->
+          <!-- 5) โซนจอคะแนนสด -->
           <div class="lux-live-section">
             <div class="lux-live-head">
               <div class="lux-live-title">
@@ -348,7 +360,7 @@
         </div>
       </section>
 
-      <!-- 2. รายชื่อนักกีฬา (ใช้การ์ดชุดเดียวกับหน้าแอดมิน แต่เป็นโหมดอ่านอย่างเดียว) -->
+      <!-- 2. รายชื่อนักกีฬา -->
       <section id="playersPage" class="page-section">
         <div class="page-header">
           <div>
@@ -535,7 +547,7 @@
   </div>
 </div>
 
-<!-- Read-only Modals (สำหรับดูโปสเตอร์คู่แข่งและประวัติทีม) -->
+<!-- Read-only Modals -->
 <div id="matchPosterModal" class="vs-modal-overlay" onclick="if(event.target===this) closeMatchPosterModal()">
   <div class="vs-poster-card">
     <button type="button" class="vs-close-btn" onclick="closeMatchPosterModal()">✕</button>
@@ -575,15 +587,42 @@
     }
   }
 
-  function syncPublicTourLinks_() {
+  function getActiveTid_() {
     const params = new URLSearchParams(window.location.search);
-    const tid = params.get('t') || localStorage.getItem('BADWEB_ACTIVE_TOURNAMENT_ID') || '';
+    return params.get('t') || localStorage.getItem('BADWEB_ACTIVE_TOURNAMENT_ID') || '';
+  }
+
+  function ensureSidebarManagerButton_() {
+    const nav = document.getElementById('sidebarMenuContainer');
+    if (!nav) return;
+    const applyBtn = nav.querySelector('.pub-apply-btn');
+    if (!applyBtn) return;
+    let mgrBtn = document.getElementById('sideManagerLink');
+    if (!mgrBtn) {
+      mgrBtn = document.createElement('a');
+      mgrBtn.id = 'sideManagerLink';
+      mgrBtn.className = 'nav-item pub-mgr-btn';
+      mgrBtn.href = './register.html?tab=my';
+      mgrBtn.innerHTML = '<span>👔</span><span>ผู้จัดการทีม</span>';
+      applyBtn.insertAdjacentElement('afterend', mgrBtn);
+    }
+  }
+
+  function syncPublicTourLinks_() {
+    ensureSidebarManagerButton_();
+    const tid = getActiveTid_();
     if (!tid) return;
-    ['heroApplyLink', 'heroManagerLink'].forEach(id => {
-      const el = document.getElementById(id);
+    const targets = [
+      { id: 'heroApplyLink', tab: '' },
+      { id: 'heroManagerLink', tab: 'my' },
+      { id: 'sideManagerLink', tab: 'my' }
+    ];
+    targets.forEach(item => {
+      const el = document.getElementById(item.id);
       if (!el) return;
       const url = new URL(el.getAttribute('href'), window.location.href);
       url.searchParams.set('t', tid);
+      if (item.tab) url.searchParams.set('tab', item.tab);
       el.setAttribute('href', url.pathname + url.search);
     });
   }
@@ -593,6 +632,7 @@
       if (btn.textContent.trim() === 'เปิดสนาม') btn.style.display = 'none';
     });
     syncPosterBackdrop_();
+    syncPublicTourLinks_();
   }).observe(document.body, { childList: true, subtree: true });
 
   function renderHomeLiveBoard_() {
