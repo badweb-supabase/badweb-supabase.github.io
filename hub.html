@@ -28,7 +28,7 @@
     /* ===== HERO SECTION ===== */
     .hero-wrap {
       display: flex; flex-direction: column; align-items: center;
-      text-align: center; margin-bottom: 30px; gap: 16px;
+      text-align: center; margin-bottom: 24px; gap: 16px;
     }
     .hero-banner {
       width: 100%; max-width: 560px; border-radius: 22px; overflow: hidden;
@@ -91,6 +91,31 @@
     }
     .guide-btn:hover { transform: translateY(-2px); }
 
+    /* ===== ADMIN BAR (ON HUB) ===== */
+    .hub-admin-bar {
+      display: none; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 16px;
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(251, 191, 36, 0.65); border-radius: 18px;
+      padding: 12px 16px; color: #fff;
+    }
+    .hub-admin-bar.is-visible { display: flex; }
+    .hub-admin-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.86rem; }
+    .role-chip {
+      padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      background: rgba(251, 191, 36, 0.2); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.5);
+    }
+    .btn-create-tour {
+      padding: 9px 16px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      font-weight: 800; font-size: 0.88rem; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+    }
+    .btn-create-tour:hover { filter: brightness(1.06); }
+    .btn-logout-hub {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.28);
+      background: transparent; color: #e2e8f0; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+
     /* ===== FILTER BAR ===== */
     .filter-bar {
       display: flex; align-items: center; justify-content: space-between;
@@ -149,10 +174,15 @@
     .cal-day { font-size: 1.25rem; font-weight: 800; color: #0f172a; padding: 4px 8px 0; line-height: 1.1; }
     .cal-year { font-size: 0.72rem; font-weight: 600; color: #64748b; padding-bottom: 5px; }
 
+    .status-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .status-pill {
-      display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 6px;
       padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
-      margin-bottom: 10px; background: #fff;
+      background: #fff;
+    }
+    .draft-pill {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; background: #fef3c7; color: #92400e;
     }
     .st-open { color: #059669; }
     .st-soon { color: #7c3aed; }
@@ -171,12 +201,19 @@
       border: 1px solid rgba(226, 232, 240, 0.9);
     }
 
+    .card-actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
     .btn-enter {
-      margin-top: auto; padding: 12px 16px; border-radius: 14px; text-align: center;
+      padding: 12px 16px; border-radius: 14px; text-align: center;
       background: #fff; color: #0f172a; text-decoration: none; font-weight: 800; font-size: 0.92rem;
       border: 1.5px solid #cbd5e1; transition: all .15s ease; display: block;
     }
     .btn-enter:hover { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .btn-manage-tour {
+      padding: 9px 14px; border-radius: 12px; text-align: center;
+      background: #1e3a8a; color: #fff; text-decoration: none; font-weight: 700; font-size: 0.84rem;
+      display: block;
+    }
+    .btn-manage-tour:hover { background: #1d4ed8; }
 
     .empty-state {
       grid-column: 1 / -1; background: rgba(255,255,255,0.92); border-radius: 20px;
@@ -188,9 +225,10 @@
       position: fixed; left: 16px; bottom: 16px; z-index: 50;
       display: inline-flex; align-items: center; gap: 6px;
       padding: 10px 16px; border-radius: 999px; text-decoration: none;
-      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
       color: #0f172a; font-size: 0.82rem; font-weight: 700;
       border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 8px 20px rgba(15,23,42,0.22);
+      cursor: pointer;
     }
     .fab-admin:hover { background: #0f172a; color: #fff; }
 
@@ -204,24 +242,49 @@
     }
     .fab-line:hover { transform: scale(1.06); }
 
-    /* ===== GUIDE MODAL ===== */
+    /* ===== MODALS ===== */
     .modal-bg {
       position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, 0.65);
       backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-box {
-      width: 100%; max-width: 480px; background: #fff; border-radius: 20px; padding: 22px;
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      background: #fff; border-radius: 20px; padding: 22px;
       box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
     }
-    .modal-box h3 { font-size: 1.1rem; margin-bottom: 10px; color: #0f172a; }
+    .modal-box h3 { font-size: 1.12rem; margin-bottom: 12px; color: #0f172a; }
     .modal-box ol { padding-left: 20px; color: #334155; font-size: 0.9rem; line-height: 1.7; margin-bottom: 16px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.83rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .form-control {
+      width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 0.88rem; color: #0f172a; background: #fff;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
     .btn-close {
-      width: 100%; padding: 10px; border: none; border-radius: 12px;
+      padding: 10px 16px; border: none; border-radius: 12px;
       background: #0f172a; color: #fff; font-weight: 700; cursor: pointer;
+    }
+    .btn-outline {
+      padding: 10px 16px; border: 1px solid #cbd5e1; border-radius: 12px;
+      background: #fff; color: #334155; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary {
+      padding: 10px 18px; border: none; border-radius: 12px;
+      background: #1d4ed8; color: #fff; font-weight: 800; cursor: pointer;
+    }
+    .toast-hub {
+      position: fixed; top: 18px; right: 18px; z-index: 200;
+      padding: 11px 16px; border-radius: 12px; background: #0f172a; color: #fff;
+      font-size: 0.86rem; font-weight: 700; box-shadow: 0 12px 28px rgba(15,23,42,0.35);
+      display: none;
     }
   </style>
 </head>
 <body>
+
+<div id="hubToast" class="toast-hub"></div>
 
 <div class="container">
   <!-- HERO -->
@@ -252,6 +315,20 @@
     </div>
   </section>
 
+  <!-- ADMIN BAR (เฉพาะผู้ที่ล็อกอินด้วยสิทธิ์ ADMIN) -->
+  <section id="hubAdminBar" class="hub-admin-bar">
+    <div class="hub-admin-meta">
+      <span>👤 <b id="hubAdminName">-</b></span>
+      <span id="hubAdminRole" class="role-chip">ADMIN</span>
+      <span style="color:#cbd5e1; font-size:0.8rem;">จัดการรายการส่วนกลาง (รวมฉบับร่างที่ยังไม่เผยแพร่)</span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn-create-tour" onclick="openCreateTourModal()">+ สร้างรายการใหม่</button>
+      <a href="./index.html" class="btn-logout-hub" style="text-decoration:none; display:inline-flex; align-items:center;">⚙️ ไปหน้าจัดการ</a>
+      <button type="button" class="btn-logout-hub" onclick="logoutHub()">ออกจากระบบ</button>
+    </div>
+  </section>
+
   <!-- FILTER BAR -->
   <section class="filter-bar">
     <input type="text" id="searchInput" class="search-box" placeholder="🔍 ค้นหาชื่อรายการแข่งขัน หรือสถานที่..." oninput="renderCards()">
@@ -271,12 +348,83 @@
 </div>
 
 <!-- FLOATING BUTTONS -->
-<a id="adminLink" href="./index.html" class="fab-admin">👤 เข้าสู่ระบบ (Admin)</a>
+<button type="button" id="hubAuthFab" class="fab-admin" onclick="handleHubAuthClick()">👤 เข้าสู่ระบบ (Admin)</button>
 <a id="lineLink" href="#" target="_blank" rel="noopener" class="fab-line" title="ติดต่อสอบถามทาง LINE">LINE</a>
+
+<!-- ADMIN LOGIN MODAL -->
+<div id="adminLoginModal" class="modal-bg" onclick="if(event.target===this) closeModal('adminLoginModal')">
+  <div class="modal-box" style="max-width:410px;">
+    <h3>🔐 เข้าสู่ระบบผู้ดูแลระบบกลาง (Admin)</h3>
+    <p style="font-size:0.82rem; color:#64748b; margin-bottom:12px;">ต้องเป็นบัญชีที่มีสิทธิ์ <b>ADMIN</b> เท่านั้นจึงจะสร้างรายการแข่งขันใหม่ได้</p>
+    <div class="form-group">
+      <label for="hubLoginUser">อีเมล หรือ Username</label>
+      <input type="text" id="hubLoginUser" class="form-control" placeholder="กรอกอีเมลหรือชื่อผู้ใช้">
+    </div>
+    <div class="form-group">
+      <label for="hubLoginPass">รหัสผ่าน</label>
+      <input type="password" id="hubLoginPass" class="form-control" placeholder="กรอกรหัสผ่าน" onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitHubLogin(); }">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-outline" onclick="closeModal('adminLoginModal')">ยกเลิก</button>
+      <button type="button" id="btnHubLoginSubmit" class="btn-primary" onclick="submitHubLogin()">เข้าสู่ระบบ</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE TOURNAMENT MODAL (ADMIN ONLY) -->
+<div id="createTourModal" class="modal-bg" onclick="if(event.target===this) closeModal('createTourModal')">
+  <div class="modal-box">
+    <h3>🏆 สร้างรายการแข่งขันใหม่</h3>
+    <div class="form-group">
+      <label>ชื่อรายการแข่งขัน *</label>
+      <input type="text" id="newTourName" class="form-control" placeholder="เช่น 101 แบดเกินร้อย OPEN">
+    </div>
+    <div class="form-group">
+      <label>สถานที่จัดการแข่งขัน</label>
+      <input type="text" id="newTourVenue" class="form-control" placeholder="เช่น สนามแบดมินตันพนา">
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>วันเริ่มแข่ง</label>
+        <input type="date" id="newTourStart" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>วันสิ้นสุด (ถ้าหลายวัน)</label>
+        <input type="date" id="newTourEnd" class="form-control">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>จำนวนสนาม (Courts)</label>
+        <input type="number" id="newTourCourts" class="form-control" min="1" max="30" value="6">
+      </div>
+      <div class="form-group">
+        <label>ช่องทางติดต่อผู้จัด</label>
+        <input type="text" id="newTourContact" class="form-control" placeholder="เช่น Line: @badweb">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>รูปโปสเตอร์รายการ (อัปโหลดทีหลังได้)</label>
+      <input type="file" id="newTourPosterFile" accept="image/jpeg,image/png,image/webp" class="form-control">
+    </div>
+    <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:6px; font-size:0.86rem; font-weight:600;">
+      <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" id="newTourPub"> เผยแพร่ขึ้นหน้าเว็บกลางทันที
+      </label>
+      <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input type="checkbox" id="newTourReg"> เปิดรับสมัครทันที
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-outline" onclick="closeModal('createTourModal')">ยกเลิก</button>
+      <button type="button" id="btnSaveNewTour" class="btn-create-tour" onclick="submitCreateTour()">✅ สร้างรายการแข่งขัน</button>
+    </div>
+  </div>
+</div>
 
 <!-- GUIDE MODAL -->
 <div id="guideModal" class="modal-bg" onclick="if(event.target===this) toggleGuide(false)">
-  <div class="modal-box">
+  <div class="modal-box" style="max-width:480px;">
     <h3>📗 คู่มือการใช้งานระบบสมัครแข่งขัน</h3>
     <ol>
       <li>เลือกรายการแข่งขันที่ต้องการ แล้วกดปุ่ม <b>"เข้าชมรายการแข่งขัน →"</b></li>
@@ -285,19 +433,19 @@
       <li>เมื่อสถานะเป็น <b>"ผ่านการประเมิน"</b> ให้เข้าไปแนบสลิปที่แท็บ <b>"ทีมของฉัน / แนบสลิป"</b></li>
       <li>ติดตามสายการแข่งขัน ตารางเวลา และผลคะแนนสดได้ทันทีในหน้ารายการ</li>
     </ol>
-    <button type="button" class="btn-close" onclick="toggleGuide(false)">เข้าใจแล้ว</button>
+    <button type="button" class="btn-close" style="width:100%;" onclick="toggleGuide(false)">เข้าใจแล้ว</button>
   </div>
 </div>
 
 <script src="./supabase-config.js"></script>
 <script>
-  // ===== ตั้งค่าลิงก์ส่วนกลาง (แก้ตรงนี้ได้เลย) =====
   const HUB_CONFIG = {
-    heroImageUrl: '',            // ใส่ลิงก์รูปแบนเนอร์กลางได้ (ถ้าเว้นว่างจะใช้การ์ดกราฟิกเริ่มต้น)
+    heroImageUrl: '',
     facebookUrl: 'https://facebook.com',
     lineUrl: 'https://line.me',
-    adminUrl: './index.html'     // ถ้าภายหลังสลับชื่อไฟล์หน้าแอดมินเป็น admin.html ให้แก้ตรงนี้
+    adminUrl: './index.html'
   };
+  const ACTIVE_TOUR_KEY = 'BADWEB_ACTIVE_TOURNAMENT_ID';
 
   const cfg = window.SUPABASE_CONFIG || {};
   const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
@@ -305,13 +453,32 @@
 
   let allTournaments = [];
   let activeFilter = 'ALL';
+  let currentHubUser = null;
+  let isHubAdmin = false;
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  function showHubToast(msg) {
+    const el = document.getElementById('hubToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(showHubToast._t);
+    showHubToast._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+  }
+
+  function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+  function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+  function toggleGuide(show) { document.getElementById('guideModal').style.display = show ? 'flex' : 'none'; }
+
+  function buildSyntheticEmail_(username) {
+    const clean = String(username || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    return (clean || ('user' + Date.now())) + '@badweb.local';
+  }
 
   function applyHubConfig() {
     document.getElementById('fbLink').href = HUB_CONFIG.facebookUrl;
     document.getElementById('lineLink').href = HUB_CONFIG.lineUrl;
-    document.getElementById('adminLink').href = HUB_CONFIG.adminUrl;
     if (HUB_CONFIG.heroImageUrl) {
       const hero = document.getElementById('heroBanner');
       hero.classList.add('has-img');
@@ -319,8 +486,175 @@
     }
   }
 
-  function toggleGuide(show) {
-    document.getElementById('guideModal').style.display = show ? 'flex' : 'none';
+  async function refreshHubAuthState() {
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session || !session.user) {
+        currentHubUser = null;
+        isHubAdmin = false;
+      } else {
+        const { data: prof } = await sb
+          .from('profiles')
+          .select('id, display_name, username, role, status')
+          .eq('id', session.user.id)
+          .maybeSingle();
+        const role = String((prof && prof.role) || '').toUpperCase();
+        const isActive = String((prof && prof.status) || 'Active').toLowerCase() === 'active';
+        currentHubUser = {
+          id: session.user.id,
+          name: (prof && (prof.display_name || prof.username)) || session.user.email,
+          role: role
+        };
+        isHubAdmin = isActive && role === 'ADMIN';
+      }
+    } catch (e) {
+      currentHubUser = null;
+      isHubAdmin = false;
+    }
+
+    const bar = document.getElementById('hubAdminBar');
+    const fab = document.getElementById('hubAuthFab');
+    if (currentHubUser && isHubAdmin) {
+      bar.classList.add('is-visible');
+      document.getElementById('hubAdminName').textContent = currentHubUser.name;
+      document.getElementById('hubAdminRole').textContent = currentHubUser.role;
+      fab.textContent = '⚙️ ไปหน้าจัดการ';
+      fab.onclick = () => { window.location.href = HUB_CONFIG.adminUrl; };
+    } else {
+      bar.classList.remove('is-visible');
+      fab.textContent = '👤 เข้าสู่ระบบ (Admin)';
+      fab.onclick = () => openModal('adminLoginModal');
+    }
+  }
+
+  function handleHubAuthClick() {
+    if (isHubAdmin) window.location.href = HUB_CONFIG.adminUrl;
+    else openModal('adminLoginModal');
+  }
+
+  async function submitHubLogin() {
+    const raw = (document.getElementById('hubLoginUser').value || '').trim();
+    const pass = (document.getElementById('hubLoginPass').value || '').trim();
+    if (!raw || !pass) { showHubToast('กรุณากรอกอีเมล/ชื่อผู้ใช้ และรหัสผ่าน'); return; }
+
+    const btn = document.getElementById('btnHubLoginSubmit');
+    btn.disabled = true; btn.textContent = '⏳ กำลังตรวจสอบ...';
+    try {
+      const email = raw.includes('@') ? raw : buildSyntheticEmail_(raw);
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+      if (error) throw error;
+
+      const { data: prof } = await sb
+        .from('profiles')
+        .select('role, status')
+        .eq('id', data.user.id)
+        .maybeSingle();
+
+      if (String((prof && prof.role) || '').toUpperCase() !== 'ADMIN') {
+        await sb.auth.signOut();
+        throw new Error('บัญชีนี้ไม่มีสิทธิ์ ADMIN สำหรับสร้างรายการแข่งขัน');
+      }
+
+      document.getElementById('hubLoginPass').value = '';
+      closeModal('adminLoginModal');
+      await refreshHubAuthState();
+      await loadTournaments();
+      showHubToast('เข้าสู่ระบบ ADMIN สำเร็จ พร้อมสร้างรายการใหม่');
+    } catch (err) {
+      showHubToast('เข้าสู่ระบบไม่สำเร็จ: ' + (err.message || err));
+    } finally {
+      btn.disabled = false; btn.textContent = 'เข้าสู่ระบบ';
+    }
+  }
+
+  async function logoutHub() {
+    await sb.auth.signOut();
+    await refreshHubAuthState();
+    await loadTournaments();
+    showHubToast('ออกจากระบบเรียบร้อยแล้ว');
+  }
+
+  function openCreateTourModal() {
+    if (!isHubAdmin) {
+      showHubToast('เฉพาะผู้ดูแลระบบ (ADMIN) เท่านั้นที่สร้างรายการใหม่ได้');
+      openModal('adminLoginModal');
+      return;
+    }
+    openModal('createTourModal');
+  }
+
+  async function uploadPosterFile_(file, tourCode) {
+    if (!file) return '';
+    if (file.size > 5 * 1024 * 1024) throw new Error('ไฟล์โปสเตอร์ต้องไม่เกิน 5MB');
+    const ext = (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+    const path = `${tourCode}_${Date.now()}.${ext}`;
+    const { error } = await sb.storage.from('POSTERS').upload(path, file, { contentType: file.type, upsert: true });
+    if (error) throw error;
+    const { data } = sb.storage.from('POSTERS').getPublicUrl(path);
+    return data.publicUrl || '';
+  }
+
+  async function ensureInitialCourts_(tournamentId, courtsCount) {
+    const rows = [];
+    for (let i = 1; i <= courtsCount; i++) {
+      rows.push({ tournament_id: tournamentId, court_no: i, label: 'Court ' + i, status: 'IDLE' });
+    }
+    const { error } = await sb.from('courts').insert(rows);
+    if (error && String(error.message || '').includes('label')) {
+      const fallback = rows.map(r => ({ tournament_id: r.tournament_id, court_no: r.court_no, name: r.label, status: 'IDLE' }));
+      await sb.from('courts').insert(fallback);
+    }
+  }
+
+  async function submitCreateTour() {
+    if (!isHubAdmin || !currentHubUser) {
+      openCreateTourModal();
+      return;
+    }
+    const name = (document.getElementById('newTourName').value || '').trim();
+    if (!name) { showHubToast('กรุณากรอกชื่อรายการแข่งขัน'); return; }
+
+    const btn = document.getElementById('btnSaveNewTour');
+    btn.disabled = true; btn.textContent = '⏳ กำลังสร้างรายการ...';
+
+    try {
+      const code = 'BAD-' + Date.now().toString().slice(-6);
+      const courtsCount = Math.max(1, Math.min(30, parseInt(document.getElementById('newTourCourts').value, 10) || 6));
+      const posterFile = document.getElementById('newTourPosterFile').files[0];
+      const posterUrl = posterFile ? await uploadPosterFile_(posterFile, code) : '';
+
+      const payload = {
+        code,
+        name,
+        venue: (document.getElementById('newTourVenue').value || '').trim(),
+        start_date: document.getElementById('newTourStart').value || null,
+        end_date: document.getElementById('newTourEnd').value || null,
+        courts_count: courtsCount,
+        contact_info: (document.getElementById('newTourContact').value || '').trim(),
+        poster_url: posterUrl,
+        is_published: document.getElementById('newTourPub').checked,
+        reg_open: document.getElementById('newTourReg').checked,
+        status: 'OPEN',
+        owner_id: currentHubUser.id
+      };
+
+      const { data: created, error } = await sb.from('tournaments').insert([payload]).select().single();
+      if (error) throw error;
+
+      await ensureInitialCourts_(created.id, courtsCount);
+
+      try { localStorage.setItem(ACTIVE_TOUR_KEY, created.id); } catch (e) {}
+      closeModal('createTourModal');
+      document.getElementById('newTourName').value = '';
+      document.getElementById('newTourVenue').value = '';
+      document.getElementById('newTourPosterFile').value = '';
+      await loadTournaments();
+      showHubToast(`สร้างรายการ "${name}" เรียบร้อยแล้ว`);
+    } catch (err) {
+      showHubToast('สร้างรายการไม่สำเร็จ: ' + (err.message || err));
+    } finally {
+      btn.disabled = false; btn.textContent = '✅ สร้างรายการแข่งขัน';
+    }
   }
 
   function parseDateParts(iso) {
@@ -335,21 +669,14 @@
     const e = parseDateParts(endIso);
     if (!s) return { calMonth: 'เร็วๆ นี้', calDay: '-', calYear: '', fullText: 'รอประกาศวันแข่งขัน' };
     if (!e || startIso.slice(0,10) === endIso.slice(0,10)) {
-      return {
-        calMonth: s.monthName,
-        calDay: s.dd,
-        calYear: String(s.beYear),
-        fullText: `${s.dd} ${s.monthName} ${s.beYear}`
-      };
+      return { calMonth: s.monthName, calDay: s.dd, calYear: String(s.beYear), fullText: `${s.dd} ${s.monthName} ${s.beYear}` };
     }
     const sameMonth = s.y === e.y && s.m === e.m;
     return {
       calMonth: s.monthName,
       calDay: sameMonth ? `${s.dd}-${e.dd}` : s.dd,
       calYear: String(s.beYear),
-      fullText: sameMonth
-        ? `${s.dd} - ${e.dd} ${s.monthName} ${s.beYear}`
-        : `${s.dd} ${s.monthName} - ${e.dd} ${e.monthName} ${e.beYear}`
+      fullText: sameMonth ? `${s.dd} - ${e.dd} ${s.monthName} ${s.beYear}` : `${s.dd} ${s.monthName} - ${e.dd} ${e.monthName} ${s.beYear}`
     };
   }
 
@@ -401,6 +728,14 @@
              <div style="font-weight:800; font-size:1.05rem;">${esc(t.name)}</div>
            </div>`;
 
+      const draftBadge = (isHubAdmin && !t.is_published)
+        ? `<span class="draft-pill">🔒 ยังไม่เผยแพร่</span>`
+        : '';
+
+      const adminBtn = isHubAdmin
+        ? `<a href="./index.html?t=${encodeURIComponent(t.id)}" onclick="try{localStorage.setItem('${ACTIVE_TOUR_KEY}','${esc(t.id)}')}catch(e){}" class="btn-manage-tour">⚙️ เข้าจัดการรายการนี้</a>`
+        : '';
+
       return `
         <article class="tour-card">
           <div class="poster-box">
@@ -411,11 +746,17 @@
               <div class="cal-year">${esc(d.calYear)}</div>
             </div>
           </div>
-          <span class="status-pill ${st.cls}">● ${esc(st.label)}</span>
+          <div class="status-row">
+            <span class="status-pill ${st.cls}">● ${esc(st.label)}</span>
+            ${draftBadge}
+          </div>
           <h2 class="tour-name">${esc(t.name)}</h2>
           <div class="info-chip"><span>📅</span><span>${esc(d.fullText)}</span></div>
           <div class="info-chip"><span>📍</span><span>${esc(t.venue || 'รอประกาศสถานที่')}</span></div>
-          <a href="./public.html?t=${encodeURIComponent(t.id)}" class="btn-enter">เข้าชมรายการแข่งขัน →</a>
+          <div class="card-actions">
+            <a href="./public.html?t=${encodeURIComponent(t.id)}" class="btn-enter">เข้าชมรายการแข่งขัน →</a>
+            ${adminBtn}
+          </div>
         </article>`;
     }).join('');
   }
@@ -423,11 +764,17 @@
   async function loadTournaments() {
     const grid = document.getElementById('tourGrid');
     try {
-      const { data, error } = await sb
+      let query = sb
         .from('tournaments')
         .select('id, code, name, venue, start_date, end_date, status, poster_url, is_published, reg_open, reg_close_at')
-        .eq('is_published', true)
         .order('start_date', { ascending: true, nullsFirst: false });
+
+      // คนทั่วไปเห็นเฉพาะรายการที่เผยแพร่แล้ว ส่วน ADMIN ที่ล็อกอินเห็นทุกรายการรวมฉบับร่าง
+      if (!isHubAdmin) {
+        query = query.eq('is_published', true);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       allTournaments = data || [];
       renderCards();
@@ -436,8 +783,11 @@
     }
   }
 
-  applyHubConfig();
-  loadTournaments();
+  (async function initHub() {
+    applyHubConfig();
+    await refreshHubAuthState();
+    await loadTournaments();
+  })();
 </script>
 </body>
 </html>

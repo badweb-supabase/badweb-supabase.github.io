@@ -1,16 +1,28 @@
 /* ============================================================================
    BAD WEB — app-hub-admin.js
-   ตัวสลับรายการแข่ง + สร้างรายการใหม่ + อัปโหลดโปสเตอร์ + ตั้งค่าหน้าสาธารณะ
+   ตัวสลับรายการแข่ง + ตั้งค่าโปสเตอร์/หน้าสาธารณะ (ฝั่ง Workspace ของแต่ละรายการ)
    ============================================================================ */
 
 (function () {
   const ACTIVE_TOUR_KEY = 'BADWEB_ACTIVE_TOURNAMENT_ID';
 
-  // กู้คืนรายการที่เลือกล่าสุดก่อนเริ่มโหลดข้อมูล
+  function getTourIdFromUrl_() {
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      return (params.get('t') || '').trim();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  // กู้คืนรายการจาก URL (?t=...) ก่อน แล้วค่อย fallback เป็น localStorage
   try {
+    const urlId = getTourIdFromUrl_();
     const savedId = localStorage.getItem(ACTIVE_TOUR_KEY);
-    if (savedId && typeof DB !== 'undefined' && !DB.activeTournamentId) {
-      DB.activeTournamentId = savedId;
+    const chosenId = urlId || savedId;
+    if (chosenId && typeof DB !== 'undefined') {
+      DB.activeTournamentId = chosenId;
+      if (urlId) localStorage.setItem(ACTIVE_TOUR_KEY, urlId);
     }
   } catch (e) {}
 
@@ -22,9 +34,9 @@
     wrap.id = 'hubTourSwitcherWrap';
     wrap.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 8px;';
     wrap.innerHTML =
+      '<a href="./hub.html" class="btn btn-outline btn-sm">🏠 ศูนย์รวมรายการ</a>' +
       '<select id="hubTourSelect" class="form-control" style="width:auto; max-width:230px; padding:5px 10px; font-size:0.82rem; font-weight:700; border-radius:10px;" onchange="hubSwitchTournament(this.value)"></select>' +
-      '<button type="button" id="btnHubPublicCfg" class="btn btn-outline btn-sm" onclick="hubOpenPublicConfigModal()">🌐 โปสเตอร์ & หน้าสาธารณะ</button>' +
-      '<button type="button" id="btnHubNewTour" class="btn btn-primary btn-sm" data-role="admin-only" onclick="hubOpenCreateTourModal()">+ สร้างรายการใหม่</button>';
+      '<button type="button" id="btnHubPublicCfg" class="btn btn-outline btn-sm" onclick="hubOpenPublicConfigModal()">🌐 โปสเตอร์ & หน้าสาธารณะ</button>';
 
     const rightBox = topbar.lastElementChild;
     topbar.insertBefore(wrap, rightBox);
@@ -33,13 +45,12 @@
   function renderHubSwitcher_() {
     injectHubAdminBar_();
     const sel = document.getElementById('hubTourSelect');
-    const btnNew = document.getElementById('btnHubNewTour');
     const btnPub = document.getElementById('btnHubPublicCfg');
     if (!sel || typeof DB === 'undefined') return;
 
-    const isAdmin = currentUser && currentUser.role === 'ADMIN';
-    const isMgr = typeof isManagerRole_ === 'function' ? isManagerRole_() : isAdmin;
-    if (btnNew) btnNew.style.display = isAdmin ? '' : 'none';
+    const isMgr = typeof isManagerRole_ === 'function'
+      ? isManagerRole_()
+      : (currentUser && ['ADMIN', 'ORGANIZER', 'REFEREE'].indexOf(String(currentUser.role || '').toUpperCase()) !== -1);
     if (btnPub) btnPub.style.display = isMgr ? '' : 'none';
 
     const list = DB.tournaments || [];
@@ -61,53 +72,16 @@
   window.hubSwitchTournament = async function (tourId) {
     if (!tourId || tourId === DB.activeTournamentId) return;
     DB.activeTournamentId = tourId;
-    try { localStorage.setItem(ACTIVE_TOUR_KEY, tourId); } catch (e) {}
+    try {
+      localStorage.setItem(ACTIVE_TOUR_KEY, tourId);
+      const url = new URL(window.location.href);
+      url.searchParams.set('t', tourId);
+      window.history.replaceState({}, '', url.toString());
+    } catch (e) {}
     if (typeof currentPlayersCat !== 'undefined') currentPlayersCat = 'ALL';
     if (typeof currentStandingsCat !== 'undefined') currentStandingsCat = 'ALL';
     await syncFromSupabase(true);
     showToast('สลับรายการแข่งขันเรียบร้อยแล้ว', 'success');
-  };
-
-  /* ---------- MODAL 1: สร้างรายการแข่งขันใหม่ ---------- */
-  window.hubOpenCreateTourModal = function () {
-    let overlay = document.getElementById('hubCreateTourOverlay');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.id = 'hubCreateTourOverlay';
-      overlay.className = 'modal-backdrop';
-      overlay.addEventListener('click', function (e) {
-        if (e.target === overlay) overlay.style.display = 'none';
-      });
-      document.body.appendChild(overlay);
-    }
-
-    overlay.innerHTML =
-      '<div class="modal-card" style="max-width:520px;">' +
-        '<h3 style="margin-bottom:14px;">🏆 สร้างรายการแข่งขันใหม่</h3>' +
-        '<div class="form-group"><label>ชื่อรายการแข่งขัน *</label><input type="text" id="newTourName" class="form-control" placeholder="เช่น 101 แบดเกินร้อย OPEN"></div>' +
-        '<div class="form-group"><label>สถานที่จัดการแข่งขัน</label><input type="text" id="newTourVenue" class="form-control" placeholder="เช่น สนามแบดมินตันพนา"></div>' +
-        '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">' +
-          '<div class="form-group"><label>วันเริ่มแข่ง</label><input type="date" id="newTourStart" class="form-control"></div>' +
-          '<div class="form-group"><label>วันสิ้นสุด (ถ้าแข่งหลายวัน)</label><input type="date" id="newTourEnd" class="form-control"></div>' +
-        '</div>' +
-        '<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">' +
-          '<div class="form-group"><label>จำนวนสนาม (Courts)</label><input type="number" id="newTourCourts" class="form-control" min="1" max="30" value="6"></div>' +
-          '<div class="form-group"><label>ช่องทางติดต่อผู้จัด</label><input type="text" id="newTourContact" class="form-control" placeholder="เช่น Line: @badweb"></div>' +
-        '</div>' +
-        '<div class="form-group">' +
-          '<label>รูปโปสเตอร์รายการ (อัปโหลดทีหลังได้)</label>' +
-          '<input type="file" id="newTourPosterFile" accept="image/jpeg,image/png,image/webp" class="form-control">' +
-        '</div>' +
-        '<div style="display:flex; gap:16px; margin-bottom:14px; flex-wrap:wrap;">' +
-          '<label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="newTourPub"> เผยแพร่ขึ้นหน้าเว็บกลางทันที</label>' +
-          '<label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="newTourReg"> เปิดรับสมัครทันที</label>' +
-        '</div>' +
-        '<div style="display:flex; gap:8px; justify-content:flex-end;">' +
-          '<button type="button" class="btn btn-outline" onclick="document.getElementById(\'hubCreateTourOverlay\').style.display=\'none\'">ยกเลิก</button>' +
-          '<button type="button" id="btnSaveNewTour" class="btn btn-primary" onclick="hubSubmitCreateTour()">✅ สร้างรายการแข่งขัน</button>' +
-        '</div>' +
-      '</div>';
-    overlay.style.display = 'flex';
   };
 
   async function uploadPosterFile_(file, tourCode) {
@@ -122,57 +96,7 @@
     return data.publicUrl || '';
   }
 
-  window.hubSubmitCreateTour = async function () {
-    const name = (document.getElementById('newTourName').value || '').trim();
-    if (!name) { showToast('กรุณากรอกชื่อรายการแข่งขัน', 'warning'); return; }
-
-    const btn = document.getElementById('btnSaveNewTour');
-    if (btn) { btn.disabled = true; btn.innerText = '⏳ กำลังสร้างรายการ...'; }
-
-    try {
-      const sb = getSb_();
-      const code = 'BAD-' + Date.now().toString().slice(-6);
-      const courtsCount = Math.max(1, Math.min(30, parseInt(document.getElementById('newTourCourts').value, 10) || 6));
-      const posterFile = document.getElementById('newTourPosterFile').files[0];
-      const posterUrl = posterFile ? await uploadPosterFile_(posterFile, code) : '';
-
-      const payload = {
-        code: code,
-        name: name,
-        venue: (document.getElementById('newTourVenue').value || '').trim(),
-        start_date: document.getElementById('newTourStart').value || null,
-        end_date: document.getElementById('newTourEnd').value || null,
-        courts_count: courtsCount,
-        contact_info: (document.getElementById('newTourContact').value || '').trim(),
-        poster_url: posterUrl,
-        is_published: document.getElementById('newTourPub').checked,
-        reg_open: document.getElementById('newTourReg').checked,
-        status: 'OPEN',
-        owner_id: currentUser ? currentUser.id : null
-      };
-
-      const { data: created, error } = await sb.from('tournaments').insert([payload]).select().single();
-      if (error) throw error;
-
-      // สร้างสนามเริ่มต้น Court 1..N
-      if (typeof syncCourtsTableCount_ === 'function') {
-        await syncCourtsTableCount_(created.id, courtsCount, []);
-      }
-
-      // สลับไปจัดการรายการที่เพิ่งสร้างทันที
-      DB.activeTournamentId = created.id;
-      try { localStorage.setItem(ACTIVE_TOUR_KEY, created.id); } catch (e) {}
-      document.getElementById('hubCreateTourOverlay').style.display = 'none';
-      await syncFromSupabase(true);
-      showToast('สร้างรายการ "' + name + '" และเปิดพื้นที่จัดการเรียบร้อยแล้ว!', 'success');
-    } catch (err) {
-      handleServerError(err);
-    } finally {
-      if (btn) { btn.disabled = false; btn.innerText = '✅ สร้างรายการแข่งขัน'; }
-    }
-  };
-
-  /* ---------- MODAL 2: ตั้งค่าโปสเตอร์ & สวิตช์เปิด-ปิดหน้าสาธารณะ ---------- */
+  /* ---------- MODAL: ตั้งค่าโปสเตอร์ & สวิตช์เปิด-ปิดหน้าสาธารณะ ---------- */
   window.hubOpenPublicConfigModal = function () {
     const tour = (DB.tournaments || []).find(function (t) { return t.id === DB.activeTournamentId; });
     if (!tour) { showToast('ไม่พบรายการแข่งขันที่เลือกอยู่', 'warning'); return; }
