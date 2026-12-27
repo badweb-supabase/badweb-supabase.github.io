@@ -695,15 +695,13 @@
     }
   };
 
-  /* ---------- 4. Proxy google.script.run -> Supabase API ---------- */
+ /* ---------- 4. Proxy google.script.run -> Supabase API ---------- */
   function createRunner_(onSuccess, onFailure) {
     const runner = {
       withSuccessHandler: function(fn) { return createRunner_(fn, onFailure); },
       withFailureHandler: function(fn) { return createRunner_(onSuccess, fn); }
     };
     Object.keys(API).forEach(function(methodName) {
-      runner[methodName] = function() {
-Object.keys(API).forEach(function(methodName) {
       runner[methodName] = function() {
         if (window.BADWEB_PUBLIC_MODE && methodName !== 'getScheduleControlData') {
           console.warn('Blocked write in Public Mode:', methodName);
@@ -722,6 +720,7 @@ Object.keys(API).forEach(function(methodName) {
     });
     return runner;
   }
+
 
   window.google = window.google || {};
   window.google.script = window.google.script || {};
