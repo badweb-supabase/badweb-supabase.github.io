@@ -69,6 +69,7 @@ const MENU_GROUPS = [
 /* ================= GLOBAL STATE ================= */
 let DB = {
   activeTournamentId: '',
+  activeTournament: null,
   users: [],
   players: [],
   teams: [],
@@ -237,7 +238,7 @@ function getToken_() {
 }
 
 function isManagerRole_(role) {
-if (window.BADWEB_PUBLIC_MODE) return false;
+  if (window.BADWEB_PUBLIC_MODE) return false;
   const r = String(role || (currentUser && currentUser.role) || '').toUpperCase();
   return ['ADMIN', 'ORGANIZER', 'REFEREE'].indexOf(r) !== -1;
 }
@@ -476,7 +477,7 @@ function previewUploadAvatar(input, targetId, previewId) {
 /* ================= BOOTSTRAP & SUPABASE AUTHENTICATION ================= */
 
 window.onload = async function() {
-if (window.BADWEB_PUBLIC_MODE) {
+  if (window.BADWEB_PUBLIC_MODE) {
     await startPublicSession_();
     return;
   }
@@ -506,6 +507,7 @@ if (window.BADWEB_PUBLIC_MODE) {
     if (lp) { lp.className = 'conn-pill err'; lp.innerText = '⚠️ เชื่อมต่อ Supabase ไม่สำเร็จ: ' + (err.message || err); }
   }
 };
+
 async function startPublicSession_() {
   const params = new URLSearchParams(location.search);
   const qId = (params.get('t') || '').trim();
@@ -539,6 +541,7 @@ async function startPublicSession_() {
     syncDeltaFromSupabase();
   }, 15000);
 }
+
 async function fetchOwnProfile_(authUser) {
   const sb = getSb_();
   const { data, error } = await sb
@@ -726,7 +729,6 @@ async function startUserSession(session) {
   await syncFromSupabase(true);
   setupRealtimeSubscription_();
 
-  // Fallback soft refresh ทุก 30 วินาที (เผื่อเน็ตหลุดแล้วกลับมา)
   if (syncInterval) clearInterval(syncInterval);
   syncInterval = setInterval(function() {
     if (!currentUser || !navigator.onLine) return;
@@ -787,6 +789,7 @@ function applyRoleLayout() {
     navigateTo('overviewPage');
   }
 }
+
 const PUBLIC_MENU_ITEMS_ = [
   { id: 'overviewPage',  icon: '📊', label: 'ภาพรวมรายการ',    cfgKey: null },
   { id: 'playersPage',   icon: '👥', label: 'รายชื่อนักกีฬา',   cfgKey: 'show_applicants' },
@@ -814,8 +817,6 @@ function guardUmpirePage(pageId) {
     return 'overviewPage';
   }
   if (!currentUser) return 'overviewPage';
-function guardUmpirePage(pageId) {
-  if (!currentUser) return 'overviewPage';
   if (currentUser.role === 'UMPIRE') {
     const allowed = ['umpireMyMatchesPage', 'umpirePage', 'liveScorePage', 'protestsPage', 'accountPage'];
     return allowed.indexOf(pageId) !== -1 ? pageId : 'umpireMyMatchesPage';
@@ -826,11 +827,13 @@ function guardUmpirePage(pageId) {
   }
   return pageId;
 }
+
 function buildSidebarMenu() {
   const container = document.getElementById('sidebarMenuContainer');
   if (!container || !currentUser) return;
   container.innerHTML = '';
-if (window.BADWEB_PUBLIC_MODE) {
+
+  if (window.BADWEB_PUBLIC_MODE) {
     const t = DB.activeTournament || {};
     const regOpen = t.reg_open !== false;
     const regHref = './register.html?t=' + encodeURIComponent(DB.activeTournamentId || '');
@@ -855,6 +858,7 @@ if (window.BADWEB_PUBLIC_MODE) {
     });
     return;
   }
+
   MENU_GROUPS.forEach(function(group) {
     const visibleItems = group.items.filter(function(item) {
       return item.roles.indexOf(currentUser.role) !== -1;
@@ -1047,7 +1051,7 @@ function normalizePlayersFromDb_(teamRows, playerRows) {
     playersByTeam[pl.team_id].push(pl);
   });
 
-  const normalized = (teamRows || []).map(function(t) {
+  return (teamRows || []).map(function(t) {
     const plist = (playersByTeam[t.id] || []).sort(function(a, b) { return (a.player_no || 1) - (b.player_no || 1); });
     const p1 = plist[0] || {};
     const p2 = plist[1] || {};
@@ -1065,7 +1069,7 @@ function normalizePlayersFromDb_(teamRows, playerRows) {
       groupCode: t.group_code || '',
       verifyStatus: mapVerifyDbToUi_(t.verify_status, t.status),
       payStatus: mapPayDbToUi_(t.payment_status),
-slipPath: window.BADWEB_PUBLIC_MODE ? '' : (t.slip_path || ''),
+      slipPath: window.BADWEB_PUBLIC_MODE ? '' : (t.slip_path || ''),
       status: t.status || 'Approved',
       note: window.BADWEB_PUBLIC_MODE ? '' : (t.admin_note || ''),
       adminNote: window.BADWEB_PUBLIC_MODE ? '' : (t.admin_note || ''),
@@ -1082,7 +1086,6 @@ slipPath: window.BADWEB_PUBLIC_MODE ? '' : (t.slip_path || ''),
     DB._teamById[t.id] = obj;
     return obj;
   });
-  return normalized;
 }
 
 function normalizeMatchesFromDb_(matchRows) {
@@ -1174,7 +1177,6 @@ async function syncFromSupabase(showInd) {
     const sb = getSb_();
     const isStaff = isManagerRole_();
 
-    // 1) โหลดรายการแข่งขันทั้งหมด
     const { data: tours, error: tErr } = await sb
       .from('tournaments')
       .select('*')
@@ -1188,7 +1190,7 @@ async function syncFromSupabase(showInd) {
       || null;
 
     if (activeTour) {
-DB.activeTournament = activeTour;
+      DB.activeTournament = activeTour;
       if (window.BADWEB_PUBLIC_MODE) {
         try { localStorage.setItem('BADWEB_ACTIVE_TOURNAMENT_ID', activeTour.id); } catch (e) {}
       }
@@ -1206,11 +1208,11 @@ DB.activeTournament = activeTour;
         status: activeTour.status || 'OPEN'
       };
     } else {
+      DB.activeTournament = null;
       DB.activeTournamentId = '';
       DB.settings = { tournamentName: 'BAD WEB Tournament', venue: '', courtsCount: 6, tournamentDate: '' };
     }
 
-    // 2) โหลดตารางย่อยแบบขนาน (Parallel)
     const tid = DB.activeTournamentId;
     const reqs = [
       tid ? sb.from('categories').select('*').eq('tournament_id', tid).order('code', { ascending: true }) : Promise.resolve({ data: [] }),
@@ -1226,14 +1228,13 @@ DB.activeTournament = activeTour;
       isStaff
         ? sb.from('profiles').select('id, display_name, username, role, court, status, avatar_url, created_at').order('created_at', { ascending: true })
         : Promise.resolve({ data: [] }),
-      (tid && isStaff)
+      tid
         ? sb.from('app_settings').select('key, value').eq('tournament_id', tid)
         : Promise.resolve({ data: [] })
     ];
 
     const [catRes, courtRes, teamRes, plRes, matchRes, protRes, profRes, appSetRes] = await Promise.all(reqs);
 
-    // โปรไฟล์ผู้ใช้
     DB._profileById = {};
     DB.users = (profRes.data || []).map(function(u) {
       DB._profileById[u.id] = u;
@@ -1251,7 +1252,6 @@ DB.activeTournament = activeTour;
     });
     UMPIRES_CACHE = DB.users.filter(function(u) { return u.role === 'UMPIRE' && u.status === 'Active'; });
 
-    // สนาม
     DB.courts = courtRes.data || [];
     DB._courtById = {};
     DB._courtByLabel = {};
@@ -1261,7 +1261,6 @@ DB.activeTournament = activeTour;
       DB._courtByLabel[lbl] = c;
     });
 
-    // ประเภท, ทีม/นักกีฬา, แมตช์, ประท้วง, app_settings
     DB.categories = normalizeCategoriesFromDb_(catRes.data || []);
     DB.players = normalizePlayersFromDb_(teamRes.data || [], plRes.data || []);
     DB.teams = DB.players;
@@ -1276,7 +1275,8 @@ DB.activeTournament = activeTour;
     DB.serverTime = nowTimeStr_();
     updateSyncBadge_('🟢 Supabase Realtime • ' + DB.serverTime, '');
     renderAllViews();
-if (window.BADWEB_PUBLIC_MODE) {
+
+    if (window.BADWEB_PUBLIC_MODE) {
       buildSidebarMenu();
       const sName = document.getElementById('sideTourName');
       const sVenue = document.getElementById('sideTourVenue');
@@ -1373,7 +1373,6 @@ function scheduleRealtimeRefresh_() {
   }, 350);
 }
 
-// ชื่อฟังก์ชันเดิม (เผื่อ ScriptComp เรียกใช้)
 function syncFromGoogleSheets(showInd) { return syncFromSupabase(showInd); }
 function syncDeltaFromGoogleSheets() { return syncDeltaFromSupabase(); }
 
@@ -1384,7 +1383,6 @@ function forceSyncNow() {
   syncFromSupabase(true);
   showToast('กำลังซิงค์ข้อมูลล่าสุดจาก Supabase...', 'info');
 }
-
 /* ================= MASTER RENDER DISPATCHER ================= */
 
 function renderAllViews() {
@@ -1584,7 +1582,6 @@ async function saveSettingsToSheet() {
 
     const { error } = await sb.from('tournaments').update(updPayload).eq('id', tid);
     if (error) {
-      // เผื่อตาราง tournaments ไม่มีคอลัมน์ start_date
       delete updPayload.start_date;
       const { error: err2 } = await sb.from('tournaments').update(updPayload).eq('id', tid);
       if (err2) throw err2;
@@ -2347,7 +2344,6 @@ function renderPlayersOverview_() {
 
   ovWrap.innerHTML = summaryHtml + cardsHtml;
 }
-
 function ensurePlayersDetailStyles_() {
   let st = document.getElementById('plDetailModernCssV2');
   if (st) return;
@@ -2489,7 +2485,7 @@ function openPlayerDetailModal_(playerId) {
         adminNoteHtml +
       '</div>' +
       '<div class="pl-dm-foot">' +
-(p.slipPath ? '<button type="button" class="btn btn-success btn-sm" onclick="closePlayerDetailModal_(); openSlipModal_(\'' + esc(p.id) + '\')">🧾 ดูสลิปโอนเงิน</button>' : '') +
+        (p.slipPath ? '<button type="button" class="btn btn-success btn-sm" onclick="closePlayerDetailModal_(); openSlipModal_(\'' + esc(p.id) + '\')">🧾 ดูสลิปโอนเงิน</button>' : '') +
         (canManage ? '<button type="button" class="btn btn-primary btn-sm" onclick="closePlayerDetailModal_(); openPlayerModal(\'' + esc(p.id) + '\')">✏️ แก้ไขข้อมูล</button>' : '') +
         '<button type="button" class="btn btn-outline btn-sm" onclick="closePlayerDetailModal_()">ปิดหน้าต่าง</button>' +
       '</div>' +
@@ -2628,9 +2624,9 @@ function renderPlayersTable() {
         '</select>' +
         '<select class="pl-tm-select ' + pStateCls + '" onclick="event.stopPropagation()" onchange="updatePlayerPayStatus(\'' + esc(p.id) + '\', this.value)">' +
           '<option value="ยังไม่ชำระ"' + (ps === 'ยังไม่ชำระ' ? ' selected' : '') + '>ยังไม่ชำระ</option>' +
-'<option value="รอตรวจสอบสลิป"' + (ps === 'รอตรวจสอบสลิป' ? ' selected' : '') + '>🟡 รอตรวจสอบสลิป</option>' +
+          '<option value="รอตรวจสอบสลิป"' + (ps === 'รอตรวจสอบสลิป' ? ' selected' : '') + '>🟡 รอตรวจสอบสลิป</option>' +
           '<option value="ชำระเงินแล้ว"' + (ps === 'ชำระเงินแล้ว' ? ' selected' : '') + '>ชำระเงินแล้ว</option>' +
-'<option value="ไม่ผ่านการชำระ"' + (ps === 'ไม่ผ่านการชำระ' ? ' selected' : '') + '>ไม่ผ่านการชำระ</option>' +
+          '<option value="ไม่ผ่านการชำระ"' + (ps === 'ไม่ผ่านการชำระ' ? ' selected' : '') + '>ไม่ผ่านการชำระ</option>' +
         '</select>')
       : ('<span class="pl-tm-pill ' + vStateCls + '">' + esc(vs) + '</span>' +
          '<span class="pl-tm-pill ' + pStateCls + '">' + esc(ps) + '</span>');
@@ -3539,9 +3535,11 @@ function renderAuditLogsTable() {
         '<td>' + esc(r.note || '-') + diffHtml + '</td></tr>';
     }).join('') + '</tbody></table>';
 }
+
 /* ================= SLIP VIEWER & APPROVAL MODAL ================= */
 
 async function openSlipModal_(playerId) {
+  if (window.BADWEB_PUBLIC_MODE) return;
   const p = (DB.players || []).find(function(x) { return String(x.id) === String(playerId); });
   if (!p || !p.slipPath) {
     showToast('ทีมนี้ยังไม่ได้แนบสลิปโอนเงิน', 'warning');

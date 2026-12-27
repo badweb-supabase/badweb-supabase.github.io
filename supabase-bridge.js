@@ -710,7 +710,6 @@ Object.keys(API).forEach(function(methodName) {
           return;
         }
         const args = Array.prototype.slice.call(arguments);
-        const args = Array.prototype.slice.call(arguments);
         Promise.resolve()
           .then(function() { return API[methodName].apply(null, args); })
           .then(function(res) { if (typeof onSuccess === 'function') onSuccess(res); })
