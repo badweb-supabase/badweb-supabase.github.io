@@ -35,8 +35,9 @@
 </head>
 <body>
 <header class="topbar">
-  <a href="./public.html" class="brand">🏸 <span id="brand">BAD WEB Tournament</span></a>
+  <a href="./hub.html" class="brand">🏸 <span id="brand">BAD WEB Tournament</span></a>
   <div>
+    <a href="./hub.html" class="btn">← ศูนย์รวมรายการ</a>
     <a href="./register.html" id="regLink" class="btn btn-cta">📝 สมัครแข่งขัน</a>
     <a href="./index.html" class="btn">🔐 ผู้ดูแล / กรรมการ</a>
   </div>
@@ -68,52 +69,72 @@
 <script src="./supabase-config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const wantedId = new URLSearchParams(location.search).get('t');
+const ACTIVE_KEY = 'BADWEB_ACTIVE_TOURNAMENT_ID';
+const params = new URLSearchParams(location.search);
+const wantedId = (params.get('t') || '').trim() || (() => {
+  try { return (localStorage.getItem(ACTIVE_KEY) || '').trim(); } catch (e) { return ''; }
+})();
+
 let sb, tab = 'players', loading = false;
 let S = { cats: [], teams: [], players: [], matches: [], courts: [] };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const up = v => String(v || '').toUpperCase();
 const thaiDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 
-async function get(query) {
+async function fetchRows(query) {
   const { data, error } = await query;
   if (error) throw error;
   return data || [];
 }
 
-async function loadData() {
+async function resolveTournament() {
+  const base = () => sb.from('tournaments').select('id,name,venue,start_date,end_date,courts_count,status,is_published');
+  if (wantedId) {
+    const rows = await fetchRows(base().eq('id', wantedId).limit(1));
+    const tour = rows[0];
+    if (tour && tour.is_published !== false && up(tour.status) !== 'DRAFT') return tour;
+  }
+  const pubRows = await fetchRows(base().neq('status', 'DRAFT').order('created_at', { ascending: false }).limit(1));
+  return pubRows[0] || null;
+}
+
+async function loadData(manual = false) {
   if (loading) return;
   loading = true;
   try {
-    let q = sb.from('tournaments').select('id,name,venue,start_date,end_date,courts_count');
-    q = wantedId ? q.eq('id', wantedId) : q.neq('status', 'DRAFT').order('created_at', { ascending: false });
-    const [t] = await get(q.limit(1));
+    const t = await resolveTournament();
     if (!t) {
       $('tName').textContent = 'ยังไม่มีรายการแข่งขันที่เปิดเผย';
       $('body').innerHTML = '<div class="empty">กรุณากลับมาดูอีกครั้งภายหลัง</div>';
       return;
     }
+    try { localStorage.setItem(ACTIVE_KEY, t.id); } catch (e) {}
 
     const from = table => sb.from(table);
     const [cats, teams, matches, courts] = await Promise.all([
-      get(from('categories').select('id,code,name,mode').eq('tournament_id', t.id).eq('active', true).order('sort_order')),
-      get(from('public_teams').select('id,category_id,team_code,team_name,club_name,group_code').eq('tournament_id', t.id).order('team_code')),
-      get(from('matches').select('id,category_id,stage,round_label,group_code,day_no,queue_order,match_date,scheduled_time,team_a_id,team_b_id,court_id,status,score_summary,hold_reason').eq('tournament_id', t.id).order('day_no').order('queue_order')),
-      get(from('courts').select('id,label').eq('tournament_id', t.id))
+      fetchRows(from('categories').select('id,code,name,mode').eq('tournament_id', t.id).eq('active', true).order('sort_order')),
+      fetchRows(from('public_teams').select('id,category_id,team_code,team_name,club_name,group_code').eq('tournament_id', t.id).order('team_code')),
+      fetchRows(from('matches').select('id,category_id,stage,round_label,group_code,day_no,queue_order,match_date,scheduled_time,team_a_id,team_b_id,court_id,status,score_summary,hold_reason').eq('tournament_id', t.id).order('day_no').order('queue_order')),
+      fetchRows(from('courts').select('id,label').eq('tournament_id', t.id))
     ]);
-    // ดึงผู้เล่นทีละ 100 ทีม เพื่อไม่ให้ URL ยาวเกินไป
+
     const players = [];
     for (let i = 0; i < teams.length; i += 100) {
-      players.push(...await get(from('public_players').select('team_id,player_no,full_name,nickname')
-        .in('team_id', teams.slice(i, i + 100).map(x => x.id)).order('player_no')));
+      players.push(...await fetchRows(
+        from('public_players').select('team_id,player_no,full_name,nickname')
+          .in('team_id', teams.slice(i, i + 100).map(x => x.id))
+          .order('player_no')
+      ));
     }
+
     S = { cats, teams, players, matches, courts };
 
     $('brand').textContent = $('tName').textContent = t.name;
     $('tVenue').textContent = '📍 ' + (t.venue || '-');
     $('tDate').textContent = '📅 ' + (thaiDate(t.start_date) || '-') +
       (t.end_date && t.end_date !== t.start_date ? ' ถึง ' + thaiDate(t.end_date) : '');
- (t.courts_count ?? '-')
+    $('tCourts').textContent = '🏸 ' + (t.courts_count ?? '-') + ' สนาม';
     $('regLink').href = './register.html?t=' + encodeURIComponent(t.id);
 
     const prev = $('catFilter').value;
@@ -121,7 +142,7 @@ async function loadData() {
       cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.code)})</option>`).join('');
     $('catFilter').value = cats.some(c => c.id === prev) ? prev : '';
 
-    $('conn').textContent = 'อัปเดต ' + new Date().toLocaleTimeString('th-TH');
+    $('conn').textContent = (manual ? 'รีเฟรชแล้ว • ' : '') + 'อัปเดต ' + new Date().toLocaleTimeString('th-TH');
     render();
   } catch (err) {
     console.error(err);
@@ -147,10 +168,10 @@ function render() {
   const code = id => S.cats.find(c => c.id === id)?.code || '-';
   const inCat = x => !cat || x.category_id === cat;
   const hit = text => !q || text.toLowerCase().includes(q);
-  const teams = S.teams.filter(t => inCat(t) && hit([t.team_code, t.team_name, t.club_name, playerNames(t.id)].join(' ')));
+  const filteredTeams = S.teams.filter(t => inCat(t) && hit([t.team_code, t.team_name, t.club_name, playerNames(t.id)].join(' ')));
 
   if (tab === 'players') {
-    $('body').innerHTML = table(['รหัส', 'รุ่น', 'ทีม / นักกีฬา', 'สโมสร'], teams.map(t =>
+    $('body').innerHTML = table(['รหัส', 'รุ่น', 'ทีม / นักกีฬา', 'สโมสร'], filteredTeams.map(t =>
       `<tr><td>${esc(t.team_code)}</td><td>${esc(code(t.category_id))}</td><td><b>${esc(t.team_name)}</b><br><small>${esc(playerNames(t.id))}</small></td><td>${esc(t.club_name || '-')}</td></tr>`));
     return;
   }
@@ -158,8 +179,11 @@ function render() {
   let cards = '';
   if (tab === 'groups') {
     const groups = {};
-    teams.filter(t => t.group_code).forEach(t => (groups[code(t.category_id) + ' กลุ่ม ' + t.group_code.replace(/^G/, '')] ||= []).push(t));
-    cards = '<div class="grid">' + Object.keys(groups).sort().map(k =>
+    filteredTeams.filter(t => t.group_code).forEach(t => {
+      const key = code(t.category_id) + ' กลุ่ม ' + String(t.group_code).replace(/^G/, '');
+      (groups[key] ||= []).push(t);
+    });
+    cards = '<div class="grid">' + Object.keys(groups).sort((a, b) => a.localeCompare(b, 'th', { numeric: true })).map(k =>
       `<div class="box"><b>${esc(k)}</b>${groups[k].map(t => `<p>${esc(t.team_name)}<br><small>${esc(playerNames(t.id))}</small></p>`).join('')}</div>`).join('') + '</div>';
   }
 
@@ -169,12 +193,13 @@ function render() {
 
   $('body').innerHTML = cards + table(['วัน / คิว', 'รุ่น / รอบ', 'คู่แข่งขัน', 'สนาม / เวลา', 'คะแนน', 'สถานะ'], rows.map(m => {
     const court = S.courts.find(c => c.id === m.court_id)?.label || 'คิวรอ';
-    const status = m.status === 'Live' ? '🔴 กำลังแข่ง' : m.status === 'Finished' ? 'จบแล้ว' : m.hold_reason ? 'พัก / เลื่อน' : 'รอแข่ง';
+    const st = up(m.status);
+    const status = st === 'LIVE' ? '🔴 กำลังแข่ง' : st === 'FINISHED' ? 'จบแล้ว' : m.hold_reason ? 'พัก / เลื่อน' : 'รอแข่ง';
     return `<tr><td>วันที่ ${esc(m.day_no)} คิว ${esc(m.queue_order || '-')}<br><small>${esc(thaiDate(m.match_date))}</small></td>
       <td>${esc(code(m.category_id))}<br><small>${esc(m.round_label)}</small></td>
       <td>${esc(teamText(m.team_a_id))}<br><small>พบ</small><br>${esc(teamText(m.team_b_id))}</td>
       <td>${esc(court)}<br><small>${esc(String(m.scheduled_time || '').slice(0, 5))}</small></td>
-      <td>${esc(m.status === 'Scheduled' ? '-' : m.score_summary)}</td><td>${status}</td></tr>`;
+      <td>${esc(st === 'SCHEDULED' ? '-' : (m.score_summary || '-'))}</td><td>${status}</td></tr>`;
   }));
 }
 
@@ -184,13 +209,13 @@ document.querySelectorAll('.menu button').forEach(b => b.onclick = () => {
   if (sb) render();
 });
 $('catFilter').onchange = $('search').oninput = () => render();
-$('reload').onclick = () => sb && loadData();
+$('reload').onclick = () => sb && loadData(true);
 
 const cfg = window.SUPABASE_CONFIG;
 if (cfg?.url && cfg?.anonKey && window.supabase) {
   sb = window.supabase.createClient(cfg.url, cfg.anonKey);
-  loadData();
-  setInterval(() => { if (!document.hidden) loadData(); }, 30000);
+  loadData(false);
+  setInterval(() => { if (!document.hidden) loadData(false); }, 15000);
 } else {
   $('tName').textContent = 'เชื่อมต่อระบบไม่ได้';
   $('body').innerHTML = '<div class="empty">ตรวจสอบไฟล์ supabase-config.js ว่ามี url และ anonKey</div>';
