@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ข้อมูลรายการแข่งขัน — BAD WEB PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Prompt',sans-serif}
+  body{background:#f1f5f9;color:#0f172a;min-height:100vh}
+  .topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  .brand{font-weight:800;color:inherit;text-decoration:none}
+  .btn{display:inline-block;padding:8px 14px;border-radius:10px;font-size:.85rem;font-weight:700;border:1px solid #cbd5e1;background:#fff;color:#0f172a;cursor:pointer;text-decoration:none}
+  .btn-cta{background:#047857;border-color:#047857;color:#fff}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+  .hero{background:linear-gradient(135deg,#0f172a,#1e293b 55%,#064e3b);color:#fff;border-radius:20px;padding:26px 24px;margin-bottom:16px}
+  .hero h1{font-size:1.6rem;margin-bottom:8px}
+  .meta{display:flex;flex-wrap:wrap;gap:14px;font-size:.9rem;color:#cbd5e1}
+  .menu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .menu button{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:14px 8px;font-weight:700;cursor:pointer}
+  .menu button.active{border-color:#047857;background:#ecfdf5}
+  .panel,.box{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  select,input{padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:.85rem;background:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:16px}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.86rem}
+  th,td{padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:left}
+  th{background:#f8fafc;white-space:nowrap}
+  small{color:#64748b}
+  .empty{text-align:center;padding:36px 16px;color:#64748b}
+  @media(max-width:700px){.menu{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="./public.html" class="brand">🏸 <span id="brand">BAD WEB Tournament</span></a>
+  <div>
+    <a href="./register.html" id="regLink" class="btn btn-cta">📝 สมัครแข่งขัน</a>
+    <a href="./index.html" class="btn">🔐 ผู้ดูแล / กรรมการ</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 id="tName">กำลังโหลด...</h1>
+    <div class="meta"><span id="tVenue"></span><span id="tDate"></span><span id="tCourts"></span><span id="conn" role="status"></span></div>
+  </section>
+
+  <nav class="menu">
+    <button type="button" class="active" data-tab="players">👥 รายชื่อผู้สมัคร</button>
+    <button type="button" data-tab="groups">🗂️ รอบแบ่งกลุ่ม</button>
+    <button type="button" data-tab="knockout">🏆 รอบน็อกเอาต์</button>
+    <button type="button" data-tab="schedule">📅 ตารางแข่งขัน</button>
+  </nav>
+
+  <section class="panel">
+    <div class="filters">
+      <select id="catFilter" aria-label="ประเภท"></select>
+      <input id="search" type="search" placeholder="ค้นหาทีม / นักกีฬา" aria-label="ค้นหา">
+      <button type="button" class="btn" id="reload">🔄 รีเฟรช</button>
+    </div>
+    <div id="body"><div class="empty">กำลังโหลดข้อมูล...</div></div>
+  </section>
+</main>
+
+<script src="./supabase-config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const wantedId = new URLSearchParams(location.search).get('t');
+let sb, tab = 'players', loading = false;
+let S = { cats: [], teams: [], players: [], matches: [], courts: [] };
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thaiDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+
+async function get(query) {
+  const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
+}
+
+async function loadData() {
+  if (loading) return;
+  loading = true;
+  try {
+    let q = sb.from('tournaments').select('id,name,venue,start_date,end_date,courts_count');
+    q = wantedId ? q.eq('id', wantedId) : q.neq('status', 'DRAFT').order('created_at', { ascending: false });
+    const [t] = await get(q.limit(1));
+    if (!t) {
+      $('tName').textContent = 'ยังไม่มีรายการแข่งขันที่เปิดเผย';
+      $('body').innerHTML = '<div class="empty">กรุณากลับมาดูอีกครั้งภายหลัง</div>';
+      return;
+    }
+
+    const from = table => sb.from(table);
+    const [cats, teams, matches, courts] = await Promise.all([
+      get(from('categories').select('id,code,name,mode').eq('tournament_id', t.id).eq('active', true).order('sort_order')),
+      get(from('public_teams').select('id,category_id,team_code,team_name,club_name,group_code').eq('tournament_id', t.id).order('team_code')),
+      get(from('matches').select('id,category_id,stage,round_label,group_code,day_no,queue_order,match_date,scheduled_time,team_a_id,team_b_id,court_id,status,score_summary,hold_reason').eq('tournament_id', t.id).order('day_no').order('queue_order')),
+      get(from('courts').select('id,label').eq('tournament_id', t.id))
+    ]);
+    // ดึงผู้เล่นทีละ 100 ทีม เพื่อไม่ให้ URL ยาวเกินไป
+    const players = [];
+    for (let i = 0; i < teams.length; i += 100) {
+      players.push(...await get(from('public_players').select('team_id,player_no,full_name,nickname')
+        .in('team_id', teams.slice(i, i + 100).map(x => x.id)).order('player_no')));
+    }
+    S = { cats, teams, players, matches, courts };
+
+    $('brand').textContent = $('tName').textContent = t.name;
+    $('tVenue').textContent = '📍 ' + (t.venue || '-');
+    $('tDate').textContent = '📅 ' + (thaiDate(t.start_date) || '-') +
+      (t.end_date && t.end_date !== t.start_date ? ' ถึง ' + thaiDate(t.end_date) : '');
+ (t.courts_count ?? '-')
+    $('regLink').href = './register.html?t=' + encodeURIComponent(t.id);
+
+    const prev = $('catFilter').value;
+    $('catFilter').innerHTML = '<option value="">ทุกประเภท</option>' +
+      cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.code)})</option>`).join('');
+    $('catFilter').value = cats.some(c => c.id === prev) ? prev : '';
+
+    $('conn').textContent = 'อัปเดต ' + new Date().toLocaleTimeString('th-TH');
+    render();
+  } catch (err) {
+    console.error(err);
+    $('conn').textContent = '⚠️ โหลดข้อมูลไม่สำเร็จ: ' + err.message;
+  } finally {
+    loading = false;
+  }
+}
+
+const playerNames = id => S.players.filter(p => p.team_id === id)
+  .map(p => p.full_name + (p.nickname ? ` (${p.nickname})` : '')).join(' / ');
+const teamText = id => {
+  const t = S.teams.find(x => x.id === id);
+  return t ? [t.team_name, playerNames(id)].filter(Boolean).join(' — ') : 'รอผล';
+};
+const table = (head, rows) => rows.length
+  ? `<div class="scroll"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+  : '<div class="empty">ยังไม่มีข้อมูลในหมวดนี้</div>';
+
+function render() {
+  const cat = $('catFilter').value;
+  const q = $('search').value.trim().toLowerCase();
+  const code = id => S.cats.find(c => c.id === id)?.code || '-';
+  const inCat = x => !cat || x.category_id === cat;
+  const hit = text => !q || text.toLowerCase().includes(q);
+  const teams = S.teams.filter(t => inCat(t) && hit([t.team_code, t.team_name, t.club_name, playerNames(t.id)].join(' ')));
+
+  if (tab === 'players') {
+    $('body').innerHTML = table(['รหัส', 'รุ่น', 'ทีม / นักกีฬา', 'สโมสร'], teams.map(t =>
+      `<tr><td>${esc(t.team_code)}</td><td>${esc(code(t.category_id))}</td><td><b>${esc(t.team_name)}</b><br><small>${esc(playerNames(t.id))}</small></td><td>${esc(t.club_name || '-')}</td></tr>`));
+    return;
+  }
+
+  let cards = '';
+  if (tab === 'groups') {
+    const groups = {};
+    teams.filter(t => t.group_code).forEach(t => (groups[code(t.category_id) + ' กลุ่ม ' + t.group_code.replace(/^G/, '')] ||= []).push(t));
+    cards = '<div class="grid">' + Object.keys(groups).sort().map(k =>
+      `<div class="box"><b>${esc(k)}</b>${groups[k].map(t => `<p>${esc(t.team_name)}<br><small>${esc(playerNames(t.id))}</small></p>`).join('')}</div>`).join('') + '</div>';
+  }
+
+  const rows = S.matches.filter(m => inCat(m)
+    && (tab === 'schedule' || m.stage === (tab === 'groups' ? 'GROUP' : 'KNOCKOUT'))
+    && hit([teamText(m.team_a_id), teamText(m.team_b_id), m.round_label].join(' ')));
+
+  $('body').innerHTML = cards + table(['วัน / คิว', 'รุ่น / รอบ', 'คู่แข่งขัน', 'สนาม / เวลา', 'คะแนน', 'สถานะ'], rows.map(m => {
+    const court = S.courts.find(c => c.id === m.court_id)?.label || 'คิวรอ';
+    const status = m.status === 'Live' ? '🔴 กำลังแข่ง' : m.status === 'Finished' ? 'จบแล้ว' : m.hold_reason ? 'พัก / เลื่อน' : 'รอแข่ง';
+    return `<tr><td>วันที่ ${esc(m.day_no)} คิว ${esc(m.queue_order || '-')}<br><small>${esc(thaiDate(m.match_date))}</small></td>
+      <td>${esc(code(m.category_id))}<br><small>${esc(m.round_label)}</small></td>
+      <td>${esc(teamText(m.team_a_id))}<br><small>พบ</small><br>${esc(teamText(m.team_b_id))}</td>
+      <td>${esc(court)}<br><small>${esc(String(m.scheduled_time || '').slice(0, 5))}</small></td>
+      <td>${esc(m.status === 'Scheduled' ? '-' : m.score_summary)}</td><td>${status}</td></tr>`;
+  }));
+}
+
+document.querySelectorAll('.menu button').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll('.menu button').forEach(x => x.classList.toggle('active', x === b));
+  if (sb) render();
+});
+$('catFilter').onchange = $('search').oninput = () => render();
+$('reload').onclick = () => sb && loadData();
+
+const cfg = window.SUPABASE_CONFIG;
+if (cfg?.url && cfg?.anonKey && window.supabase) {
+  sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+  loadData();
+  setInterval(() => { if (!document.hidden) loadData(); }, 30000);
+} else {
+  $('tName').textContent = 'เชื่อมต่อระบบไม่ได้';
+  $('body').innerHTML = '<div class="empty">ตรวจสอบไฟล์ supabase-config.js ว่ามี url และ anonKey</div>';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BAD WEB — ระบบจัดการแข่งขันแบดมินตันระดับมืออาชีพ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+
+<!-- ==================== 1. LOGIN GATEWAY ==================== -->
+<div id="loginGateway">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg viewBox="0 0 64 64" fill="none">
+        <rect width="64" height="64" rx="16" fill="#0f172a"/>
+        <path d="M21 43L44 18L50 24L27 48L21 43Z" fill="#fbbf24"/>
+        <circle cx="22" cy="46" r="7" fill="#10b981"/>
+        <path d="M22 42V50M18 46H26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <h2 style="margin-top:8px; font-size:1.3rem; color:#0b1120; font-weight:800;">BAD WEB Tournament Pro</h2>
+      <p style="font-size:0.82rem; color:#64748b;">ระบบจัดการแข่งขันแบดมินตันและคะแนนสดมาตรฐานสากล</p>
+      <div id="loginConnStatus" class="conn-pill">⏳ กำลังเชื่อมต่อ Supabase...</div>
+    </div>
+
+    <div class="login-tabs">
+      <div class="login-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">เข้าสู่ระบบ</div>
+      <div class="login-tab" id="tabRegBtn" onclick="switchAuthTab('register')">สมัครสมาชิกผู้เข้าแข่งขัน</div>
+    </div>
+
+    <div id="authLoginForm">
+      <div class="form-group">
+        <label for="loginUser">อีเมล หรือ ชื่อผู้ใช้ (Email / Username)</label>
+        <input type="text" id="loginUser" class="form-control" autocomplete="username" placeholder="กรอกอีเมลหรือชื่อผู้ใช้" onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleLogin(); }">
+      </div>
+      <div class="form-group">
+        <label for="loginPass">รหัสผ่าน (Password)</label>
+        <input type="password" id="loginPass" class="form-control" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" onkeydown="if(event.key==='Enter'){ event.preventDefault(); handleLogin(); }">
+      </div>
+      <button type="button" id="btnLoginSubmit" class="btn btn-primary" style="width:100%; padding:12px;" onclick="handleLogin()">🔐 เข้าสู่ระบบ</button>
+    </div>
+
+    <div id="authRegForm" style="display:none;">
+      <div class="form-group"><label for="regName">ชื่อ-นามสกุล นักกีฬา</label><input type="text" id="regName" class="form-control" placeholder="ระบุชื่อ-นามสกุล"></div>
+      <div class="form-group"><label for="regClub">ชื่อทีม / สโมสร / สังกัด</label><input type="text" id="regClub" class="form-control" placeholder="เช่น บ้านทองหยอด / อิสระ"></div>
+      <div class="form-group"><label for="regUser">Username สำหรับเข้าสู่ระบบ</label><input type="text" id="regUser" class="form-control" placeholder="ภาษาอังกฤษหรือตัวเลข 3-32 ตัวอักษร"></div>
+      <div class="form-group"><label for="regPass">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label><input type="password" id="regPass" class="form-control" placeholder="ตั้งรหัสผ่าน"></div>
+      <div class="form-group">
+        <label>รูปโปรไฟล์นักกีฬา (อัปโหลดจากเครื่อง)</label>
+        <input type="file" accept="image/*" class="form-control" onchange="previewUploadAvatar(this, 'regAvatarData')">
+        <input type="hidden" id="regAvatarData" value="https://api.dicebear.com/7.x/avataaars/svg?seed=newplayer">
+      </div>
+      <button type="button" id="btnRegSubmit" class="btn btn-gold" style="width:100%; padding:12px;" onclick="handleRegisterPlayer()">✅ สมัครสมาชิกและเข้าสู่ระบบ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. APP SHELL ==================== -->
+<div id="appShell">
+  <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <button type="button" class="close-sidebar-btn" onclick="toggleSidebar()">✕</button>
+      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+        <rect width="64" height="64" rx="14" fill="rgba(251,191,36,0.14)"/>
+        <path d="M21 43L44 18L50 24L27 48L21 43Z" fill="#fbbf24"/>
+        <circle cx="22" cy="46" r="7" fill="#10b981"/>
+        <path d="M22 42V50M18 46H26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <div class="sidebar-brand-title">BAD WEB PRO</div>
+      <div class="sidebar-brand-sub">Tournament Management System</div>
+    </div>
+
+    <nav class="nav-list" id="sidebarMenuContainer"></nav>
+
+    <div class="sidebar-footer">
+      <div class="footer-link" onclick="navigateTo('accountPage')">🔑 บัญชีส่วนตัว / เปลี่ยนรหัสผ่าน</div>
+      <div class="footer-link" style="color:#f87171; font-weight:700;" onclick="logout()">🚪 ออกจากระบบ</div>
+      <div class="profile-box">
+        <img id="sideUserAvatar" src="https://api.dicebear.com/7.x/avataaars/svg?seed=admin" alt="avatar">
+        <div style="overflow:hidden; min-width:0;">
+          <div id="sideUserName" style="font-size:0.82rem; font-weight:700; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; color:#f8fafc;">ผู้ใช้งาน</div>
+          <div id="sideUserCourt" style="font-size:0.71rem; color:#94a3b8; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">ทุกสนาม</div>
+          <span id="sideUserRole" class="badge badge-admin" style="font-size:0.64rem; padding:2px 7px; margin-top:2px;">ADMIN</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button type="button" id="btnSidebarToggle" class="btn btn-outline btn-sm" onclick="toggleSidebar()">☰ เมนู</button>
+        <div>
+          <div id="topbarTitle" style="font-weight:800; font-size:1rem; color:#0b1120;">ภาพรวมการแข่งขัน</div>
+          <div id="topbarTournamentName" style="font-size:0.74rem; color:#64748b;">BAD WEB Tournament</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="sync-badge" id="syncStatusBadge">🟢 Supabase Realtime</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="forceSyncNow()">🔄 ซิงค์ข้อมูล</button>
+      </div>
+    </header>
+
+    <main class="content-area">
+
+      <!-- =================================================================
+           กลุ่มที่ 1: ภาพรวมการแข่งขัน
+           ================================================================= -->
+      <section id="overviewPage" class="page-section active">
+        <div class="bento-grid">
+          <div class="bento-card bento-hero bento-span-8">
+            <div>
+              <div class="bento-pill-gold">🏆 Live Tournament Control Center</div>
+              <div id="ovTName" class="bento-hero-title">BAD WEB Tournament</div>
+              <div class="bento-hero-sub" id="ovTMeta">สถานที่: - • วันแข่งขัน: - • สนาม: -</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; position:relative; z-index:1;">
+              <button type="button" class="btn btn-gold" onclick="navigateTo('umpirePage')">🎯 เปิดหน้ากรรมการ</button>
+              <button type="button" class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.24);" onclick="navigateTo('liveScorePage')">📺 จอคะแนนสด (Live TV)</button>
+              <button type="button" class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.24);" onclick="navigateTo('schedulePage')">📅 ตารางแข่งขัน</button>
+            </div>
+          </div>
+
+          <div class="bento-card bento-span-4">
+            <div class="bento-card-header" style="margin-bottom:6px;">
+              <div class="bento-card-title">สถานะการดำเนินงาน</div>
+              <span id="ovProgressBadge" class="badge badge-navy">0%</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <div class="bento-meta-row"><span style="color:#64748b;">จำนวนประเภทการแข่งขัน</span><b id="statCategories">0 รุ่น</b></div>
+              <div class="bento-meta-row"><span style="color:#64748b;">จำนวนสนามที่ใช้งาน</span><b id="statCourtsActive">0 สนาม</b></div>
+              <div class="bento-meta-row"><span style="color:#64748b;">แมตช์ที่ยังไม่แข่งขัน</span><b id="statScheduled" style="color:#b45309;">0 คู่</b></div>
+              <div class="bento-meta-row"><span style="color:#64748b;">คำร้องประท้วงรอพิจารณา</span><b id="statPendingProtests" style="color:#dc2626;">0 เรื่อง</b></div>
+            </div>
+            <div class="tl-progress-track" style="margin-top:12px;"><div id="ovProgressBar" class="tl-progress-fill" style="width:0%;"></div></div>
+          </div>
+
+          <div class="bento-card bento-span-3">
+            <div class="bento-stat-head"><span class="bento-stat-label">นักกีฬา / ทีมสมัคร</span><span class="bento-icon-box icon-navy">👥</span></div>
+            <div id="statPlayers" class="bento-stat-num" style="color:#1e3a8a;">0</div>
+            <div id="statPlayersSub" class="bento-stat-foot">ผ่านและชำระเงินแล้ว 0 ทีม</div>
+          </div>
+
+          <div class="bento-card bento-span-3">
+            <div class="bento-stat-head"><span class="bento-stat-label">แมตช์ทั้งหมด</span><span class="bento-icon-box icon-slate">📋</span></div>
+            <div id="statMatches" class="bento-stat-num">0</div>
+            <div id="statFinishedSub" class="bento-stat-foot">แข่งขันเสร็จแล้ว 0 คู่</div>
+          </div>
+
+          <div class="bento-card bento-span-3" style="border-top:3px solid #10b981;">
+            <div class="bento-stat-head"><span class="bento-stat-label">กำลังแข่งขัน (Live)</span><span class="bento-icon-box icon-live"><span class="pulse-dot"></span></span></div>
+            <div id="statLive" class="bento-stat-num" style="color:#059669;">0</div>
+            <div class="bento-stat-foot">ซิงก์คะแนนสดจากกรรมการ</div>
+          </div>
+
+          <div class="bento-card bento-span-3" style="border-top:3px solid #f59e0b;">
+            <div class="bento-stat-head"><span class="bento-stat-label">รับรองผลแล้ว</span><span class="bento-icon-box icon-gold">🏅</span></div>
+            <div id="statCertified" class="bento-stat-num" style="color:#b45309;">0</div>
+            <div class="bento-stat-foot">ล็อกผลยืนยันอย่างเป็นทางการ</div>
+          </div>
+
+          <div class="bento-card bento-span-12">
+            <div class="bento-card-header">
+              <div class="bento-card-title"><span class="pulse-dot"></span>แมตช์กำลังแข่งขันและผลการแข่งขันล่าสุด</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('resultsPage')">🥇 สรุปอันดับ & รายงาน</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('schedulePage')">📅 ดูตารางทั้งหมด</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table id="overviewMatchesTable"></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tournamentPage" class="page-section">
+        <div class="bento-grid">
+          <div class="bento-card bento-hero bento-span-8">
+            <div>
+              <div class="bento-pill-gold">Official Tournament Information</div>
+              <div id="dispTName" class="bento-hero-title">-</div>
+              <div class="bento-hero-sub" id="dispVenue">สถานที่: -</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px; position:relative; z-index:1;">
+              <button type="button" class="btn btn-gold" onclick="navigateTo('settingsPage')">⚙️ ตั้งค่ารายการ & กติกา</button>
+              <button type="button" class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.22);" onclick="navigateTo('drawPage')">🎲 จับสลากจัดสาย</button>
+            </div>
+          </div>
+
+          <div class="bento-card bento-span-4">
+            <div class="bento-card-header" style="margin-bottom:6px;">
+              <div class="bento-card-title">ข้อมูลมาตรฐานรายการ</div>
+              <span class="badge badge-navy">PRO</span>
+            </div>
+            <div class="bento-meta-row"><span>สนามแข่งขัน</span><b id="dispCourts" style="color:#1e3a8a;">6 สนาม</b></div>
+            <div class="bento-meta-row"><span>วันที่จัดการแข่งขัน</span><b id="dispTDate">-</b></div>
+            <div class="bento-meta-row"><span>ประเภทที่เปิดแข่งขัน</span><b id="dispCatCount">0 ประเภท</b></div>
+            <div class="bento-meta-row"><span>รูปแบบการจับสลาก</span><b>สุ่มเท่าเทียม (ไม่มีมือวาง)</b></div>
+          </div>
+
+          <div class="bento-card bento-span-6">
+            <div class="bento-card-title" style="margin-bottom:4px;">เตรียมการ & จัดการแข่งขัน</div>
+            <div class="bento-action-grid">
+              <button type="button" class="bento-action-btn" onclick="navigateTo('playersPage')">👥 รายชื่อนักกีฬา</button>
+              <button type="button" class="bento-action-btn" onclick="navigateTo('drawPage')">🎲 จับสลากจัดสาย</button>
+              <button type="button" class="bento-action-btn" onclick="navigateTo('bracketPage')">🗂️ แผนผัง Bracket</button>
+              <button type="button" class="bento-action-btn" onclick="navigateTo('schedulePage')">📅 ตารางแข่งขัน</button>
+              <button type="button" class="bento-action-btn" onclick="navigateTo('courtControlPage')">🏟️ คุมสนามสด & จ่ายคิว</button>
+              <button type="button" class="bento-action-btn" onclick="navigateTo('standingsPage')">📈 ตารางคะแนน</button>
+              <button type="button" class="bento-action-btn" data-role="manager-only" onclick="navigateTo('umpireAssignPage')">⚖️ มอบหมายกรรมการ</button>
+            </div>
+          </div>
+
+          <div class="bento-card bento-span-6">
+            <div class="bento-card-title" style="margin-bottom:4px;">ควบคุมการแข่งขัน & สรุปผล</div>
+            <div class="bento-action-grid">
+              <button type="button" class="bento-action-btn" onclick="navigateTo('liveScorePage')">📺 จอคะแนนสด</button>
+              <button type="button" class="bento-action-btn" onclick="navigateTo('umpirePage')">🎯 หน้ากรรมการ</button>
+              <button type="button" class="bento-action-btn" onclick="navigateTo('certifyPage')">🏅 รับรองผลการแข่ง</button>
+              <button type="button" class="bento-action-btn" onclick="navigateTo('resultsPage')">🥇 สรุปอันดับ & รายงาน</button>
+              <button type="button" class="bento-action-btn" onclick="navigateTo('protestsPage')">⚠️ ระบบประท้วง</button>
+              <button type="button" class="bento-action-btn" onclick="navigateTo('logsPage')">📝 Audit Logs</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           กลุ่มที่ 2: เตรียมการแข่งขัน
+           ================================================================= -->
+      <section id="settingsPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">⚙️ ตั้งค่ารายการแข่งขัน ประเภท และกติกา</div>
+            <div class="page-desc">กำหนดข้อมูลรายการ ชื่อสนาม และตั้งค่ากติกาอิสระแยกแต่ละประเภทการแข่งขัน</div>
+          </div>
+        </div>
+
+        <div class="bento-settings-grid">
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <div class="bento-card-title">🏆 ข้อมูลทัวร์นาเมนต์ & สนาม</div>
+            </div>
+            <div style="display:grid; gap:12px;">
+              <div>
+                <label class="field-label" for="setTName">ชื่อทัวร์นาเมนต์</label>
+                <input id="setTName" class="modern-input" type="text" placeholder="ระบุชื่อรายการแข่งขัน">
+              </div>
+              <div>
+                <label class="field-label" for="setVenue">สถานที่จัดการแข่งขัน</label>
+                <input id="setVenue" class="modern-input" type="text" placeholder="ระบุสถานที่">
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                  <label class="field-label" for="setCourts">จำนวนสนาม (Courts)</label>
+                  <input id="setCourts" class="modern-input" type="number" min="1" max="30" value="6">
+                </div>
+                <div>
+                  <label class="field-label" for="setTDate">วันที่จัดแข่ง (ใช้อ้างอิงอายุ)</label>
+                  <input id="setTDate" class="modern-input" type="date">
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="setCourtNames">ชื่อสนามกำหนดเอง (คั่นด้วยจุลภาค เช่น สนาม 1, สนาม 2 — เว้นว่างใช้ Court 1..N)</label>
+                <input id="setCourtNames" class="modern-input" type="text" placeholder="Court 1, Court 2, Court 3, Court 4">
+              </div>
+              <button type="button" class="btn btn-success" style="height:42px;" onclick="saveSettingsToSheet()">💾 บันทึกการตั้งค่ารายการ</button>
+            </div>
+          </div>
+
+          <div class="bento-card">
+            <div class="bento-card-header">
+              <div class="bento-card-title">⚡ ประเภทการแข่งขัน & กติกาอิสระต่อรุ่น</div>
+              <span id="catTotalBadge" class="badge badge-navy">0 รุ่น</span>
+            </div>
+
+            <div class="cat-composer">
+              <input id="newCatCode" class="modern-input" type="text" placeholder="รหัส เช่น BG+">
+              <input id="newCatName" class="modern-input" type="text" placeholder="ชื่อแสดง เช่น ชายคู่ BG+">
+              <select id="newCatMode" class="modern-select">
+                <option value="SINGLE">เดี่ยว (1 คน)</option>
+                <option value="DOUBLE">คู่ (2 คน)</option>
+              </select>
+              <input id="newCatMaxTeams" class="modern-input" type="number" min="0" value="16" placeholder="รับสูงสุด (ทีม) 0=ไม่จำกัด" style="max-width:165px;">
+              <select id="newCatQualifyPerGroup" class="modern-select" title="จำนวนทีมเข้ารอบอัตโนมัติต่อกลุ่ม" style="max-width:155px;">
+                <option value="1">เข้ารอบกลุ่มละ 1 ทีม</option>
+                <option value="2" selected>เข้ารอบกลุ่มละ 2 ทีม</option>
+                <option value="3">เข้ารอบกลุ่มละ 3 ทีม</option>
+                <option value="4">เข้ารอบกลุ่มละ 4 ทีม</option>
+              </select>
+              <input id="newCatBestExtra" class="modern-input" type="number" min="0" max="8" value="0" title="โควต้าอันดับถัดไปที่ดีที่สุดเพิ่ม (0 = ไม่ใช้)" placeholder="ดีสุดเพิ่ม (0)" style="max-width:125px;">
+              <button type="button" class="btn btn-primary" onclick="addCategoryFromSettings()">+ เพิ่มรุ่น</button>
+            </div>
+
+            <div id="settingsCatList" class="cat-list-modern"></div>
+
+            <div style="margin-top:18px; padding-top:16px; border-top:1px solid #e2e8f0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                <div>
+                  <h4 style="margin:0; font-size:0.96rem; color:#0b1120;">🏸 ตั้งค่ากติกาและรูปแบบอิสระประจำรุ่น</h4>
+                  <div style="font-size:0.76rem; color:#64748b;">แต่ละรุ่นสามารถตั้งรูปแบบ กติกาแต้มรอบแรก และกติการอบสุดท้ายแยกกันได้</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="applyRulePreset('1x30')">1×30</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="applyRulePreset('3x15')">3×15</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="applyRulePreset('3x21')">3×21</button>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px;">
+                <div>
+                  <label class="field-label" for="ruleCatCode">เลือกรุ่น</label>
+                  <select id="ruleCatCode" class="modern-select" onchange="loadRuleFormForCat()"></select>
+                </div>
+                <div>
+                  <label class="field-label" for="ruleMaxTeams">รับสมัครสูงสุด (ทีม) (0=ไม่จำกัด)</label>
+                  <input id="ruleMaxTeams" class="modern-input" type="number" min="0" value="16">
+                </div>
+                <div>
+                  <label class="field-label" for="ruleFormat">รูปแบบแข่งขัน</label>
+                  <select id="ruleFormat" class="modern-select">
+                    <option value="SMART_DYNAMIC_BRACKET">แพ้คัดออก (Knockout)</option>
+                    <option value="GROUP_KNOCKOUT">แบ่งกลุ่มพบกันหมด (Group)</option>
+                    <option value="MIXED_GROUP_KO">ผสมผสาน (Group → KO)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="ruleGroupCount">จำนวนกลุ่ม</label>
+                  <input id="ruleGroupCount" class="modern-input" type="number" min="1" max="8" value="2">
+                </div>
+                <div>
+                  <label class="field-label" for="ruleQualifyPerGroup">เข้ารอบ/กลุ่ม</label>
+                  <input id="ruleQualifyPerGroup" class="modern-input" type="number" min="1" max="4" value="2">
+                </div>
+                <div>
+                  <label class="field-label" for="ruleGamesCount">จำนวนเกม</label>
+                  <input id="ruleGamesCount" class="modern-input" type="number" min="1" max="5" value="3">
+                </div>
+                <div>
+                  <label class="field-label" for="ruleWinPoints">แต้มชนะเกม</label>
+                  <input id="ruleWinPoints" class="modern-input" type="number" min="11" max="50" value="21">
+                </div>
+                <div>
+                  <label class="field-label" for="ruleDeuce">ดิวซ์ (นำห่าง 2)</label>
+                  <select id="ruleDeuce" class="modern-select">
+                    <option value="true">เปิด (Deuce)</option>
+                    <option value="false">ปิด (ถึงแต้มจบ)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="ruleMaxPoints">แต้มสูงสุด</label>
+                  <input id="ruleMaxPoints" class="modern-input" type="number" min="15" max="60" value="30">
+                </div>
+                <div>
+                  <label class="field-label" for="ruleSwitchPoint">แต้มเปลี่ยนแดน</label>
+                  <input id="ruleSwitchPoint" class="modern-input" type="number" min="0" max="45" value="11">
+                </div>
+                <div>
+                  <label class="field-label" for="ruleThirdPlace">รอบชิงอันดับ 3</label>
+                  <select id="ruleThirdPlace" class="modern-select">
+                    <option value="false">ไม่มี (ครองที่ 3 ร่วม)</option>
+                    <option value="true">มีแมตช์ชิงอันดับ 3</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+                <button type="button" class="btn btn-primary" onclick="saveMatchRuleForCat()">💾 บันทึกกติกาประจำประเภทนี้</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+<section id="playersPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">👥 จัดการรายชื่อนักกีฬาและทีม</div>
+            <div class="page-desc">ค้นหา กรองตามประเภท สโมสร หรือสถานะ ตรวจสอบชื่อซ้ำ และป้องกันการลบนักกีฬาที่มีแมตช์ผูกอยู่</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" data-role="manager-only" onclick="navigateTo('importCsvPage')">📥 นำเข้า CSV</button>
+            <button type="button" class="btn btn-primary" data-role="manager-only" onclick="openPlayerModal()">+ สมัครแข่งขัน</button>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; flex:1;">
+            <input type="text" id="plSearchInput" class="search-input-pill" placeholder="🔍 ค้นหาชื่อทีม ชื่อนักกีฬา หรือรหัส..." oninput="renderPlayersTable()">
+            <select id="plClubFilter" class="form-control" style="width:auto; min-width:150px; padding:7px 12px; border-radius:999px; font-size:0.82rem;" onchange="renderPlayersTable()">
+              <option value="ALL">ทุกทีม / สโมสร</option>
+            </select>
+            <select id="plStatusFilter" class="form-control" style="width:auto; min-width:155px; padding:7px 12px; border-radius:999px; font-size:0.82rem;" onchange="renderPlayersTable()">
+              <option value="ALL">ทุกสถานะ</option>
+              <option value="READY">พร้อมจับสลาก (ผ่าน+ชำระแล้ว)</option>
+              <option value="PENDING">รอตรวจสอบ</option>
+              <option value="UNPAID">ยังไม่ชำระเงิน</option>
+              <option value="FAIL">ไม่ผ่านคุณสมบัติ</option>
+            </select>
+          </div>
+          <div class="pill-group" id="plCatPills"></div>
+        </div>
+        <div id="playersOverviewWrap" class="pl-ov-wrap"></div>
+        <div id="playersDetailBar" class="pl-detail-bar" style="display:none;"></div>
+        <div class="pl-kpi-row">
+          <div class="pl-kpi-card"><div id="plKpiTotal" class="pl-kpi-num">0</div><div class="pl-kpi-lbl">ทั้งหมด</div></div>
+          <div class="pl-kpi-card"><div id="plKpiPass" class="pl-kpi-num" style="color:#059669;">0</div><div class="pl-kpi-lbl">ยืนยันแล้ว (ผ่าน+ชำระ)</div></div>
+          <div class="pl-kpi-card"><div id="plKpiPaid" class="pl-kpi-num" style="color:#b45309;">0</div><div class="pl-kpi-lbl">รอตรวจ / รอโอน</div></div>
+          <div class="pl-kpi-card"><div id="plKpiPending" class="pl-kpi-num" style="color:#dc2626;">0</div><div class="pl-kpi-lbl">ไม่ผ่าน / ถอนตัว</div></div>
+        </div>
+
+        <div id="playersCardsGrid" class="pl-cards-grid"></div>
+      </section>
+
+      <section id="importCsvPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📥 นำเข้ารายชื่อนักกีฬาด้วย CSV</div>
+            <div class="page-desc">รูปแบบแต่ละบรรทัด: รหัสประเภท, ชื่อนักกีฬาคนที่ 1, ชื่อนักกีฬาคนที่ 2 (เว้นว่างถ้าเดี่ยว), ชื่อทีม/สโมสร</div>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="navigateTo('playersPage')">← กลับไปหน้ารายชื่อนักกีฬา</button>
+        </div>
+
+        <div class="card">
+          <div class="form-group">
+            <label>เลือกไฟล์ .CSV จากเครื่อง (หรือพิมพ์วางในช่องด้านล่าง)</label>
+            <input type="file" accept=".csv,.txt" class="form-control" onchange="loadCsvFileToTextarea(this)">
+          </div>
+          <div class="form-group">
+            <label for="csvInputArea">ข้อมูล CSV (1 แถวต่อ 1 นักกีฬา/คู่)</label>
+            <textarea id="csvInputArea" class="form-control" rows="8" placeholder="ตัวอย่าง:
+MS, สมชาย ใจดี, , ทีมบ้านทองหยอด
+MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ทีมพนา"></textarea>
+          </div>
+          <button type="button" id="btnRunCsvImport" class="btn btn-primary" onclick="processCsvImport()">📥 นำเข้าข้อมูลและตรวจสอบชื่อซ้ำ</button>
+          <div id="csvImportReportBox" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <section id="usersPage" class="page-section" data-role="admin-only">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🔐 ผู้ใช้และสิทธิ์การเข้าถึง (Users & RBAC)</div>
+            <div class="page-desc">จัดการบัญชีผู้ดูแลระบบ ผู้จัดงาน ผู้ตัดสินชี้ขาด กรรมการสนาม นักกีฬา และผู้ชม</div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openUserModal()">+ เพิ่มผู้ใช้งาน / กรรมการ</button>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ชื่อ-นามสกุล</th>
+                  <th>USERNAME</th>
+                  <th>บทบาท (ROLE)</th>
+                  <th>รหัสกรรมการ / สนาม</th>
+                  <th>สถานะ</th>
+                  <th>เข้าสู่ระบบล่าสุด</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           กลุ่มที่ 3: จัดการแข่งขัน
+           ================================================================= -->
+      <section id="drawPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🎲 จับฉลากและแบ่งกลุ่ม</div>
+            <div class="page-desc">ตรวจสอบทีม ตั้งค่ากลุ่ม จับฉลากทีละทีมแบบโปร่งใส ยืนยันล็อกผล และดูประวัติย้อนหลัง (ยังไม่สร้างตารางแข่งขันในหน้านี้)</div>
+          </div>
+        </div>
+
+        <div class="gd-cat-bar">
+          <label for="drawCategorySelect" class="gd-cat-lbl">เลือกประเภทการแข่งขัน</label>
+          <select id="drawCategorySelect" class="form-control gd-cat-select" onchange="gdOnCategoryChange()"></select>
+        </div>
+
+        <div id="groupBuilderCard" class="gd-root"></div>
+
+        <!-- เก็บ ID เดิมแบบซ่อนไว้เพื่อไม่ให้สคริปต์ส่วนอื่นของระบบเกิด error (ไม่แสดงบนหน้าจอ) -->
+        <div style="display:none;" aria-hidden="true">
+          <select id="drawFormatSelect"><option value="GROUP_KNOCKOUT" selected>GROUP_KNOCKOUT</option></select>
+          <select id="drawCourtCountSelect"><option value="4" selected>4</option></select>
+          <input type="time" id="drawStartTime" value="09:00">
+          <select id="drawMatchDuration"><option value="30" selected>30</option></select>
+          <select id="drawRestMinutes"><option value="30" selected>30</option></select>
+          <div id="groupOptionsBox"><select id="drawGroupCount"><option value="2" selected>2</option></select></div>
+          <div id="qualifyingOptionsBox"><input type="number" id="drawMainDirectCount" value="6"></div>
+          <input type="checkbox" id="drawThirdPlaceCheckbox">
+          <input type="checkbox" id="drawClearOldCheckbox">
+          <div id="drawPlayerCountBanner"></div>
+          <div id="drawPreviewContainer"></div>
+        </div>
+      </section>
+
+      <section id="bracketPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🏆 แผนผังสายการแข่งขัน (Tournament Bracket)</div>
+            <div class="page-desc">เลือกประเภทการแข่งขันเพื่อดูแผนผังสายและผลการแข่งขัน (คลิกที่คู่แข่งขันเพื่อเปิดหน้ากรรมการ)</div>
+          </div>
+          <div id="bracketActionBar" style="display:none; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="bracketCatFilter" class="form-control" style="display:none;" onchange="renderBracketAndLogs()"></select>
+            <button type="button" class="btn btn-gold btn-sm" data-role="manager-only" onclick="createKnockoutFromGroups()">⚡ สร้างสาย KO จากผลรอบกลุ่ม</button>
+            <div id="bracketHalfToggleBox" style="display:none; background:#e2e8f0; padding:4px; border-radius:10px; gap:4px;">
+              <button type="button" id="btnBracketSideA" class="btn btn-primary btn-sm" onclick="switchBracketHalf('A')">สาย A (1-16)</button>
+              <button type="button" id="btnBracketSideB" class="btn btn-outline btn-sm" onclick="switchBracketHalf('B')">สาย B (17-32)</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ พิมพ์สาย</button>
+          </div>
+        </div>
+
+        <div id="bracketOverviewWrap" class="cat-picker-wrap"></div>
+        <div id="bracketDetailBar" class="cat-detail-bar" style="display:none;"></div>
+        <div id="bracketContainer" style="display:none;"></div>
+      </section>
+
+      <section id="schedulePage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📅 ตารางแข่งขันและการจัดสนาม (Match Schedule)</div>
+            <div class="page-desc">จัดโปรแกรมหลายวัน กติกาแยกรอบ จ่ายคอร์ทอัตโนมัติ และควบคุมย้าย/สลับ/พักสนามแบบ Real-time</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="smOpenConfigModal()" data-role="manager-only">⚙️ ตั้งค่าวัน/เวลา/กติกา/ลำดับ</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="smOpenGroupGenModal()" data-role="manager-only">🧩 สร้างโปรแกรมรอบกลุ่ม</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="smOpenKoPreviewModal('')" data-role="manager-only">⚡ สร้างสาย KO วันที่ 2</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">🖨️ พิมพ์ตาราง (A4)</button>
+            <button type="button" class="btn btn-outline btn-sm" data-role="manager-only" onclick="openMatchModal()">+ เพิ่มคู่แข่งขัน</button>
+          </div>
+        </div>
+
+        <div class="filter-toolbar sm-toolbar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div class="pill-group" id="schedViewModePills">
+              <button type="button" class="pill-btn active" onclick="setScheduleViewMode('QUEUE', this)">🔢 ตามคิว</button>
+              <button type="button" class="pill-btn" onclick="setScheduleViewMode('TIME', this)">🕒 ตามเวลา</button>
+              <button type="button" class="pill-btn" onclick="setScheduleViewMode('COURT', this)">🏟️ แยกตามสนาม</button>
+              <button type="button" class="pill-btn" onclick="setScheduleViewMode('CATEGORY', this)">🏷️ แยกตามประเภท</button>
+            </div>
+            <input type="text" id="scheduleSearchInput" class="search-input-pill" placeholder="🔍 ค้นหา MatchID ทีม หรือนักกีฬา..." oninput="renderScheduleAndOverview()">
+          </div>
+          <div class="sm-filter-grid">
+            <select id="scheduleDayFilter" class="form-control sm-filter-sel" onchange="renderScheduleAndOverview()"><option value="ALL">ทุกวัน</option></select>
+            <select id="scheduleCatFilter" class="form-control sm-filter-sel" onchange="renderScheduleAndOverview()"></select>
+            <select id="scheduleGroupFilter" class="form-control sm-filter-sel" onchange="renderScheduleAndOverview()"><option value="ALL">ทุกกลุ่ม</option></select>
+            <select id="scheduleRoundFilter" class="form-control sm-filter-sel" onchange="renderScheduleAndOverview()"><option value="ALL">ทุกรอบ</option></select>
+            <select id="scheduleStatusFilter" class="form-control sm-filter-sel" onchange="renderScheduleAndOverview()">
+              <option value="ALL">ทุกสถานะ</option>
+              <option value="QUEUE">อยู่ในคิวรอ</option>
+              <option value="CALLED">รอเรียกแข่งขัน</option>
+              <option value="Live">กำลังแข่งขัน</option>
+              <option value="PAUSED_MATCH">พักแมตช์</option>
+              <option value="Finished">เสร็จสิ้น</option>
+            </select>
+            <select id="scheduleCourtFilter" class="form-control sm-filter-sel" onchange="renderScheduleAndOverview()"><option value="ALL">ทุกสนาม</option></select>
+          </div>
+        </div>
+
+        <div id="scheduleConflictAlert" style="display:none; background:#fee2e2; border:1.5px solid #ef4444; color:#991b1b; border-radius:14px; padding:12px 16px; margin-bottom:14px; font-size:0.84rem; font-weight:600;"></div>
+
+        <div class="tl-kpi-strip">
+          <div class="tl-kpi-item"><div id="tlTotalMatches" class="tl-kpi-num">0</div><div class="tl-kpi-label">แมตช์ทั้งหมด</div></div>
+          <div class="tl-kpi-item"><div id="tlFinishedMatches" class="tl-kpi-num" style="color:#1e3a8a;">0</div><div class="tl-kpi-label">แข่งจบแล้ว</div></div>
+          <div class="tl-kpi-item"><div id="tlLiveMatches" class="tl-kpi-num" style="color:#059669;">0</div><div class="tl-kpi-label">กำลังแข่งขัน (Live)</div></div>
+          <div class="tl-kpi-item">
+            <div id="tlProgressPct" class="tl-kpi-num" style="color:#b45309;">0%</div>
+            <div class="tl-kpi-label">ความคืบหน้า</div>
+            <div class="tl-progress-track"><div id="tlProgressBar" class="tl-progress-fill" style="width:0%;"></div></div>
+          </div>
+        </div>
+
+        <div id="scheduleUmpireWorkloadBar" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;" data-role="manager-only"></div>
+        <div id="scheduleTimelineContainer"></div>
+        <button type="button" class="tl-fab-current" onclick="scrollToCurrentMatch()">🎯 แมตช์ปัจจุบัน</button>
+      </section>
+
+      <!-- ================= PAGE: COURT CONTROL (คุมสนามสด & จ่ายคิว) ================= -->
+      <section id="courtControlPage" class="page-section">
+        <div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>🏟️ ศูนย์คุมสนามสด & จ่ายคิว (Live Court Control)</h2>
+            <p style="margin:2px 0 0; color:#64748b; font-size:0.84rem;">ติดตามสถานะทุกสนามแบบ Real-time พร้อมจ่ายคิวที่พร้อมลงสนามได้ทันที</p>
+          </div>
+          <div id="ccTopActions" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <h3 style="margin:0; font-size:0.98rem;">สถานะสนามแข่งขัน</h3>
+            <span id="ccCourtsSummary" style="font-size:0.8rem; font-weight:700; color:#475569;"></span>
+          </div>
+          <div id="ccCourtsGrid" class="sm-courts-grid"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0; font-size:0.98rem;">⚡ คิวถัดไปที่พร้อมลงสนาม (Ready Queue)</h3>
+              <div id="ccQueueSummary" style="font-size:0.78rem; color:#64748b; margin-top:2px;"></div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <select id="ccCatFilter" class="form-control" style="width:auto; padding:5px 10px; font-size:0.82rem;" onchange="renderCourtControlPage(true)">
+                <option value="ALL">ทุกประเภท</option>
+              </select>
+              <input type="text" id="ccSearchInput" class="form-control" placeholder="ค้นหาคิว / นักกีฬา..." style="width:180px; padding:5px 10px; font-size:0.82rem;" oninput="renderCourtControlPage(true)">
+            </div>
+          </div>
+          <div id="ccReadyQueueList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </section>
+
+      <section id="standingsPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📊 ตารางคะแนนรอบแบ่งกลุ่ม (Group Standings)</div>
+            <div class="page-desc">เลือกประเภทการแข่งขันเพื่อดูคะแนน ชนะ-แพ้ และผลต่างได้เสียจากแมตช์ที่รับรองผลแล้ว</div>
+          </div>
+          <button type="button" id="stPrintBtn" class="btn btn-outline btn-sm" style="display:none;" onclick="window.print()">🖨️ พิมพ์ตารางคะแนน</button>
+        </div>
+
+        <div id="standingsOverviewWrap" class="cat-picker-wrap"></div>
+        <div id="standingsDetailBar" class="cat-detail-bar" style="display:none;"></div>
+
+        <div id="stFilterToolbar" class="filter-toolbar" style="display:none;">
+          <div class="pill-group" id="stCatPills" style="display:none;"></div>
+          <div id="stQualifyLegend" style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; font-size:0.78rem; color:#475569; font-weight:700;">
+            <span>🟡 อันดับ 1 เข้ารอบ</span>
+            <span>🔵 อันดับ 2 เข้ารอบ</span>
+          </div>
+        </div>
+
+        <div id="standingsGroupsGrid" class="st-groups-grid" style="display:none;"></div>
+      </section>
+
+      <!-- =================================================================
+           กลุ่มที่ 4: ควบคุมการแข่งขัน
+           ================================================================= -->
+      <section id="liveScorePage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📺 จอคะแนนสด (Live Scoreboard TV)</div>
+            <div class="page-desc">แสดงคะแนนและตำแหน่งเสิร์ฟแบบ Real-time สำหรับจอทีวีหรือ OBS ไลฟ์สด</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:6px; background:#fff; padding:5px 10px; border-radius:10px; border:1px solid #cbd5e1;">
+              <span style="font-size:0.78rem; font-weight:700; color:#475569;">🎨 พื้นหลัง:</span>
+              <input type="color" id="liveBgColorPicker" value="#0b1120" onchange="changeLiveBgColor(this.value)" style="width:26px; height:26px; border:none; background:none; cursor:pointer;">
+              <button type="button" onclick="changeLiveBgColor('#0b1120')" style="width:20px; height:20px; border-radius:50%; background:#0b1120; border:2px solid #cbd5e1; cursor:pointer;"></button>
+              <button type="button" onclick="changeLiveBgColor('#064e3b')" style="width:20px; height:20px; border-radius:50%; background:#064e3b; border:2px solid #cbd5e1; cursor:pointer;"></button>
+              <button type="button" onclick="changeLiveBgColor('#00b140')" style="width:20px; height:20px; border-radius:50%; background:#00b140; border:2px solid #cbd5e1; cursor:pointer;" title="Chroma Key"></button>
+            </div>
+            <select id="liveCourtFilter" class="form-control" style="width:auto; padding:7px 12px;" onchange="renderLiveScoreboard()"></select>
+            <select id="liveMatchFilter" class="form-control" style="width:auto; max-width:260px; padding:7px 12px;" onchange="renderLiveScoreboard()">
+              <option value="LIVE_ONLY" selected>🔴 เฉพาะคู่ที่กำลังแข่งขัน (Live)</option>
+              <option value="ALL">📋 แสดงทั้งหมด</option>
+            </select>
+            <button type="button" class="btn btn-primary btn-sm" id="btnToggleLiveFullscreen" onclick="toggleLiveFullscreen()">⛶ เต็มจอ</button>
+          </div>
+        </div>
+        <div id="liveScoreboardContainer"></div>
+      </section>
+
+      <section id="umpireAssignPage" class="page-section" data-role="manager-only">
+        <div class="page-header">
+          <div>
+            <div class="page-title">⚖️ มอบหมายกรรมการตัดสิน (Umpire Assignment)</div>
+            <div class="page-desc">ผูกกรรมการเข้ากับแต่ละแมตช์และสนาม เครื่องของกรรมการจะเห็นเฉพาะคิวที่ได้รับมอบหมาย</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="assignFilterCategory" class="form-control" style="width:auto; padding:7px 12px;" onchange="renderAssignTable(true)">
+              <option value="ALL">ทุกประเภท/รุ่น</option>
+            </select>
+            <select id="assignFilterStatus" class="form-control" style="width:auto; padding:7px 12px;" onchange="renderAssignTable(true)">
+              <option value="ALL">ทุกสถานะ</option>
+              <option value="Scheduled">รอแข่งขัน</option>
+              <option value="Live">กำลังแข่งขัน</option>
+              <option value="Finished">เสร็จสิ้น</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="refreshAssignBoard()">🔄 รีเฟรช</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="umpireWorkloadBar" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;"></div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>แมตช์</th>
+                  <th>รุ่น / รอบ</th>
+                  <th>คู่แข่งขัน</th>
+                  <th>สนาม</th>
+                  <th>สถานะ</th>
+                  <th>กรรมการที่รับผิดชอบ</th>
+                  <th>บันทึก</th>
+                </tr>
+              </thead>
+              <tbody id="assignTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="umpireMyMatchesPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📋 แมตช์ที่ได้รับมอบหมายของฉัน</div>
+            <div class="page-desc" id="umpireIdentityLabel">กรรมการ: -</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadUmpireAssignedMatches()">🔄 รีเฟรชคิว</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="logout()">🚪 ออกจากระบบ</button>
+          </div>
+        </div>
+        <div id="umpireAssignedList"></div>
+      </section>
+
+      <!-- ================= PROTECTED UI: หน้ากรรมการตัดสิน (ห้ามเปลี่ยน Layout/ปุ่ม) ================= -->
+      <section id="umpirePage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🏸 หน้ากรรมการตัดสิน (BWF Umpire Console)</div>
+            <div class="page-desc" id="umpireAccessNote">คำนวณคะแนน ตำแหน่งเสิร์ฟ-รับเสิร์ฟ และการสลับคอร์ดประเภทคู่อัตโนมัติ</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <select id="umpireMatchSelect" class="form-control" style="width:auto; max-width:300px;" onchange="selectUmpireMatch()"></select>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openUmpireSummaryModal()">📋 ใบบันทึกผล</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnToggleUmpireFullscreen" onclick="toggleUmpireFullscreen()">⛶ เต็มจอ</button>
+          </div>
+        </div>
+        <div id="umpireConsoleArea"></div>
+      </section>
+
+      <section id="certifyPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🏅 รับรองผลการแข่งขัน (Result Certification)</div>
+            <div class="page-desc">ตรวจสอบคะแนนและผู้ชนะก่อนกดรับรองผล — หลังรับรองแล้วจะล็อกคะแนนอัตโนมัติ (ปลดล็อกได้เฉพาะ Admin / Referee)</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>แมตช์ / คู่แข่งขัน</th>
+                  <th>ประเภท</th>
+                  <th>ผู้ชนะ</th>
+                  <th>คะแนน</th>
+                  <th>สถานะรับรอง</th>
+                  <th>ดำเนินการ</th>
+                </tr>
+              </thead>
+              <tbody id="certifyTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="protestsPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">⚠️ ระบบประท้วงและคำวินิจฉัยชี้ขาด</div>
+            <div class="page-desc">ยื่นคำร้องตาม MatchID แนบลิงก์หลักฐาน และบันทึกคำวินิจฉัยอนุมัติ/ไม่อนุมัติโดยผู้ตัดสินชี้ขาด</div>
+          </div>
+          <button type="button" class="btn btn-warning" onclick="openProtestModal()">+ ยื่นบันทึกการประท้วง</button>
+        </div>
+        <div id="protestsListContainer"></div>
+      </section>
+
+      <!-- =================================================================
+           กลุ่มที่ 5: สรุปผลการแข่งขัน
+           ================================================================= -->
+      <section id="resultsPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🥇 สรุปอันดับ Podium และรายงานผลการแข่งขัน</div>
+            <div class="page-desc">ดูผลตามประเภท รอบ สนาม หรือนักกีฬา พร้อมพิมพ์รายงานและส่งออก CSV</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="exportResultsToCsv()">📥 ส่งออกผล CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ พิมพ์รายงาน (A4)</button>
+          </div>
+        </div>
+
+        <h3 style="font-size:1rem; font-weight:800; color:#0b1120; margin-bottom:12px;">👑 ทำเนียบผู้ชนะเลิศและรองชนะเลิศ (รับรองผลแล้ว)</h3>
+        <div class="podium-grid" id="podiumContainer" style="margin-bottom:22px;"></div>
+
+        <div class="card">
+          <div class="bento-card-header">
+            <div class="bento-card-title">📄 ตารางรายงานผลการแข่งขันทั้งหมด</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="repCatFilter" class="form-control" style="width:auto; padding:6px 12px; font-size:0.82rem;" onchange="renderResultsReportTable()"></select>
+              <select id="repCourtFilter" class="form-control" style="width:auto; padding:6px 12px; font-size:0.82rem;" onchange="renderResultsReportTable()"></select>
+              <input type="text" id="repSearchInput" class="search-input-pill" style="min-width:190px;" placeholder="🔍 ค้นหานักกีฬา / รอบ..." oninput="renderResultsReportTable()">
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>รหัสแมตช์</th>
+                  <th>ประเภท</th>
+                  <th>รอบ</th>
+                  <th>สนาม / เวลา</th>
+                  <th>คู่แข่งขัน</th>
+                  <th>คะแนน</th>
+                  <th>ผู้ชนะ</th>
+                  <th>การรับรอง</th>
+                </tr>
+              </thead>
+              <tbody id="resultsReportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="statsPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📉 สถิติการแข่งขัน (Tournament Analytics)</div>
+            <div class="page-desc">สรุปสถิติแยกตามประเภทการแข่งขัน จำนวนลูกขนไก่ที่ใช้ และผลงานรายสโมสร/ทีม</div>
+          </div>
+        </div>
+        <div id="statsSummaryContainer"></div>
+      </section>
+
+      <section id="logsPage" class="page-section" data-role="manager-only">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📝 ประวัติการใช้งานและ Audit Logs</div>
+            <div class="page-desc">บันทึกการเปลี่ยนแปลงข้อมูลสำคัญทุกขั้นตอน (อ่านอย่างเดียว ไม่สามารถแก้ไขหรือลบได้)</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadAuditLogsFromServer()">🔄 โหลด Log ล่าสุด</button>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="pill-group">
+            <button type="button" id="tabAuditBtn" class="pill-btn active" onclick="switchLogTab('AUDIT')">🛡️ Audit Logs ระบบ</button>
+            <button type="button" id="tabUmpireLogBtn" class="pill-btn" onclick="switchLogTab('UMPIRE')">🎯 ประวัติกรรมการ (UmpireLogs)</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="auditEntityFilter" class="form-control" style="width:auto; padding:6px 12px; font-size:0.82rem;" onchange="renderAuditLogsTable()">
+              <option value="ALL">ทุกหมวดข้อมูล</option>
+              <option value="Players">Players (นักกีฬา)</option>
+              <option value="Matches">Matches (แมตช์/คะแนน)</option>
+              <option value="Categories">Categories (ประเภท)</option>
+              <option value="Users">Users (ผู้ใช้)</option>
+              <option value="MatchAssignments">MatchAssignments</option>
+              <option value="Protests">Protests (ประท้วง)</option>
+            </select>
+            <input type="text" id="auditSearchInput" class="search-input-pill" placeholder="🔍 ค้นหาผู้กระทำ MatchID หรือเหตุการณ์..." oninput="renderAuditLogsTable()">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-responsive" id="logsContainer"></div>
+        </div>
+      </section>
+
+      <section id="accountPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🔑 บัญชีส่วนตัว / เปลี่ยนรหัสผ่าน</div>
+            <div class="page-desc">แก้ไขชื่อแสดง รูปโปรไฟล์ หรือตั้งรหัสผ่านใหม่</div>
+          </div>
+        </div>
+        <div class="card" style="max-width:480px;">
+          <div class="form-group"><label for="accName">ชื่อ-นามสกุล</label><input type="text" id="accName" class="form-control"></div>
+          <div class="form-group"><label for="accPass">รหัสผ่านใหม่ (เว้นว่างหากไม่ต้องการเปลี่ยน)</label><input type="password" id="accPass" class="form-control" placeholder="อย่างน้อย 6 ตัวอักษร"></div>
+          <div class="form-group">
+            <label>เปลี่ยนรูปโปรไฟล์</label>
+            <input type="file" accept="image/*" class="form-control" onchange="previewUploadAvatar(this, 'accAvatarData')">
+            <input type="hidden" id="accAvatarData">
+          </div>
+          <button type="button" class="btn btn-primary" onclick="updateOwnAccount()">💾 บันทึกข้อมูลบัญชี</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Protected Umpire Modals (คงรูปแบบเดิม 100%) -->
+<div class="modal-backdrop" id="endMatchConfirmModal">
+  <div class="modal-card" style="background:#0f172a; color:#f8fafc; border:1px solid #334155;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:14px;">
+      <h3 style="font-size:1.1rem; color:#f87171;">🛑 ยืนยันการจบแมตช์การแข่งขัน</h3>
+      <button type="button" onclick="closeModal('endMatchConfirmModal')" style="background:none; border:none; color:#94a3b8; font-size:1.4rem; cursor:pointer;">✕</button>
+    </div>
+    <div id="endMatchInfoBox" style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:12px 14px; font-size:0.86rem; color:#cbd5e1; margin-bottom:14px;"></div>
+    <div id="endMatchWinnerAutoBox" style="display:none; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.45); border-radius:12px; padding:10px 14px; margin-bottom:14px; color:#ecfdf5; font-size:0.9rem;"></div>
+    <div class="form-group" id="endMatchWinnerSelectWrap">
+      <label style="color:#e2e8f0;">เลือกผู้ชนะแมตช์นี้ (สำหรับเลื่อนชื่อเข้ารอบถัดไป)</label>
+      <select id="endMatchWinnerSelect" class="form-control" style="background:#1e293b; color:#fff; border-color:#475569;"></select>
+    </div>
+    <div class="form-group">
+      <label style="color:#e2e8f0;">หมายเหตุการจบแมตช์</label>
+      <select id="endMatchReasonSelect" class="form-control" style="background:#1e293b; color:#fff; border-color:#475569;" onchange="updateEndMatchWinnerUI_()">
+        <option value="">จบการแข่งขันปกติตามสกอร์ปัจจุบัน</option>
+        <option value="Retired">ฝ่ายตรงข้ามขอถอนตัวระหว่างแข่ง (Retired)</option>
+        <option value="Walkover">ฝ่ายตรงข้ามไม่มาแข่ง (Walkover)</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-top:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+        <label style="color:#e2e8f0; margin:0;">ลายเซ็นผู้ชนะ <span style="color:#f87171;">* (บังคับเซ็นก่อนจบแมตช์)</span></label>
+        <button type="button" class="sig-clear-btn" onclick="clearWinnerSignature_()">ล้างลายเซ็น</button>
+      </div>
+      <div id="winnerSigWrap" class="sig-pad-wrap">
+        <canvas id="winnerSigCanvas" width="440" height="150"></canvas>
+      </div>
+      <div id="winnerSigHint" style="font-size:0.75rem; color:#94a3b8; margin-top:4px;">ใช้นิ้วหรือเมาส์เซ็นชื่อในกรอบสีขาวด้านบน</div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+      <button type="button" class="btn btn-danger" style="min-height:48px; width:100%; font-size:0.95rem;" onclick="confirmEndMatchAction()">✅ ยืนยันจบแมตช์และบันทึกผล</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-dark" style="min-height:48px; flex:1; color:#fbbf24;" onclick="confirmResetMatchFromModal()">🔄 รีเซ็ตเป็น 0–0</button>
+        <button type="button" class="btn btn-outline" style="min-height:48px; flex:1;" onclick="closeModal('endMatchConfirmModal')">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="umpireSummaryModal">
+  <div class="modal-card" style="background:#0f172a; color:#f8fafc; border:1px solid #334155;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:14px;">
+      <h3 style="font-size:1.1rem;">📋 ใบบันทึกผลการแข่งขัน</h3>
+      <button type="button" onclick="closeModal('umpireSummaryModal')" style="background:none; border:none; color:#94a3b8; font-size:1.4rem; cursor:pointer;">✕</button>
+    </div>
+    <pre id="umpireSummaryText" style="background:#020617; border:1px solid #1e293b; border-radius:12px; padding:14px; font-size:0.82rem; color:#e2e8f0; white-space:pre-wrap; line-height:1.5;"></pre>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button type="button" class="btn btn-success btn-sm" onclick="copyUmpireSummary()">📄 คัดลอกผล</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('umpireSummaryModal')">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Modal -->
+<div class="modal-backdrop" id="userModal">
+  <div class="modal-card">
+    <h3 id="userModalTitle" style="margin-bottom:14px;">เพิ่มผู้ใช้งาน</h3>
+    <input type="hidden" id="editUserId">
+    <div class="form-group"><label>ชื่อ-นามสกุล</label><input type="text" id="editUserName" class="form-control"></div>
+    <div class="form-group"><label>Username</label><input type="text" id="editUserUsername" class="form-control"></div>
+    <div class="form-group"><label>รหัสผ่าน (เว้นว่างหากไม่เปลี่ยนตอนแก้ไข)</label><input type="password" id="editUserPass" class="form-control" placeholder="ตั้งรหัสผ่านอย่างน้อย 6 ตัวอักษร"></div>
+    <div class="form-group">
+      <label>บทบาท (Role)</label>
+      <select id="editUserRole" class="form-control">
+        <option value="ADMIN">ADMIN (ผู้ดูแลระบบสูงสุด)</option>
+        <option value="ORGANIZER">ORGANIZER (ผู้จัดการแข่งขัน)</option>
+        <option value="REFEREE">REFEREE (ผู้ตัดสินชี้ขาด / จัดสาย)</option>
+        <option value="UMPIRE">UMPIRE (กรรมการสนาม)</option>
+        <option value="PLAYER">PLAYER (ผู้เข้าแข่งขัน)</option>
+        <option value="VIEWER">VIEWER (ผู้ชม / อ่านอย่างเดียว)</option>
+      </select>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="form-group"><label>รหัสกรรมการ (ถ้าเป็น UMPIRE)</label><input type="text" id="editUserUmpireId" class="form-control" placeholder="เช่น UMP-01"></div>
+      <div class="form-group"><label>สนามรับผิดชอบ / สังกัด</label><input type="text" id="editUserCourt" class="form-control" placeholder="Court 1"></div>
+    </div>
+    <div class="form-group"><label>สถานะ</label><select id="editUserStatus" class="form-control"><option value="Active">ใช้งานอยู่ (Active)</option><option value="Inactive">ระงับชั่วคราว (Inactive)</option></select></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('userModal')">ยกเลิก</button>
+      <button type="button" class="btn btn-primary" onclick="submitUserForm()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Player Modal (ไม่มีระบบมือวาง) -->
+<div class="modal-backdrop" id="playerModal">
+  <div class="modal-card" style="max-width:560px;">
+    <h3 id="playerModalTitle" style="margin-bottom:14px;">ลงทะเบียนนักกีฬา / คู่แข่งขัน</h3>
+    <input type="hidden" id="editPlayerId">
+
+    <div class="form-group">
+      <label>ประเภทการแข่งขัน</label>
+      <select id="pCat" class="form-control" onchange="toggleDoublesInput()"></select>
+    </div>
+
+    <div class="form-group">
+      <label>ชื่อทีม / สโมสร (เว้นว่างได้ถ้าอิสระ)</label>
+      <input type="text" id="pClub" class="form-control" list="clubHistoryList" placeholder="เช่น ทีมพนา / บ้านทองหยอด">
+      <datalist id="clubHistoryList"></datalist>
+    </div>
+
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px; border-radius:12px; margin-bottom:12px;">
+      <div style="font-size:0.82rem; font-weight:800; color:#0f172a; margin-bottom:8px;">ผู้เล่นคนที่ 1</div>
+      <div class="form-group">
+        <label>ชื่อ-นามสกุล (คนที่ 1) <span style="color:#ef4444;">*</span></label>
+        <input type="text" id="pName1" class="form-control" placeholder="ระบุชื่อ-นามสกุล">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" class="form-group">
+        <div><label style="font-size:0.78rem;">ชื่อเล่น</label><input type="text" id="pNick1" class="form-control" placeholder="ชื่อเล่น"></div>
+        <div><label style="font-size:0.78rem;">วันเดือนปีเกิด</label><input type="date" id="pDob1" class="form-control" onchange="previewModalAge(1)"></div>
+      </div>
+      <div class="form-group">
+        <label style="font-size:0.78rem;">อายุ ณ วันแข่งขัน (คำนวณอัตโนมัติ)</label>
+        <input type="text" id="pAgePreviewInput1" class="form-control" readonly style="background:#e2e8f0; font-weight:700;" placeholder="เลือกวันเกิดเพื่อคำนวณ">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>รูปนักกีฬาคนที่ 1</label>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <img id="previewPAv1" class="avatar-sm" style="width:52px; height:52px;" src="https://api.dicebear.com/7.x/avataaars/svg?seed=p1">
+          <input type="file" accept="image/*" class="form-control" style="flex:1; min-width:180px;" onchange="previewUploadAvatar(this, 'pAv1', 'previewPAv1')">
+        </div>
+        <input type="hidden" id="pAv1" value="https://api.dicebear.com/7.x/avataaars/svg?seed=p1">
+      </div>
+    </div>
+
+    <div id="doublesFields" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:12px; margin-bottom:12px;">
+      <div style="font-size:0.82rem; font-weight:800; color:#1e3a8a; margin-bottom:8px;">ผู้เล่นคนที่ 2 (เฉพาะประเภทคู่)</div>
+      <div class="form-group">
+        <label>ชื่อ-นามสกุล (คนที่ 2) <span style="color:#ef4444;">*</span></label>
+        <input type="text" id="pName2" class="form-control" placeholder="ระบุชื่อ-นามสกุล">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" class="form-group">
+        <div><label style="font-size:0.78rem;">ชื่อเล่น</label><input type="text" id="pNick2" class="form-control" placeholder="ชื่อเล่น"></div>
+        <div><label style="font-size:0.78rem;">วันเดือนปีเกิด</label><input type="date" id="pDob2" class="form-control" onchange="previewModalAge(2)"></div>
+      </div>
+      <div class="form-group">
+        <label style="font-size:0.78rem;">อายุ ณ วันแข่งขัน (คนที่ 2)</label>
+        <input type="text" id="pAgePreviewInput2" class="form-control" readonly style="background:#e2e8f0; font-weight:700;" placeholder="เลือกวันเกิดเพื่อคำนวณ">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label>รูปนักกีฬาคนที่ 2</label>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <img id="previewPAv2" class="avatar-sm" style="width:52px; height:52px;" src="https://api.dicebear.com/7.x/avataaars/svg?seed=p2">
+          <input type="file" accept="image/*" class="form-control" style="flex:1; min-width:180px;" onchange="previewUploadAvatar(this, 'pAv2', 'previewPAv2')">
+        </div>
+        <input type="hidden" id="pAv2" value="https://api.dicebear.com/7.x/avataaars/svg?seed=p2">
+      </div>
+    </div>
+
+    <input type="hidden" id="pAge" value="">
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('playerModal')">ยกเลิก</button>
+      <button type="button" class="btn btn-primary" onclick="submitPlayerForm()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="modal-backdrop" id="editCategoryModal">
+  <div class="modal-card" style="max-width:480px;">
+    <h3 style="margin-bottom:14px;">✏️ แก้ไขประเภทการแข่งขัน</h3>
+    <div class="form-group"><label>รหัสประเภท</label><input type="text" id="editCatCode" class="form-control" readonly style="background:#e2e8f0; font-weight:800;"></div>
+    <div class="form-group"><label>ชื่อแสดง</label><input type="text" id="editCatName" class="form-control"></div>
+    <div class="form-group">
+      <label>รูปแบบผู้เล่น</label>
+      <select id="editCatMode" class="form-control">
+        <option value="SINGLE">เดี่ยว (1 คน)</option>
+        <option value="DOUBLE">คู่ (2 คน)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="editCatMaxTeams">รับสมัครสูงสุด (ทีม) <span style="color:#64748b; font-weight:400;">(ใส่ 0 = ไม่จำกัด)</span></label>
+      <input type="number" id="editCatMaxTeams" class="form-control" min="0" value="0" oninput="updateEditCatQualifyPreview_()">
+    </div>
+    <div style="margin-top:10px; padding:12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0;">
+      <div style="font-size:0.82rem; font-weight:800; color:#0f172a; margin-bottom:8px;">🎯 เงื่อนไขเข้ารอบน็อกเอาต์ (เชื่อมตารางคะแนน & สายแข่ง)</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="editCatQualifyPerGroup" style="font-size:0.78rem;">เข้ารอบอัตโนมัติ / กลุ่ม</label>
+          <select id="editCatQualifyPerGroup" class="form-control" onchange="updateEditCatQualifyPreview_()">
+            <option value="1">กลุ่มละ 1 ทีม (ที่ 1)</option>
+            <option value="2">กลุ่มละ 2 ทีม (ที่ 1–2)</option>
+            <option value="3">กลุ่มละ 3 ทีม (ที่ 1–3)</option>
+            <option value="4">กลุ่มละ 4 ทีม (ที่ 1–4)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="editCatBestExtra" style="font-size:0.78rem;">โควต้าอันดับถัดไปดีสุด (ทีม)</label>
+          <input type="number" id="editCatBestExtra" class="form-control" min="0" max="8" value="0" oninput="updateEditCatQualifyPreview_()">
+        </div>
+      </div>
+      <div id="editCatQualifyPreview" style="margin-top:8px; font-size:0.76rem; color:#1e40af; background:#eff6ff; border:1px solid #bfdbfe; padding:7px 10px; border-radius:8px; line-height:1.45;"></div>
+      <div style="margin-top:6px; font-size:0.72rem; color:#64748b;">🥉 รอบรองชนะเลิศ: แพ้รับรางวัลอันดับ 3 ร่วม (ไม่มีแมตช์ชิงอันดับ 3)</div>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('editCategoryModal')">ยกเลิก</button>
+      <button type="button" class="btn btn-primary" onclick="submitEditCategoryModal()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Protest Modal -->
+<div class="modal-backdrop" id="protestModal">
+  <div class="modal-card">
+    <h3 id="protestModalTitle" style="margin-bottom:14px;">⚠️ ยื่นบันทึกการประท้วง</h3>
+    <input type="hidden" id="editProtestId">
+    <div class="form-group"><label>เลือกแมตช์ (MatchID)</label><select id="protMatchId" class="form-control"></select></div>
+    <div class="form-group"><label>ชื่อผู้ยื่นคำร้อง</label><input type="text" id="protSubmitter" class="form-control"></div>
+    <div class="form-group">
+      <label>รายละเอียดเหตุผลการประท้วง</label>
+      <textarea id="protReason" class="form-control" rows="4" placeholder="อธิบายรายละเอียดเหตุการณ์..."></textarea>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('protReason').value='ขอตรวจสอบการขานลูกออกเส้นข้างและตำแหน่งยืนรับเสิร์ฟ'">+ ลูกออก/ตำแหน่งรับเสิร์ฟ</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('protReason').value='ขอตรวจสอบการนับคะแนนและตำแหน่งผู้เสิร์ฟ'">+ ตรวจสอบคะแนน/ผู้เสิร์ฟ</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ลิงก์หลักฐานประกอบ (รูปภาพ / วิดีโอ — ถ้ามี)</label>
+      <input type="url" id="protEvidenceUrl" class="form-control" placeholder="https://drive.google.com/...">
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('protestModal')">ยกเลิก</button>
+      <button type="button" class="btn btn-warning" onclick="submitProtestForm()">📤 บันทึกคำร้อง</button>
+    </div>
+  </div>
+</div>
+
+<!-- Resolve Protest Modal -->
+<div class="modal-backdrop" id="resolveProtestModal">
+  <div class="modal-card" style="max-width:460px;">
+    <h3 style="margin-bottom:12px;">⚖️ บันทึกคำวินิจฉัยการประท้วง</h3>
+    <input type="hidden" id="resolveProtId">
+    <div class="form-group">
+      <label>ผลการพิจารณา</label>
+      <select id="resolveProtStatus" class="form-control">
+        <option value="Approved">✅ อนุมัติคำร้อง (Approved)</option>
+        <option value="Rejected">❌ ไม่อนุมัติ / ยกคำร้อง (Rejected)</option>
+        <option value="Resolved">⚖️ พิจารณาเสร็จสิ้น (Resolved)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>คำวินิจฉัยของผู้ตัดสินชี้ขาด</label>
+      <textarea id="resolveProtDecision" class="form-control" rows="4" placeholder="ระบุเหตุผลและคำตัดสินชี้ขาด..."></textarea>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('resolveProtestModal')">ยกเลิก</button>
+      <button type="button" class="btn btn-primary" onclick="submitResolveProtest()">💾 ยืนยันคำวินิจฉัย</button>
+    </div>
+  </div>
+</div>
+
+<!-- Match Modal -->
+<div class="modal-backdrop" id="matchModal">
+  <div class="modal-card">
+    <h3 id="matchModalTitle" style="margin-bottom:14px;">📅 สร้าง / แก้ไขคู่แข่งขัน</h3>
+    <input type="hidden" id="editOriginalMatchId">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div class="form-group"><label>รหัสแมตช์</label><input type="text" id="mId" class="form-control" value="M-001"></div>
+      <div class="form-group"><label>ประเภท</label><select id="mCat" class="form-control"></select></div>
+    </div>
+    <div class="form-group"><label>รอบการแข่งขัน</label><input type="text" id="mRound" class="form-control" value="รอบแข่งขัน"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+      <div class="form-group"><label>สนาม</label><select id="mCourt" class="form-control"></select></div>
+      <div class="form-group"><label>เวลา</label><input type="time" id="mTime" class="form-control" value="09:00"></div>
+      <div class="form-group"><label>นาที/คู่</label><input type="number" id="mDuration" class="form-control" value="30" min="10" max="120"></div>
+    </div>
+    <div class="form-group"><label>ฝ่าย A</label><select id="mTeamA" class="form-control"></select></div>
+    <div class="form-group"><label>ฝ่าย B</label><select id="mTeamB" class="form-control"></select></div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('matchModal')">ยกเลิก</button>
+      <button type="button" class="btn btn-primary" onclick="submitMatchForm()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- VS Poster Modal -->
+<div id="matchPosterModal" class="vs-modal-overlay" onclick="if(event.target===this) closeMatchPosterModal()">
+  <div class="vs-poster-card">
+    <button type="button" class="vs-close-btn" onclick="closeMatchPosterModal()">✕</button>
+    <div id="matchPosterContent"></div>
+  </div>
+</div>
+
+<!-- Schedule & Court Management Modals -->
+<div class="modal-backdrop" id="smConfigModal">
+  <div class="modal-card sm-modal-wide">
+    <div class="sm-modal-head">
+      <h3>⚙️ ตั้งค่าวันแข่ง เวลา พักเบรก กติกาแยกรอบ และลำดับคิว</h3>
+      <button type="button" class="sm-x-btn" onclick="closeModal('smConfigModal')">✕</button>
+    </div>
+    <div id="smConfigModalBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="smGroupGenModal">
+  <div class="modal-card sm-modal-wide">
+    <div class="sm-modal-head">
+      <h3>🧩 สร้างโปรแกรมรอบแบ่งกลุ่ม (Round Robin จากผลจับฉลากที่ยืนยันแล้ว)</h3>
+      <button type="button" class="sm-x-btn" onclick="closeModal('smGroupGenModal')">✕</button>
+    </div>
+    <div id="smGroupGenModalBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="smKoPreviewModal">
+  <div class="modal-card sm-modal-wide">
+    <div class="sm-modal-head">
+      <h3>⚡ ตรวจสอบและสร้างสายรอบน็อกเอาต์ (วันที่ 2)</h3>
+      <button type="button" class="sm-x-btn" onclick="closeModal('smKoPreviewModal')">✕</button>
+    </div>
+    <div id="smKoPreviewModalBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="smMatchControlModal">
+  <div class="modal-card">
+    <div class="sm-modal-head">
+      <h3 id="smMatchCtrlTitle">🎛️ จัดการแมตช์และสนาม</h3>
+      <button type="button" class="sm-x-btn" onclick="closeModal('smMatchControlModal')">✕</button>
+    </div>
+    <div id="smMatchControlBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="smCourtControlModal">
+  <div class="modal-card">
+    <div class="sm-modal-head">
+      <h3 id="smCourtCtrlTitle">🏟️ ควบคุมสนาม</h3>
+      <button type="button" class="sm-x-btn" onclick="closeModal('smCourtControlModal')">✕</button>
+    </div>
+    <div id="smCourtControlBody"></div>
+  </div>
+</div>
+
+<!-- Team Standings History Modal -->
+<div class="modal-backdrop" id="stTeamHistoryModal" onclick="if(event.target===this) closeModal('stTeamHistoryModal')">
+  <div class="modal-card sm-modal-wide">
+    <div class="sm-modal-head">
+      <div>
+        <h3 id="stTeamHistoryTitle" style="margin:0;">📊 ประวัติการแข่งขัน</h3>
+        <div id="stTeamHistorySub" style="font-size:0.78rem; color:#64748b; margin-top:2px;">-</div>
+      </div>
+      <button type="button" class="sm-x-btn" onclick="closeModal('stTeamHistoryModal')">✕</button>
+    </div>
+    <div id="stTeamHistoryBody"></div>
+    <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('stTeamHistoryModal')">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Direct Score Edit Modal -->
+<div class="modal-backdrop" id="adminScoreEditModal" onclick="if(event.target===this) closeModal('adminScoreEditModal')">
+  <div class="modal-card" style="max-width:520px;">
+    <div class="sm-modal-head">
+      <div>
+        <h3 id="aseTitle" style="margin:0;">✏️ แก้ไขสกอร์การแข่งขัน</h3>
+        <div id="aseSub" style="font-size:0.78rem; color:#64748b; margin-top:2px;">-</div>
+      </div>
+      <button type="button" class="sm-x-btn" onclick="closeModal('adminScoreEditModal')">✕</button>
+    </div>
+    <div id="aseBody"></div>
+  </div>
+</div>
+
+<script src="./supabase-config.js"></script>
+<script src="./app-core.js"></script>
+<script src="./supabase-bridge.js"></script>
+<script src="./app-comp.js"></script>
+</body>
+</html>
