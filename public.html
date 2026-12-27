@@ -6,160 +6,254 @@
   <title>BAD WEB — หน้าสาธารณะรายการแข่งขัน</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --navy:#0f172a; --blue:#1d4ed8; --emerald:#059669; --rose:#dc2626; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Prompt','Noto Sans Thai',sans-serif; }
-    body { background:var(--bg); color:var(--ink); min-height:100vh; }
-    .app-shell { display:flex; min-height:100vh; }
-    .sidebar { width:272px; flex-shrink:0; background:var(--navy); color:#e2e8f0; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; z-index:60; transition:transform .2s; }
-    .side-top { padding:18px 16px; border-bottom:1px solid rgba(255,255,255,.1); }
-    .brand-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
-    .brand-badge { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#10b981,#2563eb); display:flex; align-items:center; justify-content:center; font-size:1.15rem; }
-    .tour-mini-name { font-size:.92rem; font-weight:800; color:#fff; line-height:1.3; }
-    .tour-mini-sub { font-size:.74rem; color:#94a3b8; margin-top:2px; }
-    .btn-back-hub { display:flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:9px 12px; border-radius:10px; text-decoration:none; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color:#fff; font-size:.84rem; font-weight:700; }
-    .nav-list { padding:12px 10px; display:flex; flex-direction:column; gap:4px; overflow-y:auto; flex:1; }
-    .nav-btn { width:100%; display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:10px; border:none; background:transparent; color:#cbd5e1; font-size:.88rem; font-weight:600; cursor:pointer; text-align:left; text-decoration:none; }
-    .nav-btn:hover { background:rgba(255,255,255,.08); color:#fff; }
-    .nav-btn.active { background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; font-weight:700; }
-    .nav-cta-apply { margin-top:6px; background:linear-gradient(135deg,#10b981,#059669); color:#fff!important; font-weight:800; justify-content:center; }
-    .nav-cta-apply.is-closed { background:#334155; color:#94a3b8!important; pointer-events:none; }
-    .side-foot { padding:12px 16px; border-top:1px solid rgba(255,255,255,.1); font-size:.75rem; color:#94a3b8; }
-    .main-area { flex:1; min-width:0; display:flex; flex-direction:column; }
-    .topbar { position:sticky; top:0; z-index:40; background:rgba(255,255,255,.94); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-    .topbar-left { display:flex; align-items:center; gap:10px; }
-    .btn-drawer { display:none; padding:7px 11px; border-radius:9px; border:1px solid var(--line); background:#fff; font-weight:700; cursor:pointer; }
-    .topbar-title { font-size:1.05rem; font-weight:800; }
-    .topbar-sub { font-size:.78rem; color:var(--muted); }
-    .topbar-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-    .sync-chip { font-size:.76rem; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; padding:5px 10px; border-radius:999px; font-weight:700; }
-    .btn-refresh { padding:7px 12px; border-radius:9px; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:.82rem; font-weight:700; cursor:pointer; }
-    .content { padding:20px; max-width:1240px; width:100%; margin:0 auto; }
-    .notice-banner { display:none; margin-bottom:14px; padding:11px 14px; border-radius:12px; background:#fef3c7; border:1px solid #fcd34d; color:#92400e; font-size:.86rem; font-weight:700; }
-    .overview-grid { display:grid; grid-template-columns:320px 1fr; gap:20px; margin-bottom:20px; }
-    .card,.box { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; }
-    .poster-frame { width:100%; aspect-ratio:4/5; border-radius:12px; overflow:hidden; background:linear-gradient(135deg,#0f172a,#1e3a8a,#065f46); display:flex; align-items:center; justify-content:center; color:#fff; }
-    .poster-frame img { width:100%; height:100%; object-fit:cover; display:block; }
-    .meta-pills { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 14px; }
-    .m-pill { padding:5px 11px; border-radius:999px; font-size:.78rem; font-weight:700; background:#f1f5f9; color:#334155; }
-    .m-pill.open { background:#dcfce7; color:#166534; }
-    .m-pill.closed { background:#fee2e2; color:#991b1b; }
-    .btn-apply-big { display:inline-block; padding:11px 20px; border-radius:12px; background:linear-gradient(135deg,#10b981,#059669); color:#fff; font-weight:800; text-decoration:none; margin-bottom:16px; }
-    .btn-apply-big.is-closed { background:#cbd5e1; color:#64748b; pointer-events:none; }
-    .quick-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; }
-    .q-tile { padding:14px; border-radius:12px; border:1px solid var(--line); background:#f8fafc; text-align:left; cursor:pointer; }
-    .q-tile:hover { border-color:var(--blue); background:#eff6ff; }
-    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
-    .kpi { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; }
-    .kpi .k-lbl { font-size:.78rem; color:var(--muted); font-weight:600; }
-    .kpi .k-val { font-size:1.5rem; font-weight:800; margin-top:2px; }
-    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
-    .inp,.sel { padding:8px 12px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:.86rem; }
-    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:#fff; }
-    table { width:100%; border-collapse:collapse; font-size:.86rem; }
-    th,td { padding:10px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
-    th { background:#f8fafc; font-weight:800; white-space:nowrap; }
-    .grid-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; margin-bottom:14px; }
-    .live-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
-    .court-card { border:1px solid var(--line); border-radius:14px; padding:14px; background:#fff; }
-    .court-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:800; }
-    .score-box { background:#0f172a; color:#fff; border-radius:10px; padding:12px; font-weight:800; text-align:center; }
-    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:.74rem; font-weight:700; }
-    .b-live { background:#fee2e2; color:var(--rose); }
-    .b-wait { background:#f1f5f9; color:#475569; }
-    .empty { text-align:center; padding:32px 16px; color:var(--muted); }
-    .drawer-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:55; }
-    @media (max-width:900px) {
-      .sidebar { position:fixed; left:0; transform:translateX(-100%); }
-      .sidebar.open { transform:translateX(0); }
-      .drawer-backdrop.open { display:block; }
-      .btn-drawer { display:inline-flex; }
-      .overview-grid { grid-template-columns:1fr; }
-      .kpi-grid { grid-template-columns:repeat(2,1fr); }
+    /* เสริมเฉพาะโหมดสาธารณะโดยใช้ตัวแปรและคลาสจาก styles.css เป็นหลัก */
+    #appShell { display: flex !important; }
+    .pub-nav-btn {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 10px; border: none; background: transparent;
+      color: #cbd5e1; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+      text-align: left; text-decoration: none; transition: all .15s ease;
     }
+    .pub-nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .pub-nav-btn.active { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font-weight: 700; }
+    .pub-back-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; margin-top: 12px; padding: 8px 12px; border-radius: 10px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+      color: #fff; font-size: 0.82rem; font-weight: 700; text-decoration: none;
+    }
+    .pub-back-btn:hover { background: rgba(255,255,255,0.16); }
+    .pub-apply-btn {
+      margin-top: 6px; justify-content: center; font-weight: 800;
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff !important;
+    }
+    .pub-apply-btn.is-closed { background: #334155 !important; color: #94a3b8 !important; pointer-events: none; }
+    .pub-notice {
+      display: none; margin-bottom: 14px; padding: 11px 14px; border-radius: 12px;
+      background: #fef3c7; border: 1px solid #fcd34d; color: #92400e;
+      font-size: 0.86rem; font-weight: 700;
+    }
+    .pub-poster {
+      width: 100%; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a, #065f46);
+      display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .pub-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pub-group-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .pub-live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .pub-score-box {
+      background: #0f172a; color: #fff; border-radius: 12px; padding: 14px;
+      text-align: center; font-weight: 800; margin-top: 8px;
+    }
+    .pub-empty { text-align: center; padding: 32px 16px; color: #64748b; }
+    .pub-badge-live { background: #fee2e2; color: #dc2626; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pub-badge-wait { background: #f1f5f9; color: #475569; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pub-badge-pass { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pub-badge-fail { background: #fee2e2; color: #991b1b; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pub-badge-paid { background: #dbeafe; color: #1e40af; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
   </style>
 </head>
 <body>
-<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
-<div class="app-shell">
+
+<div id="appShell">
+  <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+  <!-- ==================== SIDEBAR (อิงโครง index.html) ==================== -->
   <aside class="sidebar" id="sidebar">
-    <div class="side-top">
-      <div class="brand-row">
-        <div class="brand-badge">🏸</div>
-        <div>
-          <div class="tour-mini-name" id="sideTourName">กำลังโหลด...</div>
-          <div class="tour-mini-sub" id="sideTourVenue">โหมดสาธารณะ (อ่านอย่างเดียว)</div>
-        </div>
-      </div>
-      <a href="./hub.html" class="btn-back-hub">← 2. กลับไปหน้าเลือกรายการ</a>
+    <div class="sidebar-brand">
+      <button type="button" class="close-sidebar-btn" onclick="toggleSidebar()">✕</button>
+      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+        <rect width="64" height="64" rx="14" fill="rgba(251,191,36,0.14)"/>
+        <path d="M21 43L44 18L50 24L27 48L21 43Z" fill="#fbbf24"/>
+        <circle cx="22" cy="46" r="7" fill="#10b981"/>
+        <path d="M22 42V50M18 46H26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <div class="sidebar-brand-title" id="sideTourName">BAD WEB PRO</div>
+      <div class="sidebar-brand-sub" id="sideTourVenue">หน้าสาธารณะ (อ่านอย่างเดียว)</div>
+      <a href="./hub.html" class="pub-back-btn">← กลับไปหน้าเลือกรายการ</a>
     </div>
-    <nav class="nav-list">
-      <button type="button" class="nav-btn active" data-tab="overview" onclick="switchTab('overview')"><span>1. ภาพรวมรายการ</span></button>
-      <a href="./register.html" class="nav-btn nav-cta-apply" id="sideApplyLink"><span>3. สมัครแข่งขัน</span></a>
-      <button type="button" class="nav-btn" data-tab="applicants" data-cfg="show_applicants" onclick="switchTab('applicants')"><span>4. รายชื่อนักกีฬา</span></button>
-      <button type="button" class="nav-btn" data-tab="bracket" data-cfg="show_bracket" onclick="switchTab('bracket')"><span>5. สายการแข่งขัน</span></button>
-      <button type="button" class="nav-btn" data-tab="schedule" data-cfg="show_schedule" onclick="switchTab('schedule')"><span>6. ตารางแข่งขัน</span></button>
-      <button type="button" class="nav-btn" data-tab="groups" data-cfg="show_groups" onclick="switchTab('groups')"><span>7. ตารางคะแนนกลุ่ม</span></button>
-      <button type="button" class="nav-btn" data-tab="live" data-cfg="show_live" onclick="switchTab('live')"><span>8. จอคะแนนสด</span></button>
-      <button type="button" class="nav-btn" data-tab="results" data-cfg="show_results" onclick="switchTab('results')"><span>9. สรุปผล</span></button>
+
+    <nav class="nav-list" id="pubNavList">
+      <button type="button" class="pub-nav-btn active" data-tab="overviewPage" onclick="navigateTo('overviewPage')">📊 ภาพรวมรายการ</button>
+      <a href="./register.html" class="pub-nav-btn pub-apply-btn" id="sideApplyLink">✍️ สมัครแข่งขัน</a>
+      <button type="button" class="pub-nav-btn" data-tab="playersPage" data-cfg="show_applicants" onclick="navigateTo('playersPage')">👥 รายชื่อนักกีฬา</button>
+      <button type="button" class="pub-nav-btn" data-tab="bracketPage" data-cfg="show_bracket" onclick="navigateTo('bracketPage')">🗂️ สายการแข่งขัน</button>
+      <button type="button" class="pub-nav-btn" data-tab="schedulePage" data-cfg="show_schedule" onclick="navigateTo('schedulePage')">📅 ตารางแข่งขัน</button>
+      <button type="button" class="pub-nav-btn" data-tab="standingsPage" data-cfg="show_groups" onclick="navigateTo('standingsPage')">📈 ตารางคะแนนกลุ่ม</button>
+      <button type="button" class="pub-nav-btn" data-tab="liveScorePage" data-cfg="show_live" onclick="navigateTo('liveScorePage')">📺 จอคะแนนสด</button>
+      <button type="button" class="pub-nav-btn" data-tab="resultsPage" data-cfg="show_results" onclick="navigateTo('resultsPage')">🥇 สรุปผล</button>
     </nav>
-    <div class="side-foot" id="sideContact">ติดต่อผู้จัด: -</div>
+
+    <div class="sidebar-footer">
+      <div id="sideContactText" style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">ติดต่อผู้จัด: -</div>
+      <a href="./index.html" class="footer-link" style="text-decoration:none; display:block;">🔐 เข้าสู่ระบบผู้จัด / กรรมการ</a>
+    </div>
   </aside>
 
-  <div class="main-area">
+  <!-- ==================== MAIN WRAPPER ==================== -->
+  <div class="main-wrapper">
     <header class="topbar">
-      <div class="topbar-left">
-        <button type="button" class="btn-drawer" onclick="toggleDrawer(true)">☰ เมนู</button>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button type="button" id="btnSidebarToggle" class="btn btn-outline btn-sm" onclick="toggleSidebar()">☰ เมนู</button>
         <div>
-          <div class="topbar-title" id="topTabTitle">1. ภาพรวมรายการ</div>
-          <div class="topbar-sub" id="topTourMeta">กำลังเชื่อมต่อข้อมูล...</div>
+          <div id="topbarTitle" style="font-weight:800; font-size:1rem; color:#0b1120;">ภาพรวมรายการ</div>
+          <div id="topbarTournamentName" style="font-size:0.74rem; color:#64748b;">กำลังโหลด...</div>
         </div>
       </div>
-      <div class="topbar-right">
-        <span class="sync-chip" id="lastSyncChip">อัปเดตล่าสุด: -</span>
-        <button type="button" class="btn-refresh" onclick="loadData(true)">🔄 รีเฟรช</button>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="sync-badge" id="syncStatusBadge">⏳ กำลังเชื่อมต่อ...</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="loadData(true)">🔄 รีเฟรช</button>
       </div>
     </header>
 
-    <main class="content">
-      <div class="notice-banner" id="noticeBanner"></div>
+    <main class="content-area">
+      <div id="pubNotice" class="pub-notice"></div>
 
-      <section id="tab-overview" class="tab-panel">
-        <div class="kpi-grid">
-          <div class="kpi"><div class="k-lbl">ทีม/นักกีฬาที่สมัคร</div><div class="k-val" id="kpiTeams">0</div></div>
-          <div class="kpi"><div class="k-lbl">รุ่นการแข่งขัน</div><div class="k-val" id="kpiCats">0</div></div>
-          <div class="kpi"><div class="k-lbl">แมตช์ทั้งหมด</div><div class="k-val" id="kpiMatches">0</div></div>
-          <div class="kpi"><div class="k-lbl">จบแล้ว / กำลังแข่ง</div><div class="k-val" id="kpiDoneLive">0 / 0</div></div>
-        </div>
-        <div class="overview-grid">
-          <div class="card"><div class="poster-frame" id="overviewPoster">🏸</div></div>
-          <div class="card">
-            <h1 id="heroTourName" style="font-size:1.45rem;font-weight:800;">กำลังโหลด...</h1>
-            <div class="meta-pills" id="heroMetaPills"></div>
-            <a href="./register.html" class="btn-apply-big" id="heroApplyLink">✍️ สมัครแข่งขันทันที</a>
-            <div style="font-size:.86rem;font-weight:800;margin-bottom:10px;color:#334155;">เมนูด่วนของรายการ</div>
-            <div class="quick-grid" id="quickMenuGrid"></div>
+      <!-- 1. ภาพรวมรายการ -->
+      <section id="overviewPage" class="page-section active">
+        <div class="bento-grid">
+          <div class="bento-card bento-hero bento-span-8">
+            <div>
+              <div class="bento-pill-gold" id="ovRegBadge">🏆 Official Public Portal</div>
+              <div id="ovTName" class="bento-hero-title">กำลังโหลดรายการ...</div>
+              <div class="bento-hero-sub" id="ovTMeta">สถานที่: - • วันแข่งขัน: - • สนาม: -</div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; position:relative; z-index:1;">
+              <a href="./register.html" id="heroApplyLink" class="btn btn-gold" style="text-decoration:none;">✍️ สมัครแข่งขันทันที</a>
+              <button type="button" class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.24);" onclick="navigateTo('liveScorePage')">📺 จอคะแนนสด</button>
+              <button type="button" class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.24);" onclick="navigateTo('schedulePage')">📅 ตารางแข่งขัน</button>
+            </div>
+          </div>
+
+          <div class="bento-card bento-span-4">
+            <div class="pub-poster" id="overviewPoster">
+              <div style="text-align:center; padding:16px;"><div style="font-size:2.8rem;">🏸</div><div style="font-weight:800;">BAD WEB</div></div>
+            </div>
+          </div>
+
+          <div class="bento-card bento-span-3">
+            <div class="bento-stat-head"><span class="bento-stat-label">ทีม / นักกีฬา</span><span class="bento-icon-box icon-navy">👥</span></div>
+            <div id="statTeams" class="bento-stat-num" style="color:#1e3a8a;">0</div>
+            <div class="bento-stat-foot">รายชื่อที่เปิดเผยสาธารณะ</div>
+          </div>
+
+          <div class="bento-card bento-span-3">
+            <div class="bento-stat-head"><span class="bento-stat-label">ประเภทการแข่งขัน</span><span class="bento-icon-box icon-slate">🏷️</span></div>
+            <div id="statCategories" class="bento-stat-num">0</div>
+            <div class="bento-stat-foot">รุ่นที่เปิดใช้งาน</div>
+          </div>
+
+          <div class="bento-card bento-span-3" style="border-top:3px solid #10b981;">
+            <div class="bento-stat-head"><span class="bento-stat-label">กำลังแข่งขัน (Live)</span><span class="bento-icon-box icon-live"><span class="pulse-dot"></span></span></div>
+            <div id="statLive" class="bento-stat-num" style="color:#059669;">0</div>
+            <div class="bento-stat-foot">อัปเดตสดอัตโนมัติ</div>
+          </div>
+
+          <div class="bento-card bento-span-3" style="border-top:3px solid #f59e0b;">
+            <div class="bento-stat-head"><span class="bento-stat-label">แมตช์ทั้งหมด / จบแล้ว</span><span class="bento-icon-box icon-gold">🏅</span></div>
+            <div id="statMatches" class="bento-stat-num" style="color:#b45309;">0 / 0</div>
+            <div class="bento-stat-foot">รวมรอบกลุ่มและน็อกเอาต์</div>
           </div>
         </div>
       </section>
 
-      <section id="tab-applicants" class="tab-panel" style="display:none;">
+      <!-- 2. รายชื่อนักกีฬา (ไม่ดึงสลิป/เบอร์โทร/อีเมล/หมายเหตุแอดมิน) -->
+      <section id="playersPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">👥 รายชื่อนักกีฬา</div>
+            <div class="page-desc">ค้นหาและกรองตามรุ่นหรือสโมสร (ซ่อนรูปสลิปและข้อมูลติดต่อส่วนตัว)</div>
+          </div>
+        </div>
         <div class="card">
-          <div class="toolbar">
-            <select id="catFilter" class="sel" onchange="renderAll()"><option value="">ทุกประเภท</option></select>
-            <input id="search" class="inp" type="search" placeholder="ค้นหาทีม / นักกีฬา / สโมสร" oninput="renderAll()" style="min-width:220px;">
+          <div class="filter-toolbar" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <select id="plCatFilter" class="form-control" style="width:auto; min-width:170px;" onchange="renderAll()"><option value="">ทุกประเภท</option></select>
+            <input type="search" id="plSearchInput" class="search-input-pill" placeholder="🔍 ค้นหาทีม นักกีฬา หรือสโมสร..." oninput="renderAll()">
           </div>
-          <div id="applicantsBody"></div>
+          <div class="table-responsive" id="playersBody"></div>
         </div>
       </section>
 
-      <section id="tab-bracket" class="tab-panel" style="display:none;"><div class="card" id="bracketBody"></div></section>
-      <section id="tab-schedule" class="tab-panel" style="display:none;"><div class="card" id="scheduleBody"></div></section>
-      <section id="tab-groups" class="tab-panel" style="display:none;"><div class="card" id="groupsBody"></div></section>
-      <section id="tab-live" class="tab-panel" style="display:none;"><div class="live-grid" id="liveBody"></div></section>
-      <section id="tab-results" class="tab-panel" style="display:none;"><div class="card" id="resultsBody"></div></section>
+      <!-- 3. สายการแข่งขัน -->
+      <section id="bracketPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🗂️ สายการแข่งขัน (Knockout)</div>
+            <div class="page-desc">โปรแกรมและผลการแข่งขันรอบน็อกเอาต์</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="filter-toolbar" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <select id="brCatFilter" class="form-control" style="width:auto; min-width:170px;" onchange="renderAll()"><option value="">ทุกประเภท</option></select>
+          </div>
+          <div class="table-responsive" id="bracketBody"></div>
+        </div>
+      </section>
+
+      <!-- 4. ตารางแข่งขัน -->
+      <section id="schedulePage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📅 ตารางแข่งขัน</div>
+            <div class="page-desc">คิวการแข่งขันแยกตามวัน สนาม และรุ่น</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="filter-toolbar" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <select id="scCatFilter" class="form-control" style="width:auto; min-width:170px;" onchange="renderAll()"><option value="">ทุกประเภท</option></select>
+            <input type="search" id="scSearchInput" class="search-input-pill" placeholder="🔍 ค้นหาคู่แข่งขัน..." oninput="renderAll()">
+          </div>
+          <div class="table-responsive" id="scheduleBody"></div>
+        </div>
+      </section>
+
+      <!-- 5. ตารางคะแนนกลุ่ม -->
+      <section id="standingsPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📈 ตารางคะแนนกลุ่ม</div>
+            <div class="page-desc">รายชื่อทีมในแต่ละกลุ่มและโปรแกรมรอบแบ่งกลุ่ม</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="filter-toolbar" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <select id="stCatFilter" class="form-control" style="width:auto; min-width:170px;" onchange="renderAll()"><option value="">ทุกประเภท</option></select>
+          </div>
+          <div id="groupsBody"></div>
+        </div>
+      </section>
+
+      <!-- 6. จอคะแนนสด -->
+      <section id="liveScorePage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📺 จอคะแนนสด (Live Score)</div>
+            <div class="page-desc">แสดงสถานะสนามและคู่ที่กำลังแข่งขันแบบ Real-time (อัปเดตทุก 15 วินาที)</div>
+          </div>
+        </div>
+        <div class="pub-live-grid" id="liveBody"></div>
+      </section>
+
+      <!-- 7. สรุปผล -->
+      <section id="resultsPage" class="page-section">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🥇 สรุปผลการแข่งขัน</div>
+            <div class="page-desc">รวมผลการแข่งขันที่เสร็จสิ้นแล้วทั้งหมด</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="filter-toolbar" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+            <select id="reCatFilter" class="form-control" style="width:auto; min-width:170px;" onchange="renderAll()"><option value="">ทุกประเภท</option></select>
+          </div>
+          <div class="table-responsive" id="resultsBody"></div>
+        </div>
+      </section>
+
     </main>
   </div>
 </div>
@@ -169,45 +263,53 @@
 const $ = id => document.getElementById(id);
 const ACTIVE_KEY = 'BADWEB_ACTIVE_TOURNAMENT_ID';
 const params = new URLSearchParams(location.search);
-const wantedId = (params.get('t') || '').trim() || (() => { try { return (localStorage.getItem(ACTIVE_KEY) || '').trim(); } catch (e) { return ''; } })();
+const wantedId = (params.get('t') || '').trim() || (() => {
+  try { return (localStorage.getItem(ACTIVE_KEY) || '').trim(); } catch (e) { return ''; }
+})();
 
 const TAB_META = {
-  overview:   { title: '1. ภาพรวมรายการ',   cfgKey: null },
-  applicants: { title: '4. รายชื่อนักกีฬา',  cfgKey: 'show_applicants' },
-  bracket:    { title: '5. สายการแข่งขัน',   cfgKey: 'show_bracket' },
-  schedule:   { title: '6. ตารางแข่งขัน',    cfgKey: 'show_schedule' },
-  groups:     { title: '7. ตารางคะแนนกลุ่ม', cfgKey: 'show_groups' },
-  live:       { title: '8. จอคะแนนสด',       cfgKey: 'show_live' },
-  results:    { title: '9. สรุปผล',          cfgKey: 'show_results' }
+  overviewPage:  { title: 'ภาพรวมรายการ',    cfgKey: null },
+  playersPage:   { title: 'รายชื่อนักกีฬา',   cfgKey: 'show_applicants' },
+  bracketPage:   { title: 'สายการแข่งขัน',    cfgKey: 'show_bracket' },
+  schedulePage:  { title: 'ตารางแข่งขัน',     cfgKey: 'show_schedule' },
+  standingsPage: { title: 'ตารางคะแนนกลุ่ม',  cfgKey: 'show_groups' },
+  liveScorePage: { title: 'จอคะแนนสด',        cfgKey: 'show_live' },
+  resultsPage:   { title: 'สรุปผล',           cfgKey: 'show_results' }
 };
 
-let sb, tab = 'overview', loading = false, tour = null;
-let publicConfig = { show_applicants:true, show_groups:true, show_bracket:true, show_schedule:true, show_live:true, show_results:true };
-let S = { cats:[], teams:[], players:[], matches:[], courts:[] };
+let sb, currentTab = 'overviewPage', loading = false, tour = null;
+let S = { cats: [], teams: [], players: [], matches: [], courts: [] };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const up = v => String(v || '').toUpperCase();
 const thaiDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { day:'numeric', month:'short', year:'numeric' }) : '';
 
-function toggleDrawer(open) {
-  $('sidebar').classList.toggle('open', open);
-  $('drawerBackdrop').classList.toggle('open', open);
+function toggleSidebar() {
+  $('sidebar').classList.toggle('open');
+  document.querySelector('.sidebar-overlay')?.classList.toggle('show');
 }
+
 function showNotice(msg) {
-  const el = $('noticeBanner');
-  el.textContent = msg; el.style.display = 'block';
+  const el = $('pubNotice');
+  el.textContent = msg;
+  el.style.display = 'block';
   clearTimeout(showNotice._t);
-  showNotice._t = setTimeout(() => { el.style.display = 'none'; }, 3600);
+  showNotice._t = setTimeout(() => { el.style.display = 'none'; }, 3800);
 }
-function isTabAllowed(k) {
-  if (k === 'overview') return true;
-  const key = TAB_META[k]?.cfgKey;
-  return key ? (key === 'show_applicants' ? publicConfig.show_applicants !== false : !!publicConfig[key]) : false;
+
+function isTabAllowed(tabId) {
+  if (tabId === 'overviewPage') return true;
+  const key = TAB_META[tabId]?.cfgKey;
+  if (!key) return false;
+  const rawCfg = tour?.public_config;
+  // ถ้ายังไม่เคยตั้งค่า public_config ใน DB ให้เปิดเป็นค่าเริ่มต้น ไม่ซ่อนหายเงียบ
+  if (!rawCfg || typeof rawCfg !== 'object' || !(key in rawCfg)) return true;
+  return rawCfg[key] !== false;
 }
+
 function applyConfigUI() {
-  document.querySelectorAll('.nav-btn[data-cfg]').forEach(btn => {
-    const k = btn.dataset.tab;
-    btn.style.display = isTabAllowed(k) ? '' : 'none';
+  document.querySelectorAll('.pub-nav-btn[data-cfg]').forEach(btn => {
+    btn.style.display = isTabAllowed(btn.dataset.tab) ? '' : 'none';
   });
   const regOpen = tour?.reg_open !== false;
   const regHref = './register.html?t=' + encodeURIComponent(tour?.id || '');
@@ -217,23 +319,20 @@ function applyConfigUI() {
     el.classList.toggle('is-closed', !regOpen);
   });
   if ($('heroApplyLink')) $('heroApplyLink').textContent = regOpen ? '✍️ สมัครแข่งขันทันที' : '🔒 ปิดรับสมัครแล้ว';
-
-  const tiles = [
-    ['applicants','👥','รายชื่อนักกีฬา'],['bracket','🏆','สายการแข่งขัน'],['schedule','📅','ตารางแข่งขัน'],
-    ['groups','🗂️','ตารางคะแนนกลุ่ม'],['live','📺','จอคะแนนสด'],['results','🥇','สรุปผล']
-  ].filter(([k]) => isTabAllowed(k));
-  $('quickMenuGrid').innerHTML = tiles.length
-    ? tiles.map(([k,i,l]) => `<button type="button" class="q-tile" onclick="switchTab('${k}')"><div style="font-size:1.3rem;">${i}</div><div style="font-weight:800;">${l}</div></button>`).join('')
-    : '<div class="empty">ผู้จัดยังไม่ได้เปิดเมนูย่อยเพิ่มเติม</div>';
+  if ($('ovRegBadge')) $('ovRegBadge').textContent = regOpen ? '🟢 เปิดรับสมัคร' : '🔒 ปิดรับสมัคร';
 }
-function switchTab(k, guard = false) {
-  if (!isTabAllowed(k)) { switchTab('overview', true); showNotice('หัวข้อนี้ยังไม่เปิดให้ดูบนหน้าสาธารณะ'); return; }
-  tab = k;
-  document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
-  $('tab-' + k).style.display = '';
-  document.querySelectorAll('.nav-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === k));
-  $('topTabTitle').textContent = TAB_META[k]?.title || '1. ภาพรวมรายการ';
-  if (!guard) toggleDrawer(false);
+
+function navigateTo(tabId, fromGuard = false) {
+  if (!isTabAllowed(tabId)) {
+    navigateTo('overviewPage', true);
+    showNotice('หัวข้อนี้ยังไม่เปิดให้ดูบนหน้าสาธารณะ');
+    return;
+  }
+  currentTab = tabId;
+  document.querySelectorAll('.page-section').forEach(sec => sec.classList.toggle('active', sec.id === tabId));
+  document.querySelectorAll('.pub-nav-btn[data-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+  $('topbarTitle').textContent = TAB_META[tabId]?.title || 'ภาพรวมรายการ';
+  if (!fromGuard && window.innerWidth <= 992) toggleSidebar();
 }
 
 async function fetchRows(q) {
@@ -255,110 +354,153 @@ async function loadData(manual = false) {
       tours = await fetchRows(sb.from('tournaments').select('*').neq('status', 'DRAFT').order('created_at', { ascending: false }).limit(1));
     }
     tour = tours[0] || null;
-    if (!tour) { $('heroTourName').textContent = 'ยังไม่มีรายการแข่งขันที่เปิดเผย'; return; }
+    if (!tour) {
+      $('ovTName').textContent = 'ยังไม่มีรายการแข่งขันที่เปิดเผย';
+      $('syncStatusBadge').textContent = 'ไม่มีรายการ';
+      return;
+    }
     try { localStorage.setItem(ACTIVE_KEY, tour.id); } catch (e) {}
-    publicConfig = { ...publicConfig, ...(tour.public_config || {}) };
 
     const from = t => sb.from(t);
     const [cats, teams, matches, courts] = await Promise.all([
       fetchRows(from('categories').select('id,code,name,mode').eq('tournament_id', tour.id).eq('active', true).order('sort_order')),
       fetchRows(from('public_teams').select('id,category_id,team_code,team_name,club_name,group_code').eq('tournament_id', tour.id).order('team_code')),
       fetchRows(from('matches').select('id,category_id,stage,round_label,group_code,day_no,queue_order,match_date,scheduled_time,team_a_id,team_b_id,court_id,status,score_summary,hold_reason').eq('tournament_id', tour.id).order('day_no').order('queue_order')),
-      fetchRows(from('courts').select('id,label,current_match_id,status').eq('tournament_id', tour.id))
+      fetchRows(from('courts').select('id,label').eq('tournament_id', tour.id))
     ]);
+
     const players = [];
     for (let i = 0; i < teams.length; i += 100) {
-      players.push(...await fetchRows(from('public_players').select('team_id,player_no,full_name,nickname').in('team_id', teams.slice(i, i + 100).map(x => x.id)).order('player_no')));
+      players.push(...await fetchRows(
+        from('public_players').select('team_id,player_no,full_name,nickname')
+          .in('team_id', teams.slice(i, i + 100).map(x => x.id))
+          .order('player_no')
+      ));
     }
     S = { cats, teams, players, matches, courts };
 
     document.title = `${tour.name} — BAD WEB`;
-    $('sideTourName').textContent = $('heroTourName').textContent = tour.name;
-    $('sideTourVenue').textContent = tour.venue || '-';
-    $('sideContact').textContent = 'ติดต่อผู้จัด: ' + (tour.contact_info || '-');
-    $('topTourMeta').textContent = `${tour.venue || '-'} • ${thaiDate(tour.start_date) || 'รอประกาศวัน'} • ${tour.courts_count ?? '-'} สนาม`;
-    $('overviewPoster').innerHTML = tour.poster_url
-      ? `<img src="${esc(tour.poster_url)}" alt="${esc(tour.name)}">`
-      : `<div style="text-align:center;padding:20px;"><div style="font-size:3rem;">🏸</div><div style="font-weight:800;">${esc(tour.name)}</div></div>`;
-    $('heroMetaPills').innerHTML = [
-      `<span class="m-pill ${tour.reg_open !== false ? 'open' : 'closed'}">${tour.reg_open !== false ? '🟢 เปิดรับสมัคร' : '🔒 ปิดรับสมัคร'}</span>`,
-      tour.venue ? `<span class="m-pill">📍 ${esc(tour.venue)}</span>` : '',
-      tour.start_date ? `<span class="m-pill">📅 ${esc(thaiDate(tour.start_date))}</span>` : '',
-      tour.contact_info ? `<span class="m-pill">📞 ${esc(tour.contact_info)}</span>` : ''
-    ].filter(Boolean).join('');
+    $('sideTourName').textContent = $('ovTName').textContent = $('topbarTournamentName').textContent = tour.name;
+    $('sideTourVenue').textContent = tour.venue || 'หน้าสาธารณะ';
+    $('sideContactText').textContent = 'ติดต่อผู้จัด: ' + (tour.contact_info || '-');
+    $('ovTMeta').textContent = `สถานที่: ${tour.venue || '-'} • วันแข่งขัน: ${thaiDate(tour.start_date) || 'รอประกาศ'}${tour.end_date && tour.end_date !== tour.start_date ? ' - ' + thaiDate(tour.end_date) : ''} • สนาม: ${tour.courts_count ?? courts.length ?? '-'} สนาม`;
+    if (tour.poster_url) {
+      $('overviewPoster').innerHTML = `<img src="${esc(tour.poster_url)}" alt="${esc(tour.name)}">`;
+    }
 
     const done = matches.filter(m => up(m.status) === 'FINISHED').length;
     const live = matches.filter(m => up(m.status) === 'LIVE').length;
-    $('kpiTeams').textContent = teams.length;
-    $('kpiCats').textContent = cats.length;
-    $('kpiMatches').textContent = matches.length;
-    $('kpiDoneLive').textContent = `${done} / ${live}`;
+    $('statTeams').textContent = teams.length;
+    $('statCategories').textContent = cats.length;
+    $('statLive').textContent = live;
+    $('statMatches').textContent = `${matches.length} / ${done}`;
 
-    const prev = $('catFilter').value;
-    $('catFilter').innerHTML = '<option value="">ทุกประเภท</option>' + cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.code)})</option>`).join('');
-    $('catFilter').value = cats.some(c => c.id === prev) ? prev : '';
+    const catOpts = '<option value="">ทุกประเภท</option>' + cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.code)})</option>`).join('');
+    ['plCatFilter', 'brCatFilter', 'scCatFilter', 'stCatFilter', 'reCatFilter'].forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      const old = el.value;
+      el.innerHTML = catOpts;
+      if ([...el.options].some(o => o.value === old)) el.value = old;
+    });
 
     applyConfigUI();
     renderAll();
-    if (!isTabAllowed(tab)) switchTab('overview', true);
-    $('lastSyncChip').textContent = (manual ? 'รีเฟรชแล้ว • ' : '') + 'อัปเดต ' + new Date().toLocaleTimeString('th-TH');
+    if (!isTabAllowed(currentTab)) navigateTo('overviewPage', true);
+    $('syncStatusBadge').textContent = (manual ? 'รีเฟรชแล้ว • ' : '🟢 อัปเดต ') + new Date().toLocaleTimeString('th-TH');
   } catch (err) {
     console.error(err);
-    showNotice('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
+    $('syncStatusBadge').textContent = '⚠️ โหลดไม่สำเร็จ';
+    showNotice('โหลดข้อมูลไม่สำเร็จ: ' + (err.message || err));
   } finally {
     loading = false;
   }
 }
 
+const codeOf = id => S.cats.find(c => c.id === id)?.code || '-';
 const playerNames = id => S.players.filter(p => p.team_id === id).map(p => p.full_name + (p.nickname ? ` (${p.nickname})` : '')).join(' / ');
 const teamText = id => { const t = S.teams.find(x => x.id === id); return t ? [t.team_name, playerNames(id)].filter(Boolean).join(' — ') : 'รอผล'; };
 const makeTable = (head, rows) => rows.length
-  ? `<div class="table-wrap"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
-  : '<div class="empty">ยังไม่มีข้อมูลในหมวดนี้</div>';
+  ? `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
+  : '<div class="pub-empty">ยังไม่มีข้อมูลในหมวดนี้</div>';
+
+function matchRowsHtml(list) {
+  return list.map(m => {
+    const court = S.courts.find(c => c.id === m.court_id)?.label || 'คิวรอ';
+    const st = up(m.status);
+    const badge = st === 'LIVE' ? '<span class="pub-badge-live">🔴 LIVE</span>'
+      : st === 'FINISHED' ? '<span class="pub-badge-pass">จบแล้ว</span>'
+      : m.hold_reason ? '<span class="pub-badge-fail">พัก/เลื่อน</span>'
+      : '<span class="pub-badge-wait">รอแข่ง</span>';
+    return `<tr>
+      <td>วันที่ ${esc(m.day_no)} คิว ${esc(m.queue_order || '-')}<br><small style="color:#64748b">${esc(thaiDate(m.match_date))}</small></td>
+      <td>${esc(codeOf(m.category_id))}<br><small style="color:#64748b">${esc(m.round_label)}</small></td>
+      <td>${esc(teamText(m.team_a_id))} <small style="color:#64748b">พบ</small> ${esc(teamText(m.team_b_id))}</td>
+      <td>${esc(court)}<br><small style="color:#64748b">${esc(String(m.scheduled_time || '').slice(0, 5))}</small></td>
+      <td><b>${esc(st === 'SCHEDULED' ? '-' : (m.score_summary || '-'))}</b></td>
+      <td>${badge}</td>
+    </tr>`;
+  });
+}
 
 function renderAll() {
-  const cat = $('catFilter').value;
-  const q = $('search').value.trim().toLowerCase();
-  const code = id => S.cats.find(c => c.id === id)?.code || '-';
-  const inCat = x => !cat || x.category_id === cat;
-  const hit = text => !q || text.toLowerCase().includes(q);
-  const fTeams = S.teams.filter(t => inCat(t) && hit([t.team_code, t.team_name, t.club_name, playerNames(t.id)].join(' ')));
+  // 1. รายชื่อนักกีฬา
+  const plCat = $('plCatFilter').value;
+  const plQ = ($('plSearchInput').value || '').trim().toLowerCase();
+  const fTeams = S.teams.filter(t => (!plCat || t.category_id === plCat) &&
+    (!plQ || [t.team_code, t.team_name, t.club_name, playerNames(t.id)].join(' ').toLowerCase().includes(plQ)));
+  $('playersBody').innerHTML = makeTable(['รหัส', 'รุ่น', 'ทีม / นักกีฬา', 'สโมสร'], fTeams.map(t =>
+    `<tr><td>${esc(t.team_code)}</td><td>${esc(codeOf(t.category_id))}</td><td><b>${esc(t.team_name)}</b><br><small style="color:#64748b">${esc(playerNames(t.id))}</small></td><td>${esc(t.club_name || '-')}</td></tr>`));
 
-  $('applicantsBody').innerHTML = makeTable(['รหัส','รุ่น','ทีม / นักกีฬา','สโมสร'], fTeams.map(t =>
-    `<tr><td>${esc(t.team_code)}</td><td>${esc(code(t.category_id))}</td><td><b>${esc(t.team_name)}</b><br><small style="color:var(--muted)">${esc(playerNames(t.id))}</small></td><td>${esc(t.club_name || '-')}</td></tr>`));
+  // 2. สายการแข่งขัน (KO)
+  const brCat = $('brCatFilter').value;
+  const koMatches = S.matches.filter(m => (!brCat || m.category_id === brCat) && up(m.stage) === 'KNOCKOUT');
+  $('bracketBody').innerHTML = makeTable(['วัน/คิว', 'รุ่น/รอบ', 'คู่แข่งขัน', 'สนาม/เวลา', 'คะแนน', 'สถานะ'], matchRowsHtml(koMatches));
 
+  // 3. ตารางแข่งขัน
+  const scCat = $('scCatFilter').value;
+  const scQ = ($('scSearchInput').value || '').trim().toLowerCase();
+  const scMatches = S.matches.filter(m => (!scCat || m.category_id === scCat) &&
+    (!scQ || [teamText(m.team_a_id), teamText(m.team_b_id), m.round_label].join(' ').toLowerCase().includes(scQ)));
+  $('scheduleBody').innerHTML = makeTable(['วัน/คิว', 'รุ่น/รอบ', 'คู่แข่งขัน', 'สนาม/เวลา', 'คะแนน', 'สถานะ'], matchRowsHtml(scMatches));
+
+  // 4. ตารางคะแนนกลุ่ม
+  const stCat = $('stCatFilter').value;
+  const grpTeams = S.teams.filter(t => (!stCat || t.category_id === stCat) && t.group_code);
   const groups = {};
-  fTeams.filter(t => t.group_code).forEach(t => {
-    const k = code(t.category_id) + ' กลุ่ม ' + String(t.group_code).replace(/^G/, '');
+  grpTeams.forEach(t => {
+    const k = `${codeOf(t.category_id)} กลุ่ม ${String(t.group_code).replace(/^G/, '')}`;
     (groups[k] ||= []).push(t);
   });
-  const groupCards = '<div class="grid-cards">' + Object.keys(groups).sort((a,b)=>a.localeCompare(b,'th',{numeric:true})).map(k =>
-    `<div class="box"><b>${esc(k)}</b>${groups[k].map(t => `<p style="margin-top:6px;">${esc(t.team_name)}<br><small style="color:var(--muted)">${esc(playerNames(t.id))}</small></p>`).join('')}</div>`).join('') + '</div>';
+  const groupCards = Object.keys(groups).length
+    ? '<div class="pub-group-grid">' + Object.keys(groups).sort((a, b) => a.localeCompare(b, 'th', { numeric: true })).map(k =>
+        `<div class="bento-card" style="padding:14px;"><b>${esc(k)}</b>${groups[k].map(t => `<p style="margin-top:6px; font-size:0.86rem;">${esc(t.team_name)}<br><small style="color:#64748b">${esc(playerNames(t.id))}</small></p>`).join('')}</div>`).join('') + '</div>'
+    : '';
+  const grpMatches = S.matches.filter(m => (!stCat || m.category_id === stCat) && up(m.stage) === 'GROUP');
+  $('groupsBody').innerHTML = groupCards + `<div class="table-responsive">${makeTable(['วัน/คิว', 'รุ่น/รอบ', 'คู่แข่งขัน', 'สนาม/เวลา', 'คะแนน', 'สถานะ'], matchRowsHtml(grpMatches))}</div>`;
 
-  const matchRows = stage => S.matches.filter(m => inCat(m) && (!stage || m.stage === stage) && hit([teamText(m.team_a_id), teamText(m.team_b_id), m.round_label].join(' ')))
-    .map(m => {
-      const court = S.courts.find(c => c.id === m.court_id)?.label || 'คิวรอ';
-      const st = up(m.status);
-      const status = st === 'LIVE' ? '🔴 กำลังแข่ง' : st === 'FINISHED' ? 'จบแล้ว' : m.hold_reason ? 'พัก / เลื่อน' : 'รอแข่ง';
-      return `<tr><td>วันที่ ${esc(m.day_no)} คิว ${esc(m.queue_order || '-')}<br><small style="color:var(--muted)">${esc(thaiDate(m.match_date))}</small></td>
-        <td>${esc(code(m.category_id))}<br><small style="color:var(--muted)">${esc(m.round_label)}</small></td>
-        <td>${esc(teamText(m.team_a_id))} <b>พบ</b> ${esc(teamText(m.team_b_id))}</td>
-        <td>${esc(court)}<br><small style="color:var(--muted)">${esc(String(m.scheduled_time || '').slice(0,5))}</small></td>
-        <td>${esc(st === 'SCHEDULED' ? '-' : (m.score_summary || '-'))}</td><td>${status}</td></tr>`;
-    });
-
-  $('groupsBody').innerHTML = groupCards + makeTable(['วัน/คิว','รุ่น/รอบ','คู่แข่งขัน','สนาม/เวลา','คะแนน','สถานะ'], matchRows('GROUP'));
-  $('bracketBody').innerHTML = makeTable(['วัน/คิว','รุ่น/รอบ','คู่แข่งขัน','สนาม/เวลา','คะแนน','สถานะ'], matchRows('KNOCKOUT'));
-  $('scheduleBody').innerHTML = makeTable(['วัน/คิว','รุ่น/รอบ','คู่แข่งขัน','สนาม/เวลา','คะแนน','สถานะ'], matchRows(null));
-
+  // 5. จอคะแนนสด
   const liveMatches = S.matches.filter(m => up(m.status) === 'LIVE');
   $('liveBody').innerHTML = liveMatches.length
-    ? liveMatches.map(m => `<div class="court-card"><div class="court-head"><span>${esc(S.courts.find(c=>c.id===m.court_id)?.label || 'สนาม')}</span><span class="badge b-live">LIVE</span></div><div style="font-size:.82rem;color:var(--muted);margin-bottom:6px;">${esc(code(m.category_id))} • ${esc(m.round_label || '')}</div><div class="score-box">${esc(teamText(m.team_a_id))} vs ${esc(teamText(m.team_b_id))}<div style="margin-top:6px;font-size:1.2rem;">${esc(m.score_summary || '0 - 0')}</div></div></div>`).join('')
-    : '<div class="card empty">ขณะนี้ยังไม่มีแมตช์ที่กำลังแข่งขันสด</div>';
+    ? liveMatches.map(m => `<div class="bento-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <b>${esc(S.courts.find(c => c.id === m.court_id)?.label || 'สนาม')}</b>
+          <span class="pub-badge-live">🔴 LIVE</span>
+        </div>
+        <div style="font-size:0.8rem; color:#64748b;">${esc(codeOf(m.category_id))} • ${esc(m.round_label || '')}</div>
+        <div class="pub-score-box">
+          <div style="font-size:0.88rem;">${esc(teamText(m.team_a_id))}</div>
+          <div style="font-size:1.35rem; margin:6px 0; color:#fbbf24;">${esc(m.score_summary || '0 - 0')}</div>
+          <div style="font-size:0.88rem;">${esc(teamText(m.team_b_id))}</div>
+        </div>
+      </div>`).join('')
+    : '<div class="bento-card pub-empty" style="grid-column:1/-1;">ขณะนี้ยังไม่มีแมตช์ที่กำลังแข่งขันสด</div>';
 
-  const doneMatches = S.matches.filter(m => up(m.status) === 'FINISHED');
-  $('resultsBody').innerHTML = makeTable(['รุ่น','รอบ','คู่แข่งขัน','คะแนนสรุป'], doneMatches.map(m =>
-    `<tr><td>${esc(code(m.category_id))}</td><td>${esc(m.round_label || '-')}</td><td>${esc(teamText(m.team_a_id))} พบ ${esc(teamText(m.team_b_id))}</td><td><b>${esc(m.score_summary || '-')}</b></td></tr>`));
+  // 6. สรุปผล
+  const reCat = $('reCatFilter').value;
+  const doneMatches = S.matches.filter(m => (!reCat || m.category_id === reCat) && up(m.status) === 'FINISHED');
+  $('resultsBody').innerHTML = makeTable(['รุ่น', 'รอบ', 'คู่แข่งขัน', 'คะแนนสรุป'], doneMatches.map(m =>
+    `<tr><td>${esc(codeOf(m.category_id))}</td><td>${esc(m.round_label || '-')}</td><td>${esc(teamText(m.team_a_id))} <small style="color:#64748b">พบ</small> ${esc(teamText(m.team_b_id))}</td><td><b>${esc(m.score_summary || '-')}</b></td></tr>`));
 }
 
 const cfg = window.SUPABASE_CONFIG;
@@ -366,6 +508,9 @@ if (cfg?.url && cfg?.anonKey && window.supabase) {
   sb = window.supabase.createClient(cfg.url, cfg.anonKey);
   loadData(false);
   setInterval(() => { if (!document.hidden) loadData(false); }, 15000);
+} else {
+  $('ovTName').textContent = 'เชื่อมต่อระบบไม่ได้';
+  $('syncStatusBadge').textContent = 'ตรวจสอบ supabase-config.js';
 }
 </script>
 </body>
