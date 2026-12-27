@@ -31,6 +31,111 @@
     }
     [data-role="manager-only"], [data-role="admin-only"], .pl-tm-admin-note { display: none !important; }
 button[onclick*="window.print"], #stPrintBtn { display: none !important; }
+/* === LUXURY PUBLIC HOME V2 === */
+.lux-home-wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+/* 1. Poster 16:9 */
+.lux-poster-frame {
+  width: 100%; aspect-ratio: 16 / 9; max-height: 430px; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(135deg, #0b1120 0%, #1e293b 50%, #0f172a 100%);
+  box-shadow: 0 20px 45px rgba(11, 17, 32, 0.16); border: 1px solid rgba(255,255,255,0.12);
+  display: flex; align-items: center; justify-content: center; position: relative;
+}
+.lux-poster-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* 2. Horizontal Compact Title Bar */
+.lux-info-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 16px 24px; border-radius: 18px;
+  background: linear-gradient(135deg, #0b1120 0%, #172554 100%);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14); color: #fff;
+}
+.lux-info-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lux-gold-tag {
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35);
+}
+.lux-tour-title { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.01em; color: #ffffff; }
+.lux-tour-meta { font-size: 0.84rem; color: #cbd5e1; font-weight: 500; }
+
+/* 3. Prominent Center CTA Button */
+.lux-cta-zone { display: flex; justify-content: center; padding: 6px 0; }
+.lux-apply-hero {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-width: 280px; padding: 15px 38px; border-radius: 999px;
+  background: linear-gradient(135deg, #059669 0%, #10b981 55%, #047857 100%);
+  color: #ffffff !important; font-size: 1.08rem; font-weight: 800; text-decoration: none;
+  box-shadow: 0 12px 28px rgba(16, 185, 129, 0.34), inset 0 1px 0 rgba(255,255,255,0.35);
+  border: 1px solid rgba(255,255,255,0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.lux-apply-hero:hover {
+  transform: translateY(-3px); filter: brightness(1.06);
+  box-shadow: 0 18px 34px rgba(16, 185, 129, 0.44);
+}
+
+/* 4. 4 Quick-Nav Cards */
+.lux-nav-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 900px) { .lux-nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.lux-nav-card {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px; padding: 24px 16px; border-radius: 20px;
+  background: #ffffff; border: 1.5px solid #e2e8f0; cursor: pointer; text-align: center;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.lux-nav-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1); }
+.lux-nav-icon {
+  width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center;
+  justify-content: center; font-size: 1.5rem; transition: transform 0.2s ease;
+}
+.lux-nav-card:hover .lux-nav-icon { transform: scale(1.08); }
+.lux-nav-title { font-size: 0.98rem; font-weight: 800; color: #0f172a; }
+.lux-nav-sub { font-size: 0.76rem; color: #64748b; font-weight: 500; }
+
+.lux-nav-card.c-cyan:hover { border-color: #06b6d4; }
+.lux-nav-card.c-cyan .lux-nav-icon { background: #ecfeff; color: #0891b2; }
+.lux-nav-card.c-amber:hover { border-color: #f59e0b; }
+.lux-nav-card.c-amber .lux-nav-icon { background: #fffbeb; color: #d97706; }
+.lux-nav-card.c-blue:hover { border-color: #3b82f6; }
+.lux-nav-card.c-blue .lux-nav-icon { background: #eff6ff; color: #2563eb; }
+.lux-nav-card.c-rose:hover { border-color: #f43f5e; }
+.lux-nav-card.c-rose .lux-nav-icon { background: #fff1f2; color: #e11d48; }
+
+/* 5. Live Scoreboard Section on Home */
+.lux-live-section {
+  background: #0b1120; border-radius: 22px; padding: 22px; color: #fff;
+  border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 18px 40px rgba(11, 17, 32, 0.18);
+}
+.lux-live-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.lux-live-title { display: flex; align-items: center; gap: 10px; font-size: 1.08rem; font-weight: 800; }
+.lux-live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.lux-live-card {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; padding: 16px; transition: border-color 0.2s ease;
+}
+.lux-live-card:hover { border-color: rgba(251, 191, 36, 0.45); }
+.lux-live-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.76rem; color: #94a3b8; margin-bottom: 12px; font-weight: 700;
+}
+.lux-live-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+.lux-live-row + .lux-live-row { border-top: 1px dashed rgba(255,255,255,0.1); }
+.lux-live-team { font-size: 0.92rem; font-weight: 700; color: #f8fafc; }
+.lux-live-score {
+  font-family: 'Inter', sans-serif; font-size: 1.45rem; font-weight: 900;
+  color: #fbbf24; min-width: 38px; text-align: right;
+}
+.lux-live-empty {
+  text-align: center; padding: 34px 16px; color: #94a3b8; font-size: 0.9rem;
+  background: rgba(255,255,255,0.03); border-radius: 14px; border: 1px dashed rgba(255,255,255,0.12);
+}
   </style>
 </head>
 <body>
@@ -79,62 +184,77 @@ button[onclick*="window.print"], #stPrintBtn { display: none !important; }
 
     <main class="content-area">
 
-      <!-- 1. ภาพรวมรายการ -->
+     <!-- 1. ภาพรวมรายการ (Luxury Modern Home) -->
       <section id="overviewPage" class="page-section active">
-        <div class="bento-grid">
-          <div class="bento-card bento-hero bento-span-8">
-            <div>
-              <div class="bento-pill-gold">🏆 Live Tournament Public Portal</div>
-              <div id="ovTName" class="bento-hero-title">BAD WEB Tournament</div>
-              <div class="bento-hero-sub" id="ovTMeta">สถานที่: - • วันแข่งขัน: - • สนาม: -</div>
-            </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; position:relative; z-index:1;">
-              <a href="./register.html" id="heroApplyLink" class="btn btn-gold" style="text-decoration:none;">✍️ สมัครแข่งขันทันที</a>
-              <button type="button" class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.24);" onclick="navigateTo('liveScorePage')">📺 จอคะแนนสด (Live TV)</button>
-              <button type="button" class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.24);" onclick="navigateTo('schedulePage')">📅 ตารางแข่งขัน</button>
+        <div class="lux-home-wrap">
+
+          <!-- 1) โปสเตอร์ 16:9 ด้านบนสุด -->
+          <div class="lux-poster-frame" id="pubPosterBox">
+            <div style="text-align:center; padding:20px;">
+              <div style="font-size:3rem; margin-bottom:6px;">🏸</div>
+              <div style="font-weight:800; font-size:1.15rem; letter-spacing:0.06em; color:#fbbf24;">BAD WEB TOURNAMENT</div>
+              <div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">แนะนำขนาดโปสเตอร์ 16:9 แนวนอน (1920 × 1080 px)</div>
             </div>
           </div>
 
-          <div class="bento-card bento-span-4">
-            <div class="pub-poster-wrap" id="pubPosterBox">
-              <div style="text-align:center; padding:16px;"><div style="font-size:2.8rem;">🏸</div><div style="font-weight:800;">BAD WEB</div></div>
+          <!-- 2) แถบชื่อรายการและรายละเอียดแนวนอนยาว -->
+          <div class="lux-info-bar">
+            <div class="lux-info-left">
+              <span class="lux-gold-tag">🏆 OFFICIAL PORTAL</span>
+              <div id="ovTName" class="lux-tour-title">BAD WEB Tournament</div>
             </div>
+            <div id="ovTMeta" class="lux-tour-meta">📍 - • 📅 - • 🏟️ -</div>
           </div>
 
-          <div class="bento-card bento-span-3">
-            <div class="bento-stat-head"><span class="bento-stat-label">นักกีฬา / ทีมสมัคร</span><span class="bento-icon-box icon-navy">👥</span></div>
-            <div id="statPlayers" class="bento-stat-num" style="color:#1e3a8a;">0</div>
-            <div id="statPlayersSub" class="bento-stat-foot">ผ่านและชำระเงินแล้ว 0 ทีม</div>
+          <!-- 3) ปุ่มสมัครแข่งขันเด่นตรงกลาง -->
+          <div class="lux-cta-zone">
+            <a href="./register.html" id="heroApplyLink" class="lux-apply-hero">
+              <span>✍️</span><span>สมัครแข่งขันทันที</span>
+            </a>
           </div>
 
-          <div class="bento-card bento-span-3">
-            <div class="bento-stat-head"><span class="bento-stat-label">แมตช์ทั้งหมด</span><span class="bento-icon-box icon-slate">📋</span></div>
-            <div id="statMatches" class="bento-stat-num">0</div>
-            <div id="statFinishedSub" class="bento-stat-foot">แข่งขันเสร็จแล้ว 0 คู่</div>
+          <!-- 4) ปุ่มนำทาง 4 หน้าหลัก (แทนกล่องสถิติ 4 ช่องเดิม) -->
+          <div class="lux-nav-grid">
+            <button type="button" class="lux-nav-card c-cyan" onclick="navigateTo('playersPage')">
+              <div class="lux-nav-icon">👥</div>
+              <div class="lux-nav-title">รายชื่อนักกีฬา</div>
+              <div class="lux-nav-sub">ตรวจสอบรายชื่อและสถานะ</div>
+            </button>
+
+            <button type="button" class="lux-nav-card c-amber" onclick="navigateTo('schedulePage')">
+              <div class="lux-nav-icon">📅</div>
+              <div class="lux-nav-title">ตารางแข่งขัน</div>
+              <div class="lux-nav-sub">เช็กคิว สนาม และเวลาแข่ง</div>
+            </button>
+
+            <button type="button" class="lux-nav-card c-blue" onclick="navigateTo('standingsPage')">
+              <div class="lux-nav-icon">📈</div>
+              <div class="lux-nav-title">ตารางคะแนน</div>
+              <div class="lux-nav-sub">อันดับคะแนนรอบแบ่งกลุ่ม</div>
+            </button>
+
+            <button type="button" class="lux-nav-card c-rose" onclick="navigateTo('bracketPage')">
+              <div class="lux-nav-icon">🗂️</div>
+              <div class="lux-nav-title">สายการแข่งขัน</div>
+              <div class="lux-nav-sub">แผนผังสายรอบน็อกเอาต์</div>
+            </button>
           </div>
 
-          <div class="bento-card bento-span-3" style="border-top:3px solid #10b981;">
-            <div class="bento-stat-head"><span class="bento-stat-label">กำลังแข่งขัน (Live)</span><span class="bento-icon-box icon-live"><span class="pulse-dot"></span></span></div>
-            <div id="statLive" class="bento-stat-num" style="color:#059669;">0</div>
-            <div class="bento-stat-foot">ซิงก์คะแนนสดจากกรรมการ</div>
-          </div>
-
-          <div class="bento-card bento-span-3" style="border-top:3px solid #f59e0b;">
-            <div class="bento-stat-head"><span class="bento-stat-label">รับรองผลแล้ว</span><span class="bento-icon-box icon-gold">🏅</span></div>
-            <div id="statCertified" class="bento-stat-num" style="color:#b45309;">0</div>
-            <div class="bento-stat-foot">ล็อกผลยืนยันอย่างเป็นทางการ</div>
-          </div>
-
-          <div class="bento-card bento-span-12">
-            <div class="bento-card-header">
-              <div class="bento-card-title"><span class="pulse-dot"></span>แมตช์กำลังแข่งขันและผลการแข่งขันล่าสุด</div>
+          <!-- 5) โซนจอคะแนนสด (แทนตารางแมตช์ล่าสุด) -->
+          <div class="lux-live-section">
+            <div class="lux-live-head">
+              <div class="lux-live-title">
+                <span class="pulse-dot"></span>
+                <span>จอคะแนนสด (Live Scoreboard)</span>
+              </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('resultsPage')">🥇 สรุปผล</button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="navigateTo('schedulePage')">📅 ดูตารางทั้งหมด</button>
+                <button type="button" class="btn btn-sm" style="background:rgba(251,191,36,0.16); color:#fbbf24; border:1px solid rgba(251,191,36,0.35);" onclick="navigateTo('liveScorePage')">📺 เปิดจอใหญ่ (Live TV)</button>
+                <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border:1px solid rgba(255,255,255,0.16);" onclick="navigateTo('resultsPage')">🥇 สรุปผล</button>
               </div>
             </div>
-            <div class="table-responsive"><table id="overviewMatchesTable"></table></div>
+            <div id="homeLiveBoardContainer"></div>
           </div>
+
         </div>
       </section>
 
@@ -359,6 +479,51 @@ button[onclick*="window.print"], #stPrintBtn { display: none !important; }
       if (btn.textContent.trim() === 'เปิดสนาม') btn.style.display = 'none';
     });
   }).observe(document.body, { childList: true, subtree: true });
+function renderHomeLiveBoard_() {
+    const box = document.getElementById('homeLiveBoardContainer');
+    if (!box || typeof DB === 'undefined') return;
+    const liveMatches = (DB.matches || []).filter(m => m.status === 'Live');
+    if (!liveMatches.length) {
+      box.innerHTML =
+        '<div class="lux-live-empty">' +
+          '<div style="font-size:1.5rem; margin-bottom:6px;">🏟️</div>' +
+          '<div>ยังไม่มีคู่ที่กำลังแข่งขันสดในขณะนี้</div>' +
+          '<div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.25);" onclick="navigateTo(\'schedulePage\')">ดูคิวแข่งขันถัดไป →</button></div>' +
+        '</div>';
+      return;
+    }
+    box.innerHTML = '<div class="lux-live-grid">' + liveMatches.map(m => {
+      const st = (typeof safeParseState === 'function') ? safeParseState(m.scoreStateJson) : { scoreA: 0, scoreB: 0, setsA: 0, setsB: 0 };
+      return '<div class="lux-live-card" style="cursor:pointer;" onclick="navigateTo(\'liveScorePage\')">' +
+        '<div class="lux-live-meta">' +
+          '<span style="color:#10b981;">● LIVE • ' + esc(m.court || 'สนามแข่งขัน') + '</span>' +
+          '<span>' + esc(m.category) + ' • ' + esc(m.matchId) + '</span>' +
+        '</div>' +
+        '<div class="lux-live-row">' +
+          '<div class="lux-live-team">' + esc(m.teamA) + '</div>' +
+          '<div class="lux-live-score">' + st.scoreA + '</div>' +
+        '</div>' +
+        '<div class="lux-live-row">' +
+          '<div class="lux-live-team">' + esc(m.teamB) + '</div>' +
+          '<div class="lux-live-score">' + st.scoreB + '</div>' +
+        '</div>' +
+        '<div style="margin-top:8px; font-size:0.75rem; color:#94a3b8; display:flex; justify-content:space-between;">' +
+          '<span>' + esc(m.round || '') + '</span>' +
+          '<span>เซต: <b style="color:#fff;">' + st.setsA + ' - ' + st.setsB + '</b></span>' +
+        '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (typeof window.renderOverviewDashboard === 'function') {
+      const origOv = window.renderOverviewDashboard;
+      window.renderOverviewDashboard = function() {
+        origOv.apply(this, arguments);
+        renderHomeLiveBoard_();
+      };
+    }
+  });
 </script>
 </body>
 </html>
