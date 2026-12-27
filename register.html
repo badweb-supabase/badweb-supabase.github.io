@@ -175,7 +175,7 @@
     }
     .btn-logout:hover { background: #dc2626; color: #fff; }
 
-    /* Two Big Choice Cards (หน้าเลือกหัวข้อก่อนเข้าดูรายละเอียด) */
+    /* Two Big Choice Cards */
     .hub-choice-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -237,7 +237,7 @@
       background: #0b1120; color: #fbbf24; font-weight: 900;
     }
 
-    /* Sub-page Top Bar (เมื่อกดเข้าดูรายละเอียด) */
+    /* Sub-page Top Bar */
     .detail-nav-bar {
       display: flex;
       align-items: center;
@@ -340,25 +340,72 @@
       border: none; cursor: pointer;
     }
 
-    /* Team Cards */
+    /* Team Cards with Avatars + Clickable */
     .team-card {
-      background: #fff; border: 1px solid var(--border); border-left: 5px solid #0b1120;
-      border-radius: 18px; padding: 18px; margin-bottom: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid #0b1120;
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
     }
-    .team-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .team-code { font-weight: 800; color: #059669; font-size: 0.92rem; }
-    .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .team-card:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1);
+    }
+    .team-card-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .team-avs {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .team-avs img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+      background: #e2e8f0;
+    }
+    .team-avs img + img { margin-left: -14px; }
+    .team-main { flex: 1; min-width: 0; }
+    .team-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .team-code { font-weight: 800; color: #059669; font-size: 0.88rem; }
+    .team-name { font-weight: 800; font-size: 1rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .team-sub { font-size: 0.83rem; color: #475569; margin-top: 2px; }
+    .team-card-foot {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: 700;
+    }
+    .team-open-cta { color: #1d4ed8; font-weight: 800; }
+
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .b-wait { background: #fef3c7; color: #92400e; }
     .b-ok { background: #dcfce7; color: #166534; }
     .b-err { background: #fee2e2; color: #991b1b; }
     .b-gray { background: #f1f5f9; color: #475569; }
     .note-box {
       background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
-      border-radius: 12px; padding: 10px 13px; font-size: 0.84rem; margin: 10px 0;
+      border-radius: 12px; padding: 9px 12px; font-size: 0.82rem; margin-top: 10px;
     }
     .slip-box {
-      margin-top: 12px; padding: 14px; background: #f0fdf4; border: 1px solid #bbf7d0;
+      margin-top: 14px; padding: 14px; background: #f0fdf4; border: 1px solid #bbf7d0;
       border-radius: 14px;
     }
     .btn-slip {
@@ -367,8 +414,71 @@
     }
     .btn-slip:disabled { opacity: 0.6; cursor: not-allowed; }
 
+    /* Team Detail Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.72);
+      backdrop-filter: blur(5px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(7, 11, 20, 0.45);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+    .modal-close {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: #334155; font-size: 1rem; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .modal-close:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .detail-player-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 10px;
+    }
+    .detail-player-card img {
+      width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+      border: 2.5px solid #0b1120; background: #e2e8f0; flex-shrink: 0;
+    }
+    .slip-preview-img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      margin-top: 8px;
+      display: block;
+    }
+
     @media (max-width: 600px) {
       .grid-2, .hub-choice-grid { grid-template-columns: 1fr; }
+      .team-card-row { align-items: flex-start; }
     }
   </style>
 </head>
@@ -479,7 +589,7 @@
     </form>
   </div>
 
-  <!-- หน้าเลือกเมนู 2 หัวข้อหลัก (แสดงก่อนเข้าดูรายละเอียด) -->
+  <!-- หน้าเลือกเมนู 2 หัวข้อหลัก -->
   <section id="hubChoiceView" style="display:none;">
     <div class="hub-choice-grid">
       <button type="button" class="choice-card is-new" onclick="setMainTab('reg')">
@@ -632,6 +742,20 @@
   </section>
 </main>
 
+<!-- Modal รายละเอียดทีม -->
+<div id="teamDetailModal" class="modal-backdrop" onclick="if(event.target===this) closeTeamDetailModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div id="tdCode" class="team-code">-</div>
+        <h3 id="tdTitle" style="font-size:1.15rem; font-weight:900; color:#0f172a; margin-top:2px;">รายละเอียดทีม</h3>
+      </div>
+      <button type="button" class="modal-close" onclick="closeTeamDetailModal()">✕</button>
+    </div>
+    <div id="teamDetailBody"></div>
+  </div>
+</div>
+
 <script src="./supabase-config.js"></script>
 <script>
   const cfg = window.SUPABASE_CONFIG || {};
@@ -654,6 +778,7 @@
   let eventDate = null;
   let myTeamsCache = [];
   let notificationsCache = [];
+  let openedTeamId = null;
 
   const cleanPhone = s => String(s || '').replace(/[^0-9]/g, '');
   const getRedirectUrl = () => location.origin + location.pathname + (tournamentId ? '?t=' + encodeURIComponent(tournamentId) : '');
@@ -673,16 +798,20 @@
     return new Date(y, m - 1, d);
   }
 
-  function updateAge(n) {
-    const dobVal = $(`p${n}Dob`).value;
-    const out = $(`p${n}Age`);
-    if (!dobVal) { out.value = ''; return; }
+  function calcAgeText(dobVal) {
+    if (!dobVal) return '';
     const dob = parseDate(dobVal);
+    if (isNaN(dob.getTime())) return '';
     const ref = eventDate ? parseDate(eventDate) : new Date();
     let age = ref.getFullYear() - dob.getFullYear();
     const m = ref.getMonth() - dob.getMonth();
     if (m < 0 || (m === 0 && ref.getDate() < dob.getDate())) age--;
-    out.value = age >= 0 ? `${age} ปี` : '';
+    return age >= 0 ? `${age} ปี` : '';
+  }
+
+  function updateAge(n) {
+    const dobVal = $(`p${n}Dob`).value;
+    $(`p${n}Age`).value = calcAgeText(dobVal);
   }
 
   function resizeImage(file, maxSize = 240) {
@@ -766,7 +895,7 @@
     }
     list.innerHTML = notificationsCache.map(n => {
       const isUnread = !n.is_read && !readIds.has(n.id);
-      return `<div class="bell-item ${isUnread ? 'is-unread' : ''}" onclick="openNotificationTarget('${esc(n.id)}')">
+      return `<div class="bell-item ${isUnread ? 'is-unread' : ''}" onclick="openNotificationTarget('${esc(n.id)}', '${esc(n.teamId || '')}')">
         <div class="bell-title">${esc(n.title)}</div>
         <div class="bell-body">${esc(n.body)}</div>
       </div>`;
@@ -783,7 +912,8 @@
           id: `note_${t.id}_${encodeURIComponent(t.admin_note.slice(0, 24))}`,
           title: `💬 หมายเหตุจากแอดมิน (${label})`,
           body: t.admin_note,
-          is_read: false
+          is_read: false,
+          teamId: t.id
         });
       }
       if (t.verify_status === 'VERIFIED' || t.verify_status === 'REJECTED') {
@@ -791,7 +921,8 @@
           id: `verify_${t.id}_${t.verify_status}`,
           title: t.verify_status === 'VERIFIED' ? `✅ ผ่านการประเมิน (${label})` : `❌ ไม่ผ่านการประเมิน (${label})`,
           body: t.verify_status === 'VERIFIED' ? 'ทีมของคุณผ่านการประเมินแล้ว สามารถแนบสลิปได้ทันที' : 'กรุณาตรวจสอบหมายเหตุจากแอดมิน',
-          is_read: false
+          is_read: false,
+          teamId: t.id
         });
       }
       if (t.payment_status === 'PAID') {
@@ -799,7 +930,8 @@
           id: `pay_${t.id}_PAID`,
           title: `💚 ชำระเงินแล้ว (${label})`,
           body: 'เจ้าหน้าที่ตรวจสอบยอดเงินเรียบร้อยแล้ว',
-          is_read: false
+          is_read: false,
+          teamId: t.id
         });
       }
     });
@@ -823,7 +955,7 @@
     $('bellPopover').classList.toggle('open');
   }
 
-  async function openNotificationTarget(id) {
+  async function openNotificationTarget(id, teamId) {
     const ids = getReadIds_();
     ids.push(id);
     saveReadIds_(ids);
@@ -835,6 +967,7 @@
     renderBellUi_();
     $('bellPopover').classList.remove('open');
     setMainTab('my');
+    if (teamId) setTimeout(() => openTeamDetailModal(teamId), 150);
   }
 
   async function markAllNotificationsRead() {
@@ -983,6 +1116,108 @@
     badge.textContent = `${myTeamsCache.length} ทีม`;
   }
 
+  function statusBadgesHtml_(t) {
+    const vBadge = t.verify_status === 'VERIFIED'
+      ? '<span class="badge b-ok">✅ ผ่านการประเมิน</span>'
+      : t.verify_status === 'REJECTED'
+      ? '<span class="badge b-err">❌ ไม่ผ่านการประเมิน</span>'
+      : '<span class="badge b-wait">⏳ รอแอดมินประเมิน</span>';
+
+    const pBadge = t.payment_status === 'PAID'
+      ? '<span class="badge b-ok">💚 ชำระเงินแล้ว</span>'
+      : t.payment_status === 'PENDING_VERIFY'
+      ? '<span class="badge b-wait">🟡 ส่งสลิปแล้ว รอตรวจยอด</span>'
+      : '<span class="badge b-gray">⚪ ยังไม่ชำระเงิน</span>';
+
+    return vBadge + ' ' + pBadge;
+  }
+
+  async function openTeamDetailModal(teamId) {
+    const t = myTeamsCache.find(x => x.id === teamId);
+    if (!t) return;
+    openedTeamId = teamId;
+
+    $('tdCode').textContent = `${t.team_code || '-'} • ${t.categories?.name || ''}`;
+    $('tdTitle').textContent = t.team_name || t.club_name || 'ทีมของฉัน';
+
+    const playersSorted = (t.players || []).slice().sort((a, b) => (a.player_no || 0) - (b.player_no || 0));
+    const playersHtml = playersSorted.length
+      ? playersSorted.map((p, idx) => {
+          const av = p.avatar_url || DEFAULT_AVATAR;
+          const dobRaw = p.dob || p.birth_date || '';
+          const ageTxt = calcAgeText(dobRaw);
+          return `<div class="detail-player-card">
+            <img src="${esc(av)}" alt="${esc(p.full_name)}" onerror="this.src='${DEFAULT_AVATAR}'">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:800; color:#0f172a; font-size:0.95rem;">
+                ${idx + 1}. ${esc(p.full_name || '-')}${p.nickname ? ` (${esc(p.nickname)})` : ''}
+              </div>
+              <div style="font-size:0.78rem; color:#64748b; margin-top:2px;">
+                ${dobRaw ? `วันเกิด: ${esc(String(dobRaw).slice(0, 10))}` : 'ยังไม่ระบุวันเกิด'}${ageTxt ? ` • อายุ ${esc(ageTxt)}` : ''}
+              </div>
+            </div>
+          </div>`;
+        }).join('')
+      : '<div style="font-size:0.84rem; color:#64748b; margin-bottom:10px;">ไม่มีข้อมูลนักกีฬา</div>';
+
+    const noteHtml = t.admin_note
+      ? `<div class="note-box">💬 <b>หมายเหตุจากแอดมิน:</b> ${esc(t.admin_note)}</div>`
+      : '';
+
+    const slipPreviewHolder = t.slip_path
+      ? `<div id="tdSlipPreviewWrap" style="margin-top:12px;">
+           <div style="font-size:0.82rem; font-weight:700; color:#334155;">🧾 สลิปที่แนบไว้ล่าสุด</div>
+           <div id="tdSlipPreviewInner" style="font-size:0.8rem; color:#64748b; margin-top:4px;">กำลังโหลดรูปสลิป...</div>
+         </div>`
+      : '';
+
+    const canAttachSlip = t.payment_status !== 'PAID';
+    const slipUploadHtml = canAttachSlip ? `
+      <div class="slip-box">
+        <label for="slip_modal_${t.id}" style="color:#065f46;">💳 แนบสลิปการโอนเงิน ${t.payment_status === 'PENDING_VERIFY' ? '(ส่งใหม่เพื่อแทนที่ของเดิมได้)' : ''}</label>
+        <input type="file" id="slip_modal_${t.id}" accept="image/jpeg,image/png,image/webp">
+        <button type="button" class="btn-slip" id="btnSlipModal_${t.id}" onclick="uploadTeamSlip('${t.id}', '${t.tournament_id}', true)">
+          📤 ${t.payment_status === 'PENDING_VERIFY' ? 'ส่งสลิปใหม่' : 'ยืนยันส่งสลิปโอนเงิน'}
+        </button>
+      </div>` : '';
+
+    $('teamDetailBody').innerHTML = `
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">${statusBadgesHtml_(t)}</div>
+      <div style="font-size:0.84rem; color:#475569; margin-bottom:12px;">
+        <div><b>สโมสร / ทีม:</b> ${esc(t.club_name || t.team_name || '-')}</div>
+        <div><b>ประเภท:</b> ${esc(t.categories?.name || '-')} (${esc(t.categories?.code || '-')})</div>
+      </div>
+      <div style="font-size:0.86rem; font-weight:800; color:#0f172a; margin-bottom:8px;">🏸 รายชื่อนักกีฬา</div>
+      ${playersHtml}
+      ${noteHtml}
+      ${slipPreviewHolder}
+      ${slipUploadHtml}
+    `;
+
+    $('teamDetailModal').classList.add('open');
+
+    if (t.slip_path) {
+      try {
+        const { data: signed } = await sb.storage.from('SLIPS').createSignedUrl(t.slip_path, 3600);
+        const url = signed?.signedUrl || sb.storage.from('SLIPS').getPublicUrl(t.slip_path)?.data?.publicUrl || '';
+        const inner = $('tdSlipPreviewInner');
+        if (inner && url) {
+          inner.innerHTML = `<img src="${esc(url)}" alt="สลิปโอนเงิน" class="slip-preview-img">`;
+        } else if (inner) {
+          inner.textContent = 'ไม่สามารถแสดงตัวอย่างสลิปได้';
+        }
+      } catch {
+        const inner = $('tdSlipPreviewInner');
+        if (inner) inner.textContent = 'ไม่สามารถแสดงตัวอย่างสลิปได้';
+      }
+    }
+  }
+
+  function closeTeamDetailModal() {
+    openedTeamId = null;
+    $('teamDetailModal').classList.remove('open');
+  }
+
   async function loadMyTeams() {
     if (!currentUser) return;
     const box = $('myTeamsList');
@@ -991,7 +1226,7 @@
     }
     try {
       let query = sb.from('teams')
-        .select('id, tournament_id, team_code, team_name, club_name, verify_status, payment_status, slip_path, admin_note, categories(name, code), players(full_name, nickname, player_no)')
+        .select('id, tournament_id, team_code, team_name, club_name, verify_status, payment_status, slip_path, admin_note, categories(name, code), players(*)')
         .eq('created_by', currentUser.id)
         .order('created_at', { ascending: false });
       if (tournamentId) query = query.eq('tournament_id', tournamentId);
@@ -1013,62 +1248,55 @@
       }
 
       box.innerHTML = myTeamsCache.map(t => {
-        const players = (t.players || []).sort((a,b) => (a.player_no||0) - (b.player_no||0))
+        const sortedPlayers = (t.players || []).slice().sort((a, b) => (a.player_no || 0) - (b.player_no || 0));
+        const avHtml = sortedPlayers.length
+          ? sortedPlayers.map(p => `<img src="${esc(p.avatar_url || DEFAULT_AVATAR)}" alt="${esc(p.full_name)}" onerror="this.src='${DEFAULT_AVATAR}'">`).join('')
+          : `<img src="${DEFAULT_AVATAR}" alt="นักกีฬา">`;
+
+        const playersText = sortedPlayers
           .map(p => esc(p.full_name) + (p.nickname ? ` (${esc(p.nickname)})` : '')).join(' / ');
-
-        const vBadge = t.verify_status === 'VERIFIED'
-          ? '<span class="badge b-ok">✅ ผ่านการประเมิน</span>'
-          : t.verify_status === 'REJECTED'
-          ? '<span class="badge b-err">❌ ไม่ผ่านการประเมิน</span>'
-          : '<span class="badge b-wait">⏳ รอแอดมินประเมิน</span>';
-
-        const pBadge = t.payment_status === 'PAID'
-          ? '<span class="badge b-ok">💚 ชำระเงินแล้ว</span>'
-          : t.payment_status === 'PENDING_VERIFY'
-          ? '<span class="badge b-wait">🟡 ส่งสลิปแล้ว รอตรวจยอด</span>'
-          : '<span class="badge b-gray">⚪ ยังไม่ชำระเงิน</span>';
 
         const noteHtml = t.admin_note
           ? `<div class="note-box">💬 <b>หมายเหตุจากแอดมิน:</b> ${esc(t.admin_note)}</div>` : '';
 
-        const canAttachSlip = t.payment_status !== 'PAID';
-        const slipHtml = canAttachSlip ? `
-          <div class="slip-box">
-            <label for="slip_${t.id}" style="color:#065f46;">💳 แนบสลิปการโอนเงิน ${t.payment_status === 'PENDING_VERIFY' ? '(ส่งใหม่เพื่อแทนที่ของเดิมได้)' : t.verify_status !== 'VERIFIED' ? '(แนบล่วงหน้าได้ ระบบจะส่งให้เจ้าหน้าที่ตรวจ)' : ''}</label>
-            <input type="file" id="slip_${t.id}" accept="image/jpeg,image/png,image/webp">
-            <button type="button" class="btn-slip" id="btnSlip_${t.id}" onclick="uploadTeamSlip('${t.id}', '${t.tournament_id}')">
-              📤 ${t.payment_status === 'PENDING_VERIFY' ? 'ส่งสลิปใหม่' : 'ยืนยันส่งสลิปโอนเงิน'}
-            </button>
-          </div>` : '';
-
         return `
-          <div class="team-card">
-            <div class="team-top">
-              <div>
-                <div class="team-code">${esc(t.team_code)} • ${esc(t.categories?.name || '')}</div>
-                <div style="font-weight:800; font-size:1rem; color:#0f172a;">${esc(t.team_name)}</div>
+          <div class="team-card" onclick="openTeamDetailModal('${t.id}')">
+            <div class="team-card-row">
+              <div class="team-avs">${avHtml}</div>
+              <div class="team-main">
+                <div class="team-top">
+                  <div style="min-width:0;">
+                    <div class="team-code">${esc(t.team_code)} • ${esc(t.categories?.name || '')}</div>
+                    <div class="team-name">${esc(t.team_name)}</div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">${statusBadgesHtml_(t)}</div>
+                </div>
+                <div class="team-sub">🏸 นักกีฬา: ${playersText || '-'}</div>
               </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">${vBadge}${pBadge}</div>
             </div>
-            <div style="font-size:0.86rem; color:#475569;">🏸 นักกีฬา: ${players || '-'}</div>
             ${noteHtml}
-            ${slipHtml}
+            <div class="team-card-foot">
+              <span>${t.payment_status === 'PAID' ? 'ตรวจสอบข้อมูลและสลิป' : 'กดเพื่อดูรายละเอียด / แนบสลิป'}</span>
+              <span class="team-open-cta">ดูรายละเอียด →</span>
+            </div>
           </div>`;
       }).join('');
+
+      if (openedTeamId) openTeamDetailModal(openedTeamId);
     } catch (err) {
       box.innerHTML = `<div class="card" style="color:#dc2626;">โหลดข้อมูลไม่สำเร็จ: ${esc(err.message)}</div>`;
     }
   }
 
-  async function uploadTeamSlip(teamId, tId) {
+  async function uploadTeamSlip(teamId, tId, fromModal = false) {
     hideAlert();
-    const input = $(`slip_${teamId}`);
+    const input = $(fromModal ? `slip_modal_${teamId}` : `slip_${teamId}`);
     const file = input?.files?.[0];
     if (!file) return showAlert('กรุณาเลือกรูปภาพสลิปก่อนกดส่ง');
     if (file.size > 5 * 1024 * 1024) return showAlert('ไฟล์สลิปต้องมีขนาดไม่เกิน 5MB');
 
-    const btn = $(`btnSlip_${teamId}`);
-    btn.disabled = true; btn.textContent = '⏳ กำลังอัปโหลดสลิป...';
+    const btn = $(fromModal ? `btnSlipModal_${teamId}` : `btnSlip_${teamId}`);
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังอัปโหลดสลิป...'; }
     try {
       const ext = (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
       const path = `${currentUser.id}/${tId}/${crypto.randomUUID()}.${ext}`;
@@ -1082,7 +1310,7 @@
       showAlert('แนบสลิปเรียบร้อยแล้ว! กรุณารอเจ้าหน้าที่ตรวจสอบยอดเงิน', 'ok');
     } catch (err) {
       showAlert('แนบสลิปไม่สำเร็จ: ' + (err.message || String(err)));
-      btn.disabled = false; btn.textContent = '📤 ยืนยันส่งสลิปโอนเงิน';
+      if (btn) { btn.disabled = false; btn.textContent = '📤 ยืนยันส่งสลิปโอนเงิน'; }
     }
   }
 
