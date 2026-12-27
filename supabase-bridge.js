@@ -703,6 +703,13 @@
     };
     Object.keys(API).forEach(function(methodName) {
       runner[methodName] = function() {
+Object.keys(API).forEach(function(methodName) {
+      runner[methodName] = function() {
+        if (window.BADWEB_PUBLIC_MODE && methodName !== 'getScheduleControlData') {
+          console.warn('Blocked write in Public Mode:', methodName);
+          return;
+        }
+        const args = Array.prototype.slice.call(arguments);
         const args = Array.prototype.slice.call(arguments);
         Promise.resolve()
           .then(function() { return API[methodName].apply(null, args); })

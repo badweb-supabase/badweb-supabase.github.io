@@ -237,6 +237,7 @@ function getToken_() {
 }
 
 function isManagerRole_(role) {
+if (window.BADWEB_PUBLIC_MODE) return false;
   const r = String(role || (currentUser && currentUser.role) || '').toUpperCase();
   return ['ADMIN', 'ORGANIZER', 'REFEREE'].indexOf(r) !== -1;
 }
@@ -475,6 +476,10 @@ function previewUploadAvatar(input, targetId, previewId) {
 /* ================= BOOTSTRAP & SUPABASE AUTHENTICATION ================= */
 
 window.onload = async function() {
+if (window.BADWEB_PUBLIC_MODE) {
+    await startPublicSession_();
+    return;
+  }
   const lp = document.getElementById('loginConnStatus');
   try {
     const sb = getSb_();
@@ -501,7 +506,39 @@ window.onload = async function() {
     if (lp) { lp.className = 'conn-pill err'; lp.innerText = '⚠️ เชื่อมต่อ Supabase ไม่สำเร็จ: ' + (err.message || err); }
   }
 };
+async function startPublicSession_() {
+  const params = new URLSearchParams(location.search);
+  const qId = (params.get('t') || '').trim();
+  let savedId = '';
+  try { savedId = (localStorage.getItem('BADWEB_ACTIVE_TOURNAMENT_ID') || '').trim(); } catch (e) {}
+  DB.activeTournamentId = qId || savedId || '';
 
+  currentUser = {
+    id: 'public-viewer',
+    email: '',
+    name: 'ผู้ชมสาธารณะ',
+    username: 'public',
+    role: 'VIEWER',
+    umpireId: '',
+    court: '',
+    status: 'Active',
+    avatar: ''
+  };
+
+  const shell = document.getElementById('appShell');
+  if (shell) shell.style.display = 'block';
+
+  applyRoleLayout();
+  await syncFromSupabase(true);
+  buildSidebarMenu();
+  setupRealtimeSubscription_();
+
+  if (syncInterval) clearInterval(syncInterval);
+  syncInterval = setInterval(function() {
+    if (!navigator.onLine || document.hidden) return;
+    syncDeltaFromSupabase();
+  }, 15000);
+}
 async function fetchOwnProfile_(authUser) {
   const sb = getSb_();
   const { data, error } = await sb
@@ -750,7 +787,33 @@ function applyRoleLayout() {
     navigateTo('overviewPage');
   }
 }
+const PUBLIC_MENU_ITEMS_ = [
+  { id: 'overviewPage',  icon: '📊', label: 'ภาพรวมรายการ',    cfgKey: null },
+  { id: 'playersPage',   icon: '👥', label: 'รายชื่อนักกีฬา',   cfgKey: 'show_applicants' },
+  { id: 'bracketPage',   icon: '🗂️', label: 'สายการแข่งขัน',    cfgKey: 'show_bracket' },
+  { id: 'schedulePage',  icon: '📅', label: 'ตารางแข่งขัน',     cfgKey: 'show_schedule' },
+  { id: 'standingsPage', icon: '📈', label: 'ตารางคะแนนกลุ่ม',  cfgKey: 'show_groups' },
+  { id: 'liveScorePage', icon: '📺', label: 'จอคะแนนสด',        cfgKey: 'show_live' },
+  { id: 'resultsPage',   icon: '🥇', label: 'สรุปผล',           cfgKey: 'show_results' }
+];
 
+function isPublicPageAllowed_(pageId) {
+  if (pageId === 'overviewPage') return true;
+  const item = PUBLIC_MENU_ITEMS_.find(function(x) { return x.id === pageId; });
+  if (!item) return false;
+  if (!item.cfgKey) return true;
+  const cfg = DB.activeTournament && DB.activeTournament.public_config;
+  if (!cfg || typeof cfg !== 'object' || !(item.cfgKey in cfg)) return true;
+  return cfg[item.cfgKey] !== false;
+}
+
+function guardUmpirePage(pageId) {
+  if (window.BADWEB_PUBLIC_MODE) {
+    if (isPublicPageAllowed_(pageId)) return pageId;
+    showToast('หัวข้อนี้ยังไม่เปิดให้ดูบนหน้าสาธารณะ', 'warning');
+    return 'overviewPage';
+  }
+  if (!currentUser) return 'overviewPage';
 function guardUmpirePage(pageId) {
   if (!currentUser) return 'overviewPage';
   if (currentUser.role === 'UMPIRE') {
@@ -763,12 +826,35 @@ function guardUmpirePage(pageId) {
   }
   return pageId;
 }
-
 function buildSidebarMenu() {
   const container = document.getElementById('sidebarMenuContainer');
   if (!container || !currentUser) return;
   container.innerHTML = '';
+if (window.BADWEB_PUBLIC_MODE) {
+    const t = DB.activeTournament || {};
+    const regOpen = t.reg_open !== false;
+    const regHref = './register.html?t=' + encodeURIComponent(DB.activeTournamentId || '');
 
+    const applyEl = document.createElement('a');
+    applyEl.className = 'nav-item pub-apply-btn' + (regOpen ? '' : ' is-closed');
+    applyEl.href = regOpen ? regHref : 'javascript:void(0)';
+    applyEl.innerHTML = '<span>✍️</span><span>' + (regOpen ? 'สมัครแข่งขัน' : 'ปิดรับสมัครแล้ว') + '</span>';
+
+    PUBLIC_MENU_ITEMS_.forEach(function(item, idx) {
+      if (!isPublicPageAllowed_(item.id)) return;
+      const btn = document.createElement('div');
+      btn.className = 'nav-item' + (item.id === currentPageId ? ' active' : '');
+      btn.id = 'nav_' + item.id;
+      btn.innerHTML = '<span>' + item.icon + '</span><span>' + esc(item.label) + '</span>';
+      btn.onclick = function() {
+        navigateTo(item.id);
+        if (window.innerWidth <= 992) document.body.classList.remove('sidebar-open');
+      };
+      container.appendChild(btn);
+      if (idx === 0) container.appendChild(applyEl);
+    });
+    return;
+  }
   MENU_GROUPS.forEach(function(group) {
     const visibleItems = group.items.filter(function(item) {
       return item.roles.indexOf(currentUser.role) !== -1;
@@ -979,10 +1065,10 @@ function normalizePlayersFromDb_(teamRows, playerRows) {
       groupCode: t.group_code || '',
       verifyStatus: mapVerifyDbToUi_(t.verify_status, t.status),
       payStatus: mapPayDbToUi_(t.payment_status),
-slipPath: t.slip_path || '',
+slipPath: window.BADWEB_PUBLIC_MODE ? '' : (t.slip_path || ''),
       status: t.status || 'Approved',
-      note: t.admin_note || '',
-      adminNote: t.admin_note || '',
+      note: window.BADWEB_PUBLIC_MODE ? '' : (t.admin_note || ''),
+      adminNote: window.BADWEB_PUBLIC_MODE ? '' : (t.admin_note || ''),
       name1: name1,
       nick1: p1.nickname || '',
       dob1: p1.birth_date || '',
@@ -1102,6 +1188,10 @@ async function syncFromSupabase(showInd) {
       || null;
 
     if (activeTour) {
+DB.activeTournament = activeTour;
+      if (window.BADWEB_PUBLIC_MODE) {
+        try { localStorage.setItem('BADWEB_ACTIVE_TOURNAMENT_ID', activeTour.id); } catch (e) {}
+      }
       DB.activeTournamentId = activeTour.id;
       DB.settings = {
         tournamentId: activeTour.id,
@@ -1186,6 +1276,27 @@ async function syncFromSupabase(showInd) {
     DB.serverTime = nowTimeStr_();
     updateSyncBadge_('🟢 Supabase Realtime • ' + DB.serverTime, '');
     renderAllViews();
+if (window.BADWEB_PUBLIC_MODE) {
+      buildSidebarMenu();
+      const sName = document.getElementById('sideTourName');
+      const sVenue = document.getElementById('sideTourVenue');
+      const sContact = document.getElementById('sideContactText');
+      const heroApply = document.getElementById('heroApplyLink');
+      const posterBox = document.getElementById('pubPosterBox');
+      if (sName) sName.innerText = DB.settings.tournamentName || 'BAD WEB';
+      if (sVenue) sVenue.innerText = DB.settings.venue || 'หน้าสาธารณะ (อ่านอย่างเดียว)';
+      if (sContact) sContact.innerText = 'ติดต่อผู้จัด: ' + ((DB.activeTournament && DB.activeTournament.contact_info) || '-');
+      if (heroApply && DB.activeTournament) {
+        const open = DB.activeTournament.reg_open !== false;
+        heroApply.href = open ? ('./register.html?t=' + encodeURIComponent(DB.activeTournamentId)) : 'javascript:void(0)';
+        heroApply.innerText = open ? '✍️ สมัครแข่งขันทันที' : '🔒 ปิดรับสมัครแล้ว';
+        heroApply.style.opacity = open ? '1' : '0.55';
+        heroApply.style.pointerEvents = open ? '' : 'none';
+      }
+      if (posterBox && DB.activeTournament && DB.activeTournament.poster_url) {
+        posterBox.innerHTML = '<img src="' + esc(DB.activeTournament.poster_url) + '" alt="poster" style="width:100%;height:100%;object-fit:cover;display:block;">';
+      }
+    }
   } catch (err) {
     handleServerError(err);
   }
