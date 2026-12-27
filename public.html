@@ -30,6 +30,7 @@
       display: flex; align-items: center; justify-content: center; color: #fff;
     }
     [data-role="manager-only"], [data-role="admin-only"], .pl-tm-admin-note { display: none !important; }
+button[onclick*="window.print"], #stPrintBtn { display: none !important; }
   </style>
 </head>
 <body>
@@ -352,5 +353,12 @@
 <script src="./app-core.js"></script>
 <script src="./supabase-bridge.js"></script>
 <script src="./app-comp.js"></script>
+<script>
+  new MutationObserver(() => {
+    document.querySelectorAll('button').forEach(btn => {
+      if (btn.textContent.trim() === 'เปิดสนาม') btn.style.display = 'none';
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+</script>
 </body>
 </html>
