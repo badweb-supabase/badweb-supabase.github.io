@@ -1,5 +1,7 @@
 /* ============================================================================
-   BAD WEB — court-console-skin.js (v3.2 — จำกัดเฉพาะหน้าควบคุมสนามสด)
+   BAD WEB — court-console-skin.js (v3.3 — ฉบับสมบูรณ์ • เฉพาะหน้าคุมสนามสด)
+   แก้ซ้อนทับสกอร์ 0-0 + จัดการ์ด 3 คอลัมน์ + ปรับสีโซน NEXT MATCH และคิวด้านล่าง
+   เฉพาะใน #courtControlPage และล้างคลาสตกค้างเมื่ออยู่หน้าอื่น
    ============================================================================ */
 (function() {
   const STYLE_ID = 'bw-court-v3-css';
@@ -152,10 +154,10 @@
     return !!(page && page.classList.contains('active'));
   }
 
-  function clearStaleCourtSkin_() {
+  function clearCourtSkinClasses_() {
     document.body.classList.remove('bw-court-mode');
-    document.querySelectorAll('.bw-court-card-v3, .bw-c3-queue-wrap').forEach(function(el) {
-      el.classList.remove('bw-court-card-v3', 'bw-c3-queue-wrap');
+    document.querySelectorAll('.bw-court-card-v3, .bw-c3-queue-wrap, .bw-c3-next-banner, .bw-c3-queue-item, .bw-c3-pill-wait').forEach(function(el) {
+      el.classList.remove('bw-court-card-v3', 'bw-c3-queue-wrap', 'bw-c3-next-banner', 'bw-c3-queue-item', 'bw-c3-pill-wait');
     });
   }
 
@@ -196,11 +198,11 @@
 
   function polishCards_() {
     const page = document.getElementById('courtControlPage');
-    const active = isCourtControlActive_();
-    if (!active || !page) {
-      clearStaleCourtSkin_();
+    if (!page || !isCourtControlActive_()) {
+      clearCourtSkinClasses_();
       return;
     }
+
     document.body.classList.add('bw-court-mode');
 
     const allCards = Array.from(page.querySelectorAll('.court-card, [data-court-card], .card, [class*="court"]'));
@@ -249,14 +251,23 @@
       window.navigateTo._bwCourtPatched = true;
     }
 
-    const obs = new MutationObserver(function() {
-      if (obs._busy) return;
-      obs._busy = true;
-      requestAnimationFrame(function() {
-        polishCards_();
-        obs._busy = false;
+    let obsTimer = null;
+    const obs = new MutationObserver(function(mutations) {
+      const onlySkinTouch = mutations.every(function(m) {
+        const tgt = m.target;
+        return tgt === document.body || (tgt && tgt.id === 'courtControlPage');
       });
+      if (onlySkinTouch && document.body.classList.contains('bw-court-mode') && !isCourtControlActive_()) {
+        clearCourtSkinClasses_();
+        return;
+      }
+      if (obsTimer) clearTimeout(obsTimer);
+      obsTimer = setTimeout(function() {
+        requestAnimationFrame(polishCards_);
+      }, 120);
     });
-    obs.observe(document.body, { childList: true, subtree: true });
+    if (document.body) {
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
   });
 })();
