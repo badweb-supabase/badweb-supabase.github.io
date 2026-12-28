@@ -70,17 +70,17 @@
       border-radius: 999px;
     }
 
-    .wrap { max-width: 820px; margin: 24px auto; padding: 0 16px; }
+    .wrap { max-width: 760px; margin: 24px auto; padding: 0 16px; }
 
-    /* Hero Banner */
+    /* Hero Banner + ปุ่มโปรไฟล์นักกีฬาด้านซ้าย */
     .hero-head {
       background: linear-gradient(135deg, #070b14 0%, #0f172a 52%, #064e3b 100%);
       color: #fff;
-      border-radius: 24px;
-      padding: 26px 24px;
+      border-radius: 26px;
+      padding: 26px 26px 24px;
       margin-bottom: 18px;
       border: 1px solid rgba(251, 191, 36, 0.28);
-      box-shadow: 0 18px 40px rgba(11, 17, 32, 0.16);
+      box-shadow: 0 18px 40px rgba(11, 17, 32, 0.18);
       position: relative;
       overflow: hidden;
     }
@@ -89,8 +89,8 @@
       position: absolute;
       right: -36px;
       top: -36px;
-      width: 180px;
-      height: 180px;
+      width: 210px;
+      height: 210px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(251, 191, 36, 0.22), transparent 70%);
       pointer-events: none;
@@ -110,8 +110,62 @@
       border: 1px solid rgba(251, 191, 36, 0.4);
       margin-bottom: 10px;
     }
-    .hero-head h1 { font-size: 1.48rem; font-weight: 900; margin-bottom: 4px; position: relative; z-index: 1; }
+    .hero-head h1 { font-size: 1.52rem; font-weight: 900; margin-bottom: 4px; position: relative; z-index: 1; }
     .hero-head p { font-size: 0.88rem; color: #cbd5e1; position: relative; z-index: 1; }
+
+    /* ปุ่มโปรไฟล์นักกีฬาในพื้นที่สีน้ำเงินด้านซ้าย */
+    .hero-actions {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-profile-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.1));
+      backdrop-filter: blur(8px);
+      color: #fef3c7;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .hero-profile-btn:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.34), rgba(245, 158, 11, 0.18));
+      border-color: #fbbf24;
+      color: #ffffff;
+      box-shadow: 0 12px 26px rgba(251, 191, 36, 0.22);
+    }
+    .hero-profile-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #0b1120;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .hero-profile-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #fde68a;
+      opacity: 0.9;
+      display: block;
+      line-height: 1.1;
+    }
 
     /* Manager Bar + Bell */
     .mgr-bar {
@@ -175,70 +229,88 @@
     }
     .btn-logout:hover { background: #dc2626; color: #fff; }
 
-    /* Three Big Choice Cards */
+    /* Two Modern Choice Cards (ดีไซน์ใหม่ 2 การ์ดหลัก) */
     .hub-choice-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
       margin-bottom: 16px;
     }
     .choice-card {
       position: relative;
       overflow: hidden;
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      border-radius: 22px;
-      padding: 22px 18px;
+      border-radius: 26px;
+      padding: 28px 24px 24px;
       text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      gap: 20px;
+      border: none;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
-    .choice-card::before {
+    .choice-card.is-new {
+      background: linear-gradient(145deg, #065f46 0%, #059669 55%, #10b981 100%);
+      color: #ffffff;
+      box-shadow: 0 16px 34px rgba(5, 150, 105, 0.28);
+    }
+    .choice-card.is-my {
+      background: linear-gradient(145deg, #0b1120 0%, #172554 60%, #1e3a8a 100%);
+      color: #ffffff;
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.26);
+    }
+    .choice-card::after {
       content: "";
       position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 5px;
+      right: -28px;
+      bottom: -28px;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 70%);
+      pointer-events: none;
     }
-    .choice-card.is-new::before { background: linear-gradient(90deg, #059669, #10b981, #34d399); }
-    .choice-card.is-my::before { background: linear-gradient(90deg, #0b1120, #1e3a8a, #3b82f6); }
-    .choice-card.is-ath::before { background: linear-gradient(90deg, #b45309, #f59e0b, #fbbf24); }
     .choice-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+      transform: translateY(-5px);
     }
-    .choice-card.is-new:hover { border-color: #10b981; }
-    .choice-card.is-my:hover { border-color: #1e3a8a; }
-    .choice-card.is-ath:hover { border-color: #f59e0b; }
-    .choice-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .choice-card.is-new:hover { box-shadow: 0 22px 42px rgba(5, 150, 105, 0.38); }
+    .choice-card.is-my:hover { box-shadow: 0 22px 42px rgba(15, 23, 42, 0.36); }
+
+    .choice-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; z-index: 1; }
     .choice-icon {
-      width: 50px; height: 50px; border-radius: 16px;
-      display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+      width: 58px; height: 58px; border-radius: 18px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.75rem;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(6px);
     }
-    .choice-card.is-new .choice-icon { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
-    .choice-card.is-my .choice-icon { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
-    .choice-card.is-ath .choice-icon { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
     .choice-count-pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
-      background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+      padding: 5px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      background: #fbbf24; color: #0b1120;
+      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.35);
     }
-    .choice-title { font-size: 1.08rem; font-weight: 900; color: var(--navy-900); margin-bottom: 4px; }
-    .choice-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.48; }
+    .choice-body { position: relative; z-index: 1; }
+    .choice-title { font-size: 1.32rem; font-weight: 900; color: #ffffff; margin-bottom: 6px; letter-spacing: -0.01em; }
+    .choice-desc { font-size: 0.85rem; color: rgba(255, 255, 255, 0.85); line-height: 1.5; }
     .choice-foot {
+      position: relative; z-index: 1;
       display: flex; align-items: center; justify-content: space-between;
-      padding-top: 10px; border-top: 1px dashed #e2e8f0;
-      font-size: 0.8rem; font-weight: 800; color: var(--navy-600);
+      padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 0.88rem; font-weight: 800; color: #ffffff;
     }
-    .choice-card.is-new .choice-foot { color: #059669; }
-    .choice-card.is-ath .choice-foot { color: #b45309; }
     .choice-arrow {
-      width: 30px; height: 30px; border-radius: 999px;
+      width: 36px; height: 36px; border-radius: 999px;
       display: inline-flex; align-items: center; justify-content: center;
-      background: #0b1120; color: #fbbf24; font-weight: 900; font-size: 0.84rem;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-weight: 900;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .choice-card:hover .choice-arrow {
+      transform: translateX(4px);
+      background: #fbbf24;
+      color: #0b1120;
     }
 
     /* Sub-page Top Bar */
@@ -341,7 +413,7 @@
       background: #fff;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
-      max-height: 220px;
+      max-height: 230px;
       overflow-y: auto;
       box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
     }
@@ -357,7 +429,7 @@
     .ath-res-item:last-child { border-bottom: none; }
     .ath-res-item:hover { background: #f8fafc; }
     .ath-res-item img {
-      width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
+      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
       border: 1.5px solid #cbd5e1; background: #e2e8f0; flex-shrink: 0;
     }
 
@@ -594,11 +666,8 @@
       gap: 8px;
     }
 
-    @media (max-width: 720px) {
-      .hub-choice-grid, .ath-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 600px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .hub-choice-grid, .ath-grid, .grid-2 { grid-template-columns: 1fr; }
       .team-card-row { align-items: flex-start; }
     }
   </style>
@@ -615,6 +684,17 @@
     <div class="hero-pill">🏸 TEAM MANAGER PORTAL</div>
     <h1>สมัครแข่งขันและจัดการทีม</h1>
     <p id="tTitle">กำลังโหลดข้อมูลรายการแข่งขัน...</p>
+
+    <!-- ปุ่มโปรไฟล์นักกีฬา (กดเข้าได้ทั้งตอนยังไม่ล็อกอินและล็อกอินแล้ว) -->
+    <div class="hero-actions">
+      <button type="button" class="hero-profile-btn" onclick="openPublicAthletesView()">
+        <span class="hero-profile-icon">🏅</span>
+        <span style="text-align:left;">
+          <span>โปรไฟล์นักกีฬา / ค้นหาประวัติ</span>
+          <span class="hero-profile-sub">ดูรหัส BW-xxxxxx และสถิติสะสมข้ามรายการ</span>
+        </span>
+      </button>
+    </div>
   </div>
 
   <div id="alertBox" class="alert"></div>
@@ -710,16 +790,16 @@
     </form>
   </div>
 
-  <!-- หน้าเลือกเมนู 3 หัวข้อหลัก -->
+  <!-- หน้าเลือกเมนู 2 หัวข้อหลัก (ดีไซน์ใหม่) -->
   <section id="hubChoiceView" style="display:none;">
     <div class="hub-choice-grid">
       <button type="button" class="choice-card is-new" onclick="setMainTab('reg')">
-        <div>
-          <div class="choice-top">
-            <div class="choice-icon">✍️</div>
-          </div>
-          <div class="choice-title" style="margin-top:12px;">สมัครทีมใหม่</div>
-          <div class="choice-desc">เลือกรุ่นการแข่งขัน ดึงนักกีฬาเดิมจากระบบ หรือกรอกข้อมูลใหม่</div>
+        <div class="choice-top">
+          <div class="choice-icon">✍️</div>
+        </div>
+        <div class="choice-body">
+          <div class="choice-title">สมัครทีมใหม่</div>
+          <div class="choice-desc">เลือกรุ่นการแข่งขัน ดึงรายชื่อนักกีฬาเดิมจากระบบ หรือกรอกข้อมูลสมัครใหม่</div>
         </div>
         <div class="choice-foot">
           <span>เริ่มกรอกใบสมัคร</span>
@@ -728,31 +808,16 @@
       </button>
 
       <button type="button" class="choice-card is-my" onclick="setMainTab('my')">
-        <div>
-          <div class="choice-top">
-            <div class="choice-icon">📋</div>
-            <span id="myTeamCountBadge" class="choice-count-pill">0 ทีม</span>
-          </div>
-          <div class="choice-title" style="margin-top:12px;">ทีมของฉัน / แนบสลิป</div>
-          <div class="choice-desc">ตรวจสอบสถานะประเมิน อ่านหมายเหตุ และแนบสลิปโอนเงิน</div>
+        <div class="choice-top">
+          <div class="choice-icon">📋</div>
+          <span id="myTeamCountBadge" class="choice-count-pill">0 ทีม</span>
+        </div>
+        <div class="choice-body">
+          <div class="choice-title">ทีมของฉัน / แนบสลิป</div>
+          <div class="choice-desc">ตรวจสอบผลการประเมิน อ่านหมายเหตุจากแอดมิน และอัปโหลดสลิปโอนเงิน</div>
         </div>
         <div class="choice-foot">
-          <span>เข้าดูรายการทีม</span>
-          <span class="choice-arrow">→</span>
-        </div>
-      </button>
-
-      <button type="button" class="choice-card is-ath" onclick="setMainTab('athletes')">
-        <div>
-          <div class="choice-top">
-            <div class="choice-icon">🏅</div>
-            <span id="myAthCountBadge" class="choice-count-pill">0 คน</span>
-          </div>
-          <div class="choice-title" style="margin-top:12px;">คลังนักกีฬา / โปรไฟล์</div>
-          <div class="choice-desc">ดูรหัส BW-xxxxxx สถิติสะสม และประวัติรายการแข่งขันข้ามงาน</div>
-        </div>
-        <div class="choice-foot">
-          <span>เปิดคลังนักกีฬา</span>
+          <span>จัดการทีมและสลิป</span>
           <span class="choice-arrow">→</span>
         </div>
       </button>
@@ -796,13 +861,13 @@
 
           <div class="ath-lookup-wrap">
             <div class="ath-lookup-label">
-              <span>🔍 ดึงนักกีฬาเดิมจากระบบ (ไม่ต้องกรอกซ้ำ)</span>
+              <span>🔍 ดึงนักกีฬาเดิมจากระบบ (คลิกเพื่อดูรายชื่อ หรือพิมพ์ค้นหา)</span>
               <span id="p1PickedPill" class="ath-selected-pill">
                 <span id="p1PickedCode">BW-000000</span>
                 <button type="button" class="ath-clear-btn" onclick="clearPickedAthlete(1)" title="ล้างข้อมูล">✕</button>
               </span>
             </div>
-            <input type="search" id="p1Search" placeholder="พิมพ์ชื่อ-นามสกุล, ชื่อเล่น หรือรหัส BW-..." oninput="searchAthletesForSlot(1, this.value)" autocomplete="off">
+            <input type="search" id="p1Search" placeholder="พิมพ์ชื่อ-นามสกุล, ชื่อเล่น หรือรหัส BW-..." onfocus="searchAthletesForSlot(1, this.value)" oninput="searchAthletesForSlot(1, this.value)" autocomplete="off">
             <div id="p1Results" class="ath-results-pop"></div>
           </div>
 
@@ -839,13 +904,13 @@
 
           <div class="ath-lookup-wrap">
             <div class="ath-lookup-label">
-              <span>🔍 ดึงนักกีฬาเดิมจากระบบ (ไม่ต้องกรอกซ้ำ)</span>
+              <span>🔍 ดึงนักกีฬาเดิมจากระบบ (คลิกเพื่อดูรายชื่อ หรือพิมพ์ค้นหา)</span>
               <span id="p2PickedPill" class="ath-selected-pill">
                 <span id="p2PickedCode">BW-000000</span>
                 <button type="button" class="ath-clear-btn" onclick="clearPickedAthlete(2)" title="ล้างข้อมูล">✕</button>
               </span>
             </div>
-            <input type="search" id="p2Search" placeholder="พิมพ์ชื่อ-นามสกุล, ชื่อเล่น หรือรหัส BW-..." oninput="searchAthletesForSlot(2, this.value)" autocomplete="off">
+            <input type="search" id="p2Search" placeholder="พิมพ์ชื่อ-นามสกุล, ชื่อเล่น หรือรหัส BW-..." onfocus="searchAthletesForSlot(2, this.value)" oninput="searchAthletesForSlot(2, this.value)" autocomplete="off">
             <div id="p2Results" class="ath-results-pop"></div>
           </div>
 
@@ -905,17 +970,17 @@
     <div id="myTeamsList"></div>
   </section>
 
-  <!-- แท็บ 3: คลังนักกีฬา / โปรไฟล์สะสม -->
+  <!-- หน้าโปรไฟล์นักกีฬา (เข้าได้ทั้งตอนยังไม่ล็อกอินและล็อกอินแล้ว) -->
   <section id="athletesSection" style="display:none;">
     <div class="detail-nav-bar">
-      <button type="button" class="btn-back-menu" onclick="setMainTab('menu')">← กลับหน้าเลือกเมนู</button>
+      <button type="button" id="athBackBtn" class="btn-back-menu" onclick="closePublicAthletesView()">← กลับหน้าเลือกเมนู</button>
       <button type="button" class="link-btn" onclick="loadAthletesVault()">🔄 รีเฟรชคลัง</button>
     </div>
 
     <div class="ath-toolbar">
-      <div class="ath-scope-tabs">
-        <button type="button" id="scopeMyAth" class="ath-scope-btn active" onclick="setAthleteScope('my')">นักกีฬาในความดูแล</button>
-        <button type="button" id="scopeAllAth" class="ath-scope-btn" onclick="setAthleteScope('all')">ค้นหาทั้งระบบ</button>
+      <div id="athScopeTabs" class="ath-scope-tabs">
+        <button type="button" id="scopeAllAth" class="ath-scope-btn active" onclick="setAthleteScope('all')">นักกีฬาทั้งระบบ</button>
+        <button type="button" id="scopeMyAth" class="ath-scope-btn" onclick="setAthleteScope('my')">ในความดูแลของฉัน</button>
       </div>
       <input type="search" id="vaultSearchInput" style="flex:1; min-width:200px;" placeholder="🔍 ค้นหาชื่อ-นามสกุล, ชื่อเล่น หรือรหัส BW-..." oninput="renderAthletesVault()">
     </div>
@@ -976,7 +1041,7 @@
   let notificationsCache = [];
   let openedTeamId = null;
 
-  let athleteScope = 'my';
+  let athleteScope = 'all';
   let myManagedAthleteIds = new Set();
   let allAthleteStatsCache = [];
   let searchTimers = { 1: null, 2: null };
@@ -1054,19 +1119,19 @@
     clearTimeout(searchTimers[n]);
     const box = $(`p${n}Results`);
     const kw = String(q || '').trim();
-    if (kw.length < 2) {
-      box.classList.remove('open');
-      box.innerHTML = '';
-      return;
-    }
     searchTimers[n] = setTimeout(async () => {
       try {
-        const safeKw = kw.replace(/[%_,]/g, '');
-        const { data, error } = await sb.from('athletes')
+        let query = sb.from('athletes')
           .select('id, player_code, full_name, nickname, birth_date, avatar_url, default_club')
-          .or(`full_name.ilike.%${safeKw}%,nickname.ilike.%${safeKw}%,player_code.ilike.%${safeKw}%`)
-          .order('full_name')
-          .limit(8);
+          .order('player_code', { ascending: true })
+          .limit(10);
+
+        if (kw) {
+          const safeKw = kw.replace(/[%_,]/g, '');
+          query = query.or(`full_name.ilike.%${safeKw}%,nickname.ilike.%${safeKw}%,player_code.ilike.%${safeKw}%`);
+        }
+
+        const { data, error } = await query;
         if (error) throw error;
         if (!data || !data.length) {
           box.innerHTML = '<div style="padding:10px 12px; font-size:0.8rem; color:#64748b;">ไม่พบนักกีฬาเดิม — สามารถกรอกข้อมูลใหม่ด้านล่างได้เลย</div>';
@@ -1089,10 +1154,11 @@
           </div>`;
         }).join('');
         box.classList.add('open');
-      } catch {
-        box.classList.remove('open');
+      } catch (err) {
+        box.innerHTML = `<div style="padding:10px 12px; font-size:0.78rem; color:#dc2626;">ดึงรายชื่อไม่ได้: ${esc(err.message)}</div>`;
+        box.classList.add('open');
       }
-    }, 220);
+    }, kw ? 200 : 0);
   }
 
   function pickAthleteForSlot(n, athleteId) {
@@ -1124,6 +1190,28 @@
     $(`p${n}PickedPill`).classList.remove('show');
   }
 
+  /* ===== PUBLIC ATHLETES VIEW (เข้าได้แม้ยังไม่ล็อกอิน) ===== */
+  function openPublicAthletesView() {
+    hideAlert();
+    activeMainTab = 'athletes';
+    ['authCard', 'hubChoiceView', 'regSection', 'myTeamsSection', 'successCard'].forEach(id => $(id).style.display = 'none');
+    $('athletesSection').style.display = 'block';
+    $('athBackBtn').textContent = currentUser ? '← กลับหน้าเลือกเมนู' : '← กลับหน้าเข้าสู่ระบบ';
+    $('athScopeTabs').style.display = currentUser ? 'inline-flex' : 'none';
+    if (!currentUser) athleteScope = 'all';
+    loadAthletesVault();
+  }
+
+  function closePublicAthletesView() {
+    if (currentUser) {
+      setMainTab('menu');
+    } else {
+      activeMainTab = 'menu';
+      $('athletesSection').style.display = 'none';
+      $('authCard').style.display = 'block';
+    }
+  }
+
   function setAuthView(view) {
     hideAlert();
     const forms = { login: 'loginForm', signup: 'signupForm', forgot: 'forgotForm', reset: 'resetForm' };
@@ -1138,13 +1226,16 @@
   function setMainTab(tab) {
     hideAlert();
     activeMainTab = tab;
+    if (tab === 'athletes') {
+      openPublicAthletesView();
+      return;
+    }
     $('successCard').style.display = 'none';
     $('hubChoiceView').style.display = tab === 'menu' ? 'block' : 'none';
     $('regSection').style.display = tab === 'reg' ? 'block' : 'none';
     $('myTeamsSection').style.display = tab === 'my' ? 'block' : 'none';
-    $('athletesSection').style.display = tab === 'athletes' ? 'block' : 'none';
+    $('athletesSection').style.display = 'none';
     if (tab === 'my' || tab === 'menu') loadMyTeams();
-    if (tab === 'athletes' || tab === 'menu') loadAthletesVault();
   }
 
   function getReadIds_() {
@@ -1259,9 +1350,13 @@
     renderBellUi_();
   }
 
-  document.addEventListener('click', () => {
+  document.addEventListener('click', (e) => {
     const pop = $('bellPopover');
     if (pop) pop.classList.remove('open');
+    if (!e.target.closest('.ath-lookup-wrap')) {
+      $('p1Results')?.classList.remove('open');
+      $('p2Results')?.classList.remove('open');
+    }
   });
 
   function applyAuthUI(user) {
@@ -1283,14 +1378,16 @@
         myTeamsCache = [];
         notificationsCache = [];
         myManagedAthleteIds = new Set();
-        allAthleteStatsCache = [];
         resetRegForm();
         $('myTeamsList').innerHTML = '';
-        $('athletesVaultList').innerHTML = '';
         renderBellUi_();
       }
       hideMain();
-      $('authCard').style.display = 'block';
+      if (activeMainTab === 'athletes') {
+        openPublicAthletesView();
+      } else {
+        $('authCard').style.display = 'block';
+      }
       return;
     }
     const meta = currentUser.user_metadata || {};
@@ -1385,6 +1482,7 @@
 
   async function handleLogout() {
     isRecoveryMode = false;
+    activeMainTab = 'menu';
     await sb.auth.signOut();
     applyAuthUI(null);
     setAuthView('login');
@@ -1405,24 +1503,22 @@
   }
 
   async function loadAthletesVault() {
-    if (!currentUser) return;
     const box = $('athletesVaultList');
     if (activeMainTab === 'athletes') {
-      box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">กำลังโหลดคลังนักกีฬา...</div>';
+      box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">กำลังโหลดข้อมูลโปรไฟล์นักกีฬา...</div>';
     }
     try {
-      const [mgrRes, statsRes] = await Promise.all([
-        sb.from('athlete_managers').select('athlete_id').eq('manager_user_id', currentUser.id),
-        sb.from('v_athlete_career_stats').select('*').order('player_code', { ascending: true })
-      ]);
-      if (mgrRes.error) throw mgrRes.error;
+      const statsRes = await sb.from('v_athlete_career_stats').select('*').order('player_code', { ascending: true });
       if (statsRes.error) throw statsRes.error;
-
-      myManagedAthleteIds = new Set((mgrRes.data || []).map(r => r.athlete_id));
       allAthleteStatsCache = statsRes.data || [];
 
-      const cntBadge = $('myAthCountBadge');
-      if (cntBadge) cntBadge.textContent = `${myManagedAthleteIds.size} คน`;
+      myManagedAthleteIds = new Set();
+      if (currentUser) {
+        const mgrRes = await sb.from('athlete_managers').select('athlete_id').eq('manager_user_id', currentUser.id);
+        if (!mgrRes.error && Array.isArray(mgrRes.data)) {
+          myManagedAthleteIds = new Set(mgrRes.data.map(r => r.athlete_id));
+        }
+      }
 
       renderAthletesVault();
     } catch (err) {
@@ -1437,7 +1533,7 @@
     if (!box) return;
     const kw = ($('vaultSearchInput')?.value || '').trim().toLowerCase();
 
-    let rows = athleteScope === 'my'
+    let rows = (athleteScope === 'my' && currentUser)
       ? allAthleteStatsCache.filter(a => myManagedAthleteIds.has(a.athlete_id))
       : allAthleteStatsCache;
 
@@ -1454,7 +1550,7 @@
       box.innerHTML = `<div class="card" style="text-align:center; color:#475569;">
         <div style="font-size:2rem; margin-bottom:8px;">🏅</div>
         <div style="font-weight:800; margin-bottom:4px;">${athleteScope === 'my' ? 'ยังไม่มีนักกีฬาในความดูแล' : 'ไม่พบนักกีฬาที่ค้นหา'}</div>
-        <div style="font-size:0.82rem; color:#64748b;">โปรไฟล์นักกีฬาจะถูกสร้างอัตโนมัติเมื่อทีมของคุณได้รับการยืนยันชำระเงิน (PAID)</div>
+        <div style="font-size:0.82rem; color:#64748b;">โปรไฟล์นักกีฬาจะถูกสร้างอัตโนมัติเมื่อทีมได้รับการยืนยันชำระเงิน (PAID)</div>
       </div>`;
       return;
     }
@@ -1747,9 +1843,7 @@
       sel.add(new Option('-- เลือกประเภทการแข่งขัน --', ''));
       categories.forEach(c => sel.add(new Option(`${c.name} (${c.code}) — ${c.mode === 'DOUBLE' ? 'คู่' : 'เดี่ยว'}`, c.id)));
       $('submitBtn').disabled = !categories.length;
-      if (currentUser) {
-        await Promise.all([loadMyTeams(), loadAthletesVault()]);
-      }
+      if (currentUser) await loadMyTeams();
     } catch (err) { showAlert('โหลดข้อมูลไม่สำเร็จ: ' + err.message); }
   }
 
