@@ -1,7 +1,9 @@
 /* ============================================================================
-   BAD WEB — admin-users-create.js
-   เพิ่มปุ่มและ Modal สร้างบัญชีผู้ใช้ / กรรมการจากหน้า Users & RBAC โดยตรง
-   (ใช้ Username + รหัสผ่าน ไม่ต้องใช้เมลจริง และไม่ผูกสนามตายตัว)
+   BAD WEB — admin-users-create.js (ฉบับเต็ม — ทับทั้งไฟล์)
+   ปุ่มและ Modal สร้างบัญชีผู้ใช้ / กรรมการจากหน้า Users & RBAC โดยตรง
+   - ใช้ Username + รหัสผ่าน (ไม่ต้องใช้เมลจริง และไม่ผูกสนามตายตัว)
+   - กัน Autofill กวน และผูกทับปุ่มเดิมในหน้า usersPage เพื่อไม่ให้ปุ่มซ้ำ
+   - เรียก Supabase Edge Function ชื่อ admin-create-user
    ============================================================================ */
 (function() {
   const INTERNAL_DOMAIN = 'users.badweb.local';
@@ -47,7 +49,7 @@
             '<div><label class="field-label">Username สำหรับล็อกอิน *</label><input type="text" id="acuUsername" name="bw_new_username" class="form-control" required pattern="[a-zA-Z0-9._-]{3,32}" autocomplete="off" placeholder="เช่น ump01"></div>' +
             '<div><label class="field-label">รหัสผ่าน (≥ 6 ตัว) *</label><input type="password" id="acuPass" name="bw_new_password" class="form-control" required minlength="6" autocomplete="new-password" placeholder="••••••••"></div>' +
           '</div>' +
-          '<div id="acuUmpireFields" style="margin-bottom:14px;">' +
+          '<div id="acuUmpireFields" style="margin-bottom:12px;">' +
             '<label class="field-label">รหัสกรรมการ (ไม่บังคับ)</label>' +
             '<input type="text" id="acuCode" name="bw_umpire_code" class="form-control" autocomplete="off" placeholder="UMP-01">' +
           '</div>' +
@@ -80,7 +82,7 @@
     if (el) el.style.display = 'flex';
     setTimeout(function() {
       const nameInp = document.getElementById('acuName');
-      if (nameInp && nameInp.value === 'bosssupawitxm@gmail.com') nameInp.value = '';
+      if (nameInp && nameInp.value.indexOf('@') !== -1) nameInp.value = '';
     }, 60);
   };
 
@@ -139,11 +141,33 @@
   function injectButtonIntoUsersPage_() {
     const page = document.getElementById('usersPage');
     if (!page) return;
-    if (document.getElementById('btnOpenCreateUserModal')) return;
 
     const role = (typeof currentUser !== 'undefined' && currentUser) ? String(currentUser.role || '').toUpperCase() : '';
     if (role && role !== 'ADMIN') return;
 
+    // 1) ถ้ามีปุ่มเดิมในหน้า usersPage แล้ว ให้ผูก onclick เข้ากับ Modal ใหม่แทนการสร้างปุ่มซ้ำ
+    const existingBtns = Array.from(page.querySelectorAll('button'));
+    const matchedBtns = existingBtns.filter(function(b) {
+      const txt = String(b.textContent || '').trim();
+      return b.id === 'btnOpenCreateUserModal' || txt.indexOf('เพิ่มผู้ใช้') !== -1;
+    });
+
+    if (matchedBtns.length > 0) {
+      matchedBtns.forEach(function(b, idx) {
+        if (idx === 0) {
+          b.textContent = '+ เพิ่มผู้ใช้ / กรรมการ';
+          b.onclick = function(e) {
+            e.preventDefault();
+            window.openAdminCreateUserModal();
+          };
+        } else {
+          b.remove();
+        }
+      });
+      return;
+    }
+
+    // 2) ถ้ายังไม่มีปุ่มเดิมเลย ค่อยฉีดเพิ่ม 1 ปุ่ม
     const head = page.querySelector('.page-header, .card-header, .section-header') || page.firstElementChild;
     if (!head) return;
 
@@ -162,13 +186,19 @@
     head.appendChild(btn);
   }
 
+  function scheduleInject_() {
+    injectButtonIntoUsersPage_();
+    setTimeout(injectButtonIntoUsersPage_, 180);
+    setTimeout(injectButtonIntoUsersPage_, 600);
+  }
+
   window.addEventListener('DOMContentLoaded', function() {
-    setTimeout(injectButtonIntoUsersPage_, 250);
+    scheduleInject_();
     if (typeof window.navigateTo === 'function' && !window.navigateTo._acuPatched) {
       const origNav = window.navigateTo;
       window.navigateTo = function(pageId) {
         const res = origNav.apply(this, arguments);
-        if (pageId === 'usersPage') setTimeout(injectButtonIntoUsersPage_, 80);
+        if (pageId === 'usersPage') scheduleInject_();
         return res;
       };
       window.navigateTo._acuPatched = true;
