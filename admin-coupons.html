@@ -127,77 +127,19 @@
   <div id="authGuardBox" class="card" style="display:none; text-align:center; padding:36px 20px;">
     <div style="font-size:2.4rem; margin-bottom:10px;">🔐</div>
     <h2 style="margin-bottom:8px;">กรุณาเข้าสู่ระบบเจ้าหน้าที่ก่อน</h2>
-    <p style="color:#64748b; font-size:0.88rem; margin-bottom:16px;">หน้านี้ใช้งานได้เฉพาะแอดมินและกรรมการตัดสิน</p>
+    <p style="color:#64748b; font-size:0.88rem; margin-bottom:16px;">หน้านี้ใช้งานได้เฉพาะแอดมินและเจ้าหน้าที่ที่ได้รับสิทธิ์</p>
     <a href="./index.html" class="btn btn-primary" style="text-decoration:none;">ไปหน้าเข้าสู่ระบบ</a>
   </div>
 
   <div id="couponApp" style="display:none;">
     <div class="tabs">
-      <button type="button" id="tabDeduct" class="tab-btn active" onclick="switchTab('deduct')">✂️ ตัดคูปองหลังจบแมตช์ (กรรมการ)</button>
-      <button type="button" id="tabDesk" class="tab-btn" onclick="switchTab('desk')">➕ เติมคูปอง / แลกเงินคืน (แอดมิน)</button>
-      <button type="button" id="tabReport" class="tab-btn" onclick="switchTab('report')">📊 สรุปยอด & ประวัติ (แอดมิน)</button>
+      <button type="button" id="tabDesk" class="tab-btn active" onclick="switchTab('desk')">➕ เติมคูปอง / แลกเงินคืน (แอดมิน)</button>
+      <button type="button" id="tabReport" class="tab-btn" onclick="switchTab('report')">📊 สรุปยอด & คืนคูปองตัดเกิน</button>
+      <button type="button" id="tabDeduct" class="tab-btn" onclick="switchTab('deduct')">✂️ ตัดคูปองนอกรอบ (โต๊ะกลาง)</button>
     </div>
 
-    <!-- TAB 1: ตัดคูปองหลังจบแมตช์ -->
-    <section id="secDeduct">
-      <div class="card">
-        <div class="card-title">✂️ ตัดคูปองค่าลูกแบดหลังจบแมตช์ (ใช้กี่ลูก = เสียฝ่ายละเท่านั้นคูปอง)</div>
-
-        <div class="grid-2" style="margin-bottom:16px;">
-          <div class="form-group" style="margin-bottom:0;">
-            <label for="dedMatchCode">รหัสแมตช์ (Match ID — เช่น M-012)</label>
-            <input type="text" id="dedMatchCode" placeholder="ระบุรหัสแมตช์เพื่อเก็บเป็นประวัติ">
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label for="dedShuttles">จำนวนลูกแบดที่ใช้ในแมตช์นี้ (ตั้งค่าให้ทั้ง 2 ฝ่ายอัตโนมัติ)</label>
-            <input type="number" id="dedShuttles" min="1" max="30" value="1" oninput="syncShuttlesToBothSides(this.value)">
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:16px;">
-          <!-- ฝ่าย A -->
-          <div class="side-box is-a">
-            <div style="font-weight:900; color:#1e3a8a; margin-bottom:10px;">🔵 ฝ่าย A (ขอเบอร์โทรเจ้าของคูปอง)</div>
-            <div class="form-group">
-              <label>เบอร์โทรรหัสคูปอง (จ่ายแทนทีมอื่นได้)</label>
-              <div class="lookup-row">
-                <input type="tel" id="phoneA" placeholder="08xxxxxxxx" onkeydown="if(event.key==='Enter'){ event.preventDefault(); lookupSide('A'); }">
-                <button type="button" class="btn btn-primary" onclick="lookupSide('A')">🔍 ตรวจสอบ</button>
-              </div>
-            </div>
-            <div id="ownerCardA" class="owner-card"></div>
-            <div class="form-group" style="margin-top:10px; margin-bottom:0;">
-              <label>จำนวนคูปองที่ตัดฝ่าย A</label>
-              <input type="number" id="qtyA" min="0" max="30" value="1">
-            </div>
-          </div>
-
-          <!-- ฝ่าย B -->
-          <div class="side-box is-b">
-            <div style="font-weight:900; color:#065f46; margin-bottom:10px;">🟢 ฝ่าย B (ขอเบอร์โทรเจ้าของคูปอง)</div>
-            <div class="form-group">
-              <label>เบอร์โทรรหัสคูปอง (จ่ายแทนทีมอื่นได้)</label>
-              <div class="lookup-row">
-                <input type="tel" id="phoneB" placeholder="08xxxxxxxx" onkeydown="if(event.key==='Enter'){ event.preventDefault(); lookupSide('B'); }">
-                <button type="button" class="btn btn-green" onclick="lookupSide('B')">🔍 ตรวจสอบ</button>
-              </div>
-            </div>
-            <div id="ownerCardB" class="owner-card"></div>
-            <div class="form-group" style="margin-top:10px; margin-bottom:0;">
-              <label>จำนวนคูปองที่ตัดฝ่าย B</label>
-              <input type="number" id="qtyB" min="0" max="30" value="1">
-            </div>
-          </div>
-        </div>
-
-        <button type="button" id="btnDeductBoth" class="btn btn-red" style="width:100%; padding:14px; font-size:0.96rem;" onclick="handleDeductBoth()">
-          ✂️ ยืนยันตัดคูปองทั้ง 2 ฝ่าย (หรือฝ่ายที่กรอกเบอร์)
-        </button>
-      </div>
-    </section>
-
-    <!-- TAB 2: เติมคูปอง / แลกเงินคืน (แอดมินโต๊ะกลาง) -->
-    <section id="secDesk" style="display:none;">
+    <!-- TAB 1: เติมคูปอง / แลกเงินคืน (แอดมินโต๊ะกลาง) -->
+    <section id="secDesk">
       <div class="card">
         <div class="card-title">➕ เติมคูปอง / 💸 แลกคูปองคืนเป็นเงิน (โต๊ะกลางแอดมิน)</div>
 
@@ -254,7 +196,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: สรุปยอด & ประวัติ -->
+    <!-- TAB 2: สรุปยอด & ประวัติ + คืนคูปองตัดเกิน -->
     <section id="secReport" style="display:none;">
       <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
         <button type="button" class="btn btn-outline" onclick="loadCouponDashboard()">🔄 รีเฟรชข้อมูลสรุป</button>
@@ -279,15 +221,73 @@
       </div>
 
       <div class="card">
-        <div class="card-title">📋 ประวัติธุรกรรมคูปองล่าสุด (60 รายการ)</div>
+        <div class="card-title">📋 ประวัติธุรกรรมคูปองล่าสุด (60 รายการ) — กดคืนคูปองได้หากตัดเกิน</div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>เวลา</th><th>ประเภท</th><th>เจ้าของ / เบอร์</th><th>จำนวน</th><th>คงเหลือ</th><th>แมตช์ / หมายเหตุ</th><th>ผู้ดำเนินการ</th></tr>
+              <tr><th>เวลา</th><th>ประเภท</th><th>เจ้าของ / เบอร์</th><th>จำนวน</th><th>คงเหลือ</th><th>คิว / หมายเหตุ</th><th>ผู้ดำเนินการ / จัดการ</th></tr>
             </thead>
             <tbody id="txTableBody"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ตัดคูปองนอกรอบ (โต๊ะกลาง / สำรอง) -->
+    <section id="secDeduct" style="display:none;">
+      <div class="card">
+        <div class="card-title">✂️ ตัดคูปองนอกรอบที่โต๊ะกลาง (สำหรับจ่ายส่วนที่ค้าง หรือตัดย้อนหลัง)</div>
+
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="dedMatchCode">เลขคิว (เช่น คิวที่ 12)</label>
+            <input type="text" id="dedMatchCode" placeholder="ระบุคิวที่เพื่อเก็บเป็นประวัติ">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="dedShuttles">จำนวนลูกแบดที่ใช้ (ตั้งค่าให้ทั้ง 2 ฝ่ายอัตโนมัติ)</label>
+            <input type="number" id="dedShuttles" min="1" max="30" value="1" oninput="syncShuttlesToBothSides(this.value)">
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:16px;">
+          <!-- ฝ่าย A -->
+          <div class="side-box is-a">
+            <div style="font-weight:900; color:#1e3a8a; margin-bottom:10px;">🔵 ฝ่าย A (เบอร์โทรเจ้าของคูปอง)</div>
+            <div class="form-group">
+              <label>เบอร์โทรรหัสคูปอง (จ่ายแทนทีมอื่นได้)</label>
+              <div class="lookup-row">
+                <input type="tel" id="phoneA" placeholder="08xxxxxxxx" onkeydown="if(event.key==='Enter'){ event.preventDefault(); lookupSide('A'); }">
+                <button type="button" class="btn btn-primary" onclick="lookupSide('A')">🔍 ตรวจสอบ</button>
+              </div>
+            </div>
+            <div id="ownerCardA" class="owner-card"></div>
+            <div class="form-group" style="margin-top:10px; margin-bottom:0;">
+              <label>จำนวนคูปองที่ตัดฝ่าย A</label>
+              <input type="number" id="qtyA" min="0" max="30" value="1">
+            </div>
+          </div>
+
+          <!-- ฝ่าย B -->
+          <div class="side-box is-b">
+            <div style="font-weight:900; color:#065f46; margin-bottom:10px;">🟢 ฝ่าย B (เบอร์โทรเจ้าของคูปอง)</div>
+            <div class="form-group">
+              <label>เบอร์โทรรหัสคูปอง (จ่ายแทนทีมอื่นได้)</label>
+              <div class="lookup-row">
+                <input type="tel" id="phoneB" placeholder="08xxxxxxxx" onkeydown="if(event.key==='Enter'){ event.preventDefault(); lookupSide('B'); }">
+                <button type="button" class="btn btn-green" onclick="lookupSide('B')">🔍 ตรวจสอบ</button>
+              </div>
+            </div>
+            <div id="ownerCardB" class="owner-card"></div>
+            <div class="form-group" style="margin-top:10px; margin-bottom:0;">
+              <label>จำนวนคูปองที่ตัดฝ่าย B</label>
+              <input type="number" id="qtyB" min="0" max="30" value="1">
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btnDeductBoth" class="btn btn-red" style="width:100%; padding:14px; font-size:0.96rem;" onclick="handleDeductBoth()">
+          ✂️ ยืนยันตัดคูปองทั้ง 2 ฝ่าย (หรือฝ่ายที่กรอกเบอร์)
+        </button>
       </div>
     </section>
   </div>
@@ -315,7 +315,7 @@
 
   function switchTab(tab) {
     hideAlert();
-    ['deduct', 'desk', 'report'].forEach(t => {
+    ['desk', 'report', 'deduct'].forEach(t => {
       $('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
       $('sec' + t[0].toUpperCase() + t.slice(1)).style.display = t === tab ? 'block' : 'none';
     });
@@ -351,7 +351,7 @@
             <div class="bal-big ${isLow ? 'is-low' : ''}">${data.balance} ใบ</div>
           </div>
         </div>
-        ${isLow ? '<div style="margin-top:6px; font-size:0.78rem; color:#dc2626; font-weight:700;">⚠️ คูปองไม่พอตัด กรุณาให้ซื้อเพิ่มที่โต๊ะกลาง</div>' : ''}
+        ${isLow ? '<div style="margin-top:6px; font-size:0.78rem; color:#dc2626; font-weight:700;">⚠️ คูปองไม่พอตัด สามารถลดจำนวนลงก่อนตัดได้</div>' : ''}
       `;
       card.classList.add('show');
     } catch (err) {
@@ -366,7 +366,7 @@
     const pB = cleanPhone($('phoneB').value);
     const qA = parseInt($('qtyA').value || '0', 10) || 0;
     const qB = parseInt($('qtyB').value || '0', 10) || 0;
-    const matchCode = $('dedMatchCode').value.trim();
+    const queueLabel = $('dedMatchCode').value.trim();
 
     if ((!pA || qA <= 0) && (!pB || qB <= 0)) {
       return showAlert('กรุณากรอกเบอร์โทรศัพท์และจำนวนคูปองอย่างน้อย 1 ฝ่าย');
@@ -377,14 +377,14 @@
     try {
       if (pA && qA > 0) {
         const { data, error } = await sb.rpc('umpire_coupon_deduct', {
-          p_phone: pA, p_amount: qA, p_match_code: matchCode, p_note: 'ตัดคูปองฝ่าย A'
+          p_phone: pA, p_amount: qA, p_match_code: queueLabel, p_note: 'ตัดคูปองฝ่าย A (โต๊ะกลาง)'
         });
         if (error) throw new Error('ฝ่าย A: ' + error.message);
         results.push(`ฝ่าย A (${data.owner_name}) -${data.deducted} ใบ (เหลือ ${data.balance})`);
       }
       if (pB && qB > 0) {
         const { data, error } = await sb.rpc('umpire_coupon_deduct', {
-          p_phone: pB, p_amount: qB, p_match_code: matchCode, p_note: 'ตัดคูปองฝ่าย B'
+          p_phone: pB, p_amount: qB, p_match_code: queueLabel, p_note: 'ตัดคูปองฝ่าย B (โต๊ะกลาง)'
         });
         if (error) throw new Error('ฝ่าย B: ' + error.message);
         results.push(`ฝ่าย B (${data.owner_name}) -${data.deducted} ใบ (เหลือ ${data.balance})`);
@@ -505,7 +505,15 @@
         </tr>
       `).join('') || '<tr><td colspan="5" style="text-align:center; color:#64748b;">ยังไม่มีข้อมูลคูปอง</td></tr>';
 
-      $('txTableBody').innerHTML = (data.transactions || []).map(t => `
+      $('txTableBody').innerHTML = (data.transactions || []).map(t => {
+        const isDeduct = t.tx_type === 'DEDUCT';
+        const origQty = Math.abs(Number(t.amount || 0));
+        const revQty = Number(t.reversed_qty || 0);
+        const maxRev = Math.max(0, origQty - revQty);
+        const actionBtn = (isDeduct && maxRev > 0)
+          ? `<div style="margin-top:4px;"><button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.74rem;" onclick="handleReverseTx('${t.id}', ${maxRev}, '${esc(t.owner_name || t.phone)}')">↩️ คืนคูปอง (สูงสุด ${maxRev})</button></div>`
+          : (isDeduct && revQty > 0 ? '<div style="margin-top:4px; font-size:0.74rem; color:#059669; font-weight:700;">✓ คืนครบแล้ว</div>' : '');
+        return `
         <tr>
           <td style="font-size:0.76rem; color:#64748b;">${t.created_at ? new Date(t.created_at).toLocaleString('th-TH') : '-'}</td>
           <td><b>${esc(t.tx_type)}</b></td>
@@ -513,11 +521,33 @@
           <td class="${t.amount > 0 ? 'pill-pos' : 'pill-neg'}">${t.amount > 0 ? '+' : ''}${t.amount}</td>
           <td>${t.balance_after}</td>
           <td>${t.match_code ? `[${esc(t.match_code)}] ` : ''}${esc(t.note || '')}</td>
-          <td style="font-size:0.76rem; color:#64748b;">${esc(t.actor_email || '-')}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="7" style="text-align:center; color:#64748b;">ยังไม่มีประวัติธุรกรรม</td></tr>';
+          <td style="font-size:0.76rem; color:#64748b;">${esc(t.actor_email || '-')}${actionBtn}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" style="text-align:center; color:#64748b;">ยังไม่มีประวัติธุรกรรม</td></tr>';
     } catch (err) {
       showAlert('โหลดข้อมูลสรุปไม่สำเร็จ (เฉพาะอีเมลแอดมินที่กำหนด): ' + err.message);
+    }
+  }
+
+  async function handleReverseTx(txId, maxQty, ownerLabel) {
+    hideAlert();
+    const raw = prompt(`ระบุจำนวนคูปองที่จะคืนให้ ${ownerLabel} (คืนได้สูงสุด ${maxQty} ใบ):`, String(maxQty));
+    if (raw === null) return;
+    const qty = parseInt(raw, 10);
+    if (!qty || qty <= 0 || qty > maxQty) return showAlert(`กรุณากรอกจำนวนระหว่าง 1 ถึง ${maxQty} คูปอง`);
+    const note = prompt('เหตุผลการคืนคูปอง (เช่น กรรมการตัดเกิน / ตัดผิดเบอร์):', 'คืนคูปอง (ตัดเกิน)');
+    if (note === null) return;
+    try {
+      const { data, error } = await sb.rpc('admin_coupon_reverse_tx', {
+        p_tx_id: txId,
+        p_amount: qty,
+        p_note: note
+      });
+      if (error) throw error;
+      await loadCouponDashboard();
+      showAlert(`✅ คืนคูปอง +${data.returned} ใบ ให้เบอร์ ${data.phone} เรียบร้อย (คงเหลือ ${data.balance} ใบ)`, 'ok');
+    } catch (err) {
+      showAlert('คืนคูปองไม่สำเร็จ: ' + err.message);
     }
   }
 
