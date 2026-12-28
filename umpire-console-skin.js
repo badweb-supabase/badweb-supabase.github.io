@@ -1,6 +1,6 @@
 /* ============================================================================
-   BAD WEB — umpire-console-skin.js (v2 — ฉบับเต็ม ทับทั้งไฟล์)
-   ออกแบบหน้า UMPIRE / REFEREE Console ใหม่ให้คลีน ไม่ซ้ำซ้อน ไม่มีกล่องขาวลอย
+   BAD WEB — umpire-console-skin.js (v2.1 — ฉบับเต็ม ทับทั้งไฟล์)
+   ออกแบบหน้า UMPIRE / REFEREE Console และล้างตัวเองทันทีเมื่อไม่ใช่กรรมการ
    ============================================================================ */
 (function() {
   const STYLE_ID = 'bw-umpire-v2-css';
@@ -165,8 +165,19 @@
   }
 
   function isUmpire_() {
-    const r = (typeof currentUser !== 'undefined' && currentUser) ? String(currentUser.role || '').toUpperCase() : '';
+    const r = (typeof currentUser !== 'undefined' && currentUser)
+      ? String(currentUser.role || '').toUpperCase()
+      : '';
     return r === 'UMPIRE' || r === 'REFEREE';
+  }
+
+  function teardownShell_() {
+    document.body.classList.remove('bw-umpire-mode');
+    const shell = document.getElementById(SHELL_ID);
+    if (shell) shell.remove();
+    document.querySelectorAll('.bw-legacy-hidden').forEach(function(el) {
+      el.classList.remove('bw-legacy-hidden');
+    });
   }
 
   function hideLegacyDuplicates_(shell) {
@@ -177,7 +188,6 @@
         el.classList.add('bw-legacy-hidden');
       }
     });
-    // ซ่อนกล่องขาวโล่ง ๆ ที่อยู่นอก shell
     Array.from(document.querySelectorAll('.card, .panel, .box')).forEach(function(el) {
       if (shell.contains(el)) return;
       const txt = (el.textContent || '').trim();
@@ -240,7 +250,7 @@
 
   function renderShell_() {
     if (!isUmpire_()) {
-      document.body.classList.remove('bw-umpire-mode');
+      teardownShell_();
       return;
     }
     injectStyles_();
@@ -291,6 +301,18 @@
     renderMatchCards_(mine);
   }
 
+  function patchNavigation_() {
+    if (typeof window.navigateTo === 'function' && !window.navigateTo._bwUmpirePatched) {
+      const origNav = window.navigateTo;
+      window.navigateTo = function() {
+        const res = origNav.apply(this, arguments);
+        setTimeout(renderShell_, 60);
+        return res;
+      };
+      window.navigateTo._bwUmpirePatched = true;
+    }
+  }
+
   window.bwUmpireRefresh_ = function() {
     if (typeof refreshAssignBoard === 'function') refreshAssignBoard();
     else if (typeof forceSyncNow === 'function') forceSyncNow();
@@ -298,24 +320,29 @@
   };
 
   window.bwUmpireLogout_ = function() {
-    document.body.classList.remove('bw-umpire-mode');
+    teardownShell_();
     if (typeof logout === 'function') return logout();
     if (typeof handleLogout === 'function') return handleLogout();
     location.reload();
   };
 
   window.addEventListener('DOMContentLoaded', function() {
-    setTimeout(renderShell_, 250);
+    patchNavigation_();
+    setTimeout(function() { patchNavigation_(); renderShell_(); }, 250);
     setTimeout(renderShell_, 900);
+
     const obs = new MutationObserver(function() {
-      if (isUmpire_() && !obs._busy) {
-        obs._busy = true;
-        requestAnimationFrame(function() {
+      if (obs._busy) return;
+      obs._busy = true;
+      requestAnimationFrame(function() {
+        if (!isUmpire_()) {
+          teardownShell_();
+        } else {
           const shell = document.getElementById(SHELL_ID);
           if (shell) hideLegacyDuplicates_(shell);
-          obs._busy = false;
-        });
-      }
+        }
+        obs._busy = false;
+      });
     });
     obs.observe(document.body, { childList: true, subtree: true });
   });
