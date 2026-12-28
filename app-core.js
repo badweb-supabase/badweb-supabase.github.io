@@ -624,7 +624,12 @@ async function handleLogin() {
 
   try {
     const sb = getSb_();
-    const email = rawInput.indexOf('@') !== -1 ? rawInput : buildSyntheticEmail_(rawInput);
+    const cleanId = String(rawInput || '').trim().toLowerCase();
+const email = cleanId.indexOf('@') !== -1
+  ? cleanId
+  : (cleanId.indexOf('.') === -1 && typeof buildSyntheticEmail_ === 'function'
+      ? (cleanId + '@users.badweb.local')
+      : buildSyntheticEmail_(cleanId));
     const { data, error } = await sb.auth.signInWithPassword({ email: email, password: p });
     if (error) throw error;
     if (!data || !data.session) throw new Error('ไม่พบเซสชันเข้าสู่ระบบ');

@@ -1,14 +1,17 @@
 /* ============================================================================
    BAD WEB — admin-users-create.js
    เพิ่มปุ่มและ Modal สร้างบัญชีผู้ใช้ / กรรมการจากหน้า Users & RBAC โดยตรง
+   (ใช้ Username + รหัสผ่าน ไม่ต้องใช้เมลจริง และไม่ผูกสนามตายตัว)
    ============================================================================ */
 (function() {
-  function ucEsc_(s) {
-    return (typeof esc === 'function')
-      ? esc(s)
-      : String(s || '').replace(/[&<>"']/g, function(m) {
-          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
-        });
+  const INTERNAL_DOMAIN = 'users.badweb.local';
+
+  function normalizeUsername_(raw) {
+    return String(raw || '')
+      .trim()
+      .toLowerCase()
+      .replace(/@.*$/, '')
+      .replace(/[^a-z0-9._-]/g, '');
   }
 
   function ensureCreateUserModal_() {
@@ -25,11 +28,13 @@
           '<div style="font-weight:900;font-size:1.05rem;color:#0f172a;">➕ เพิ่มผู้ใช้ / กรรมการใหม่</div>' +
           '<button type="button" class="btn btn-outline btn-sm" onclick="closeAdminCreateUserModal()">✕</button>' +
         '</div>' +
-        '<form id="adminCreateUserForm" onsubmit="submitAdminCreateUser(event)">' +
+        '<form id="adminCreateUserForm" autocomplete="off" onsubmit="submitAdminCreateUser(event)">' +
+          '<input type="text" name="fake_user" autocomplete="username" style="display:none;" tabindex="-1">' +
+          '<input type="password" name="fake_pass" autocomplete="current-password" style="display:none;" tabindex="-1">' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">' +
-            '<div><label class="field-label">ชื่อ-นามสกุล *</label><input type="text" id="acuName" class="form-control" required placeholder="เช่น กรรมการสมชาย"></div>' +
+            '<div><label class="field-label">ชื่อ-นามสกุล *</label><input type="text" id="acuName" name="bw_display_name" class="form-control" required autocomplete="off" placeholder="เช่น กรรมการสมชาย"></div>' +
             '<div><label class="field-label">บทบาท (ROLE) *</label>' +
-              '<select id="acuRole" class="form-control" onchange="toggleUmpireFields_()">' +
+              '<select id="acuRole" name="bw_role" class="form-control" onchange="toggleUmpireFields_()">' +
                 '<option value="UMPIRE">UMPIRE (กรรมการสนาม)</option>' +
                 '<option value="REFEREE">REFEREE (ผู้ตัดสินชี้ขาด)</option>' +
                 '<option value="ORGANIZER">ORGANIZER (ผู้จัดงาน)</option>' +
@@ -39,13 +44,14 @@
             '</div>' +
           '</div>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">' +
-            '<div><label class="field-label">อีเมลสำหรับล็อกอิน *</label><input type="email" id="acuEmail" class="form-control" required placeholder="ump01@badweb.local"></div>' +
-            '<div><label class="field-label">รหัสผ่าน (≥ 6 ตัว) *</label><input type="password" id="acuPass" class="form-control" required minlength="6" placeholder="••••••••"></div>' +
+            '<div><label class="field-label">Username สำหรับล็อกอิน *</label><input type="text" id="acuUsername" name="bw_new_username" class="form-control" required pattern="[a-zA-Z0-9._-]{3,32}" autocomplete="off" placeholder="เช่น ump01"></div>' +
+            '<div><label class="field-label">รหัสผ่าน (≥ 6 ตัว) *</label><input type="password" id="acuPass" name="bw_new_password" class="form-control" required minlength="6" autocomplete="new-password" placeholder="••••••••"></div>' +
           '</div>' +
-          '<div id="acuUmpireFields" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">' +
-            '<div><label class="field-label">รหัสกรรมการ</label><input type="text" id="acuCode" class="form-control" placeholder="UMP-01"></div>' +
-            '<div><label class="field-label">สนามที่รับผิดชอบ</label><input type="text" id="acuCourt" class="form-control" placeholder="Court 1"></div>' +
+          '<div id="acuUmpireFields" style="margin-bottom:14px;">' +
+            '<label class="field-label">รหัสกรรมการ (ไม่บังคับ)</label>' +
+            '<input type="text" id="acuCode" name="bw_umpire_code" class="form-control" autocomplete="off" placeholder="UMP-01">' +
           '</div>' +
+          '<div style="font-size:0.75rem;color:#64748b;margin-bottom:14px;">สนามที่ลงตัดสินจะอิงตามที่แอดมินมอบหมายในแต่ละแมตช์โดยอัตโนมัติ</div>' +
           '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
             '<button type="button" class="btn btn-outline" onclick="closeAdminCreateUserModal()">ยกเลิก</button>' +
             '<button type="submit" id="acuSubmitBtn" class="btn btn-primary">✅ สร้างบัญชีทันที</button>' +
@@ -58,16 +64,24 @@
   window.toggleUmpireFields_ = function() {
     const role = (document.getElementById('acuRole') || {}).value || 'UMPIRE';
     const box = document.getElementById('acuUmpireFields');
-    if (box) box.style.display = (role === 'UMPIRE' || role === 'REFEREE') ? 'grid' : 'none';
+    if (box) box.style.display = (role === 'UMPIRE' || role === 'REFEREE') ? 'block' : 'none';
   };
 
   window.openAdminCreateUserModal = function() {
     ensureCreateUserModal_();
     const form = document.getElementById('adminCreateUserForm');
     if (form) form.reset();
+    ['acuName', 'acuUsername', 'acuPass', 'acuCode'].forEach(function(id) {
+      const inp = document.getElementById(id);
+      if (inp) inp.value = '';
+    });
     window.toggleUmpireFields_();
     const el = document.getElementById('adminCreateUserModal');
     if (el) el.style.display = 'flex';
+    setTimeout(function() {
+      const nameInp = document.getElementById('acuName');
+      if (nameInp && nameInp.value === 'bosssupawitxm@gmail.com') nameInp.value = '';
+    }, 60);
   };
 
   window.closeAdminCreateUserModal = function() {
@@ -84,14 +98,24 @@
       const sb = (typeof getSb_ === 'function') ? getSb_() : null;
       if (!sb) throw new Error('ไม่พบ Supabase Client');
 
+      const displayName = (document.getElementById('acuName').value || '').trim();
+      const username = normalizeUsername_(document.getElementById('acuUsername').value);
+      const password = document.getElementById('acuPass').value;
+      const role = document.getElementById('acuRole').value;
+      const umpireCode = (document.getElementById('acuCode').value || '').trim();
+
+      if (username.length < 3) {
+        throw new Error('Username ต้องมีอย่างน้อย 3 ตัวอักษร (a-z, 0-9, ., _, -)');
+      }
+
       const payload = {
-        display_name: (document.getElementById('acuName').value || '').trim(),
-        role: document.getElementById('acuRole').value,
-        email: (document.getElementById('acuEmail').value || '').trim().toLowerCase(),
-        password: document.getElementById('acuPass').value,
-        username: (document.getElementById('acuEmail').value || '').trim().split('@')[0],
-        umpire_code: (document.getElementById('acuCode').value || '').trim(),
-        court: (document.getElementById('acuCourt').value || '').trim()
+        display_name: displayName,
+        role: role,
+        username: username,
+        email: username + '@' + INTERNAL_DOMAIN,
+        password: password,
+        umpire_code: (role === 'UMPIRE' || role === 'REFEREE') ? umpireCode : '',
+        court: ''
       };
 
       const { data, error } = await sb.functions.invoke('admin-create-user', { body: payload });
@@ -99,13 +123,14 @@
       if (data && data.ok === false) throw new Error(data.message || 'สร้างบัญชีไม่สำเร็จ');
 
       window.closeAdminCreateUserModal();
-      if (typeof showToast === 'function') showToast('สร้างบัญชี ' + payload.display_name + ' (' + payload.role + ') เรียบร้อยแล้ว', 'success');
+      if (typeof showToast === 'function') showToast('สร้างบัญชี ' + displayName + ' (' + username + ') เรียบร้อยแล้ว', 'success');
       if (typeof refreshAssignBoard === 'function') refreshAssignBoard();
       if (typeof loadUsersFromServer === 'function') loadUsersFromServer();
       else if (typeof forceSyncNow === 'function') forceSyncNow();
     } catch (err) {
-      if (typeof showToast === 'function') showToast('สร้างบัญชีไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'error');
-      else alert('สร้างบัญชีไม่สำเร็จ: ' + (err && err.message ? err.message : err));
+      const msg = 'สร้างบัญชีไม่สำเร็จ: ' + (err && err.message ? err.message : err);
+      if (typeof showToast === 'function') showToast(msg, 'error');
+      else alert(msg);
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '✅ สร้างบัญชีทันที'; }
     }
