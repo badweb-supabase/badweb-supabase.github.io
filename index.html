@@ -82,7 +82,7 @@
 
     <div class="sidebar-footer">
       <a href="./admin-athletes.html" class="footer-link" data-role="manager-only" style="text-decoration:none; display:block; margin-bottom:8px; background:rgba(251,191,36,0.16); border:1px solid rgba(251,191,36,0.45); color:#fbbf24; font-weight:800; text-align:center;">🛠️ จัดการโปรไฟล์นักกีฬา</a>
-<a href="./admin-coupons.html" class="footer-link" style="text-decoration:none; display:block; margin-bottom:8px; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-weight:800; text-align:center;">🎟️ คูปองลูกแบดออนไลน์</a>
+      <a href="./admin-coupons.html" class="footer-link" style="text-decoration:none; display:block; margin-bottom:8px; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-weight:800; text-align:center;">🎟️ คูปองลูกแบดออนไลน์</a>
       <div class="footer-link" onclick="navigateTo('accountPage')">🔑 บัญชีส่วนตัว / เปลี่ยนรหัสผ่าน</div>
       <div class="footer-link" style="color:#f87171; font-weight:700;" onclick="logout()">🚪 ออกจากระบบ</div>
       <div class="profile-box">
@@ -382,7 +382,8 @@
           </div>
         </div>
       </section>
-<section id="playersPage" class="page-section">
+
+      <section id="playersPage" class="page-section">
         <div class="page-header">
           <div>
             <div class="page-title">👥 จัดการรายชื่อนักกีฬาและทีม</div>
@@ -494,7 +495,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 
         <div id="groupBuilderCard" class="gd-root"></div>
 
-        <!-- เก็บ ID เดิมแบบซ่อนไว้เพื่อไม่ให้สคริปต์ส่วนอื่นของระบบเกิด error (ไม่แสดงบนหน้าจอ) -->
         <div style="display:none;" aria-hidden="true">
           <select id="drawFormatSelect"><option value="GROUP_KNOCKOUT" selected>GROUP_KNOCKOUT</option></select>
           <select id="drawCourtCountSelect"><option value="4" selected>4</option></select>
@@ -733,7 +733,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
         <div id="umpireAssignedList"></div>
       </section>
 
-      <!-- ================= PROTECTED UI: หน้ากรรมการตัดสิน (ห้ามเปลี่ยน Layout/ปุ่ม) ================= -->
       <section id="umpirePage" class="page-section">
         <div class="page-header">
           <div>
@@ -902,8 +901,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 </div>
 
 <!-- ==================== MODALS ==================== -->
-
-<!-- Protected Umpire Modals (คงรูปแบบเดิม 100%) -->
 <div class="modal-backdrop" id="endMatchConfirmModal">
   <div class="modal-card" style="background:#0f172a; color:#f8fafc; border:1px solid #334155;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:14px;">
@@ -958,7 +955,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- User Modal -->
 <div class="modal-backdrop" id="userModal">
   <div class="modal-card">
     <h3 id="userModalTitle" style="margin-bottom:14px;">เพิ่มผู้ใช้งาน</h3>
@@ -989,37 +985,20 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Player Modal (ไม่มีระบบมือวาง) -->
 <div class="modal-backdrop" id="playerModal">
   <div class="modal-card" style="max-width:560px;">
     <h3 id="playerModalTitle" style="margin-bottom:14px;">ลงทะเบียนนักกีฬา / คู่แข่งขัน</h3>
     <input type="hidden" id="editPlayerId">
-
-    <div class="form-group">
-      <label>ประเภทการแข่งขัน</label>
-      <select id="pCat" class="form-control" onchange="toggleDoublesInput()"></select>
-    </div>
-
-    <div class="form-group">
-      <label>ชื่อทีม / สโมสร (เว้นว่างได้ถ้าอิสระ)</label>
-      <input type="text" id="pClub" class="form-control" list="clubHistoryList" placeholder="เช่น ทีมพนา / บ้านทองหยอด">
-      <datalist id="clubHistoryList"></datalist>
-    </div>
-
+    <div class="form-group"><label>ประเภทการแข่งขัน</label><select id="pCat" class="form-control" onchange="toggleDoublesInput()"></select></div>
+    <div class="form-group"><label>ชื่อทีม / สโมสร (เว้นว่างได้ถ้าอิสระ)</label><input type="text" id="pClub" class="form-control" list="clubHistoryList" placeholder="เช่น ทีมพนา / บ้านทองหยอด"><datalist id="clubHistoryList"></datalist></div>
     <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:12px; border-radius:12px; margin-bottom:12px;">
       <div style="font-size:0.82rem; font-weight:800; color:#0f172a; margin-bottom:8px;">ผู้เล่นคนที่ 1</div>
-      <div class="form-group">
-        <label>ชื่อ-นามสกุล (คนที่ 1) <span style="color:#ef4444;">*</span></label>
-        <input type="text" id="pName1" class="form-control" placeholder="ระบุชื่อ-นามสกุล">
-      </div>
+      <div class="form-group"><label>ชื่อ-นามสกุล (คนที่ 1) <span style="color:#ef4444;">*</span></label><input type="text" id="pName1" class="form-control" placeholder="ระบุชื่อ-นามสกุล"></div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" class="form-group">
         <div><label style="font-size:0.78rem;">ชื่อเล่น</label><input type="text" id="pNick1" class="form-control" placeholder="ชื่อเล่น"></div>
         <div><label style="font-size:0.78rem;">วันเดือนปีเกิด</label><input type="date" id="pDob1" class="form-control" onchange="previewModalAge(1)"></div>
       </div>
-      <div class="form-group">
-        <label style="font-size:0.78rem;">อายุ ณ วันแข่งขัน (คำนวณอัตโนมัติ)</label>
-        <input type="text" id="pAgePreviewInput1" class="form-control" readonly style="background:#e2e8f0; font-weight:700;" placeholder="เลือกวันเกิดเพื่อคำนวณ">
-      </div>
+      <div class="form-group"><label style="font-size:0.78rem;">อายุ ณ วันแข่งขัน (คำนวณอัตโนมัติ)</label><input type="text" id="pAgePreviewInput1" class="form-control" readonly style="background:#e2e8f0; font-weight:700;" placeholder="เลือกวันเกิดเพื่อคำนวณ"></div>
       <div class="form-group" style="margin-bottom:0;">
         <label>รูปนักกีฬาคนที่ 1</label>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1029,21 +1008,14 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
         <input type="hidden" id="pAv1" value="https://api.dicebear.com/7.x/avataaars/svg?seed=p1">
       </div>
     </div>
-
     <div id="doublesFields" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:12px; margin-bottom:12px;">
       <div style="font-size:0.82rem; font-weight:800; color:#1e3a8a; margin-bottom:8px;">ผู้เล่นคนที่ 2 (เฉพาะประเภทคู่)</div>
-      <div class="form-group">
-        <label>ชื่อ-นามสกุล (คนที่ 2) <span style="color:#ef4444;">*</span></label>
-        <input type="text" id="pName2" class="form-control" placeholder="ระบุชื่อ-นามสกุล">
-      </div>
+      <div class="form-group"><label>ชื่อ-นามสกุล (คนที่ 2) <span style="color:#ef4444;">*</span></label><input type="text" id="pName2" class="form-control" placeholder="ระบุชื่อ-นามสกุล"></div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;" class="form-group">
         <div><label style="font-size:0.78rem;">ชื่อเล่น</label><input type="text" id="pNick2" class="form-control" placeholder="ชื่อเล่น"></div>
         <div><label style="font-size:0.78rem;">วันเดือนปีเกิด</label><input type="date" id="pDob2" class="form-control" onchange="previewModalAge(2)"></div>
       </div>
-      <div class="form-group">
-        <label style="font-size:0.78rem;">อายุ ณ วันแข่งขัน (คนที่ 2)</label>
-        <input type="text" id="pAgePreviewInput2" class="form-control" readonly style="background:#e2e8f0; font-weight:700;" placeholder="เลือกวันเกิดเพื่อคำนวณ">
-      </div>
+      <div class="form-group"><label style="font-size:0.78rem;">อายุ ณ วันแข่งขัน (คนที่ 2)</label><input type="text" id="pAgePreviewInput2" class="form-control" readonly style="background:#e2e8f0; font-weight:700;" placeholder="เลือกวันเกิดเพื่อคำนวณ"></div>
       <div class="form-group" style="margin-bottom:0;">
         <label>รูปนักกีฬาคนที่ 2</label>
         <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1053,7 +1025,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
         <input type="hidden" id="pAv2" value="https://api.dicebear.com/7.x/avataaars/svg?seed=p2">
       </div>
     </div>
-
     <input type="hidden" id="pAge" value="">
     <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
       <button type="button" class="btn btn-outline" onclick="closeModal('playerModal')">ยกเลิก</button>
@@ -1062,7 +1033,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Edit Category Modal -->
 <div class="modal-backdrop" id="editCategoryModal">
   <div class="modal-card" style="max-width:480px;">
     <h3 style="margin-bottom:14px;">✏️ แก้ไขประเภทการแข่งขัน</h3>
@@ -1106,7 +1076,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Protest Modal -->
 <div class="modal-backdrop" id="protestModal">
   <div class="modal-card">
     <h3 id="protestModalTitle" style="margin-bottom:14px;">⚠️ ยื่นบันทึกการประท้วง</h3>
@@ -1121,10 +1090,7 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
         <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('protReason').value='ขอตรวจสอบการนับคะแนนและตำแหน่งผู้เสิร์ฟ'">+ ตรวจสอบคะแนน/ผู้เสิร์ฟ</button>
       </div>
     </div>
-    <div class="form-group">
-      <label>ลิงก์หลักฐานประกอบ (รูปภาพ / วิดีโอ — ถ้ามี)</label>
-      <input type="url" id="protEvidenceUrl" class="form-control" placeholder="https://drive.google.com/...">
-    </div>
+    <div class="form-group"><label>ลิงก์หลักฐานประกอบ (รูปภาพ / วิดีโอ — ถ้ามี)</label><input type="url" id="protEvidenceUrl" class="form-control" placeholder="https://drive.google.com/..."></div>
     <div style="display:flex; gap:8px; justify-content:flex-end;">
       <button type="button" class="btn btn-outline" onclick="closeModal('protestModal')">ยกเลิก</button>
       <button type="button" class="btn btn-warning" onclick="submitProtestForm()">📤 บันทึกคำร้อง</button>
@@ -1132,7 +1098,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Resolve Protest Modal -->
 <div class="modal-backdrop" id="resolveProtestModal">
   <div class="modal-card" style="max-width:460px;">
     <h3 style="margin-bottom:12px;">⚖️ บันทึกคำวินิจฉัยการประท้วง</h3>
@@ -1145,10 +1110,7 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
         <option value="Resolved">⚖️ พิจารณาเสร็จสิ้น (Resolved)</option>
       </select>
     </div>
-    <div class="form-group">
-      <label>คำวินิจฉัยของผู้ตัดสินชี้ขาด</label>
-      <textarea id="resolveProtDecision" class="form-control" rows="4" placeholder="ระบุเหตุผลและคำตัดสินชี้ขาด..."></textarea>
-    </div>
+    <div class="form-group"><label>คำวินิจฉัยของผู้ตัดสินชี้ขาด</label><textarea id="resolveProtDecision" class="form-control" rows="4" placeholder="ระบุเหตุผลและคำตัดสินชี้ขาด..."></textarea></div>
     <div style="display:flex; gap:8px; justify-content:flex-end;">
       <button type="button" class="btn btn-outline" onclick="closeModal('resolveProtestModal')">ยกเลิก</button>
       <button type="button" class="btn btn-primary" onclick="submitResolveProtest()">💾 ยืนยันคำวินิจฉัย</button>
@@ -1156,7 +1118,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Match Modal -->
 <div class="modal-backdrop" id="matchModal">
   <div class="modal-card">
     <h3 id="matchModalTitle" style="margin-bottom:14px;">📅 สร้าง / แก้ไขคู่แข่งขัน</h3>
@@ -1180,7 +1141,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- VS Poster Modal -->
 <div id="matchPosterModal" class="vs-modal-overlay" onclick="if(event.target===this) closeMatchPosterModal()">
   <div class="vs-poster-card">
     <button type="button" class="vs-close-btn" onclick="closeMatchPosterModal()">✕</button>
@@ -1188,7 +1148,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Schedule & Court Management Modals -->
 <div class="modal-backdrop" id="smConfigModal">
   <div class="modal-card sm-modal-wide">
     <div class="sm-modal-head">
@@ -1239,7 +1198,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Team Standings History Modal -->
 <div class="modal-backdrop" id="stTeamHistoryModal" onclick="if(event.target===this) closeModal('stTeamHistoryModal')">
   <div class="modal-card sm-modal-wide">
     <div class="sm-modal-head">
@@ -1256,7 +1214,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Admin Direct Score Edit Modal -->
 <div class="modal-backdrop" id="adminScoreEditModal" onclick="if(event.target===this) closeModal('adminScoreEditModal')">
   <div class="modal-card" style="max-width:520px;">
     <div class="sm-modal-head">
@@ -1279,5 +1236,53 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 <script src="./court-console-skin.js"></script>
 <script src="./admin-users-create.js"></script>
 <script src="./umpire-console-skin.js"></script>
+<script>
+(function() {
+  const UUID_RE = /\(?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\)?\s*:?\s*/gi;
+
+  function cleanUuidNodes_() {
+    if (!document.body) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const v = node.nodeValue || '';
+      if (!/[0-9a-f]{8}-[0-9a-f]{4}/i.test(v)) continue;
+      if (v.length > 160) continue;
+      const cleaned = v.replace(UUID_RE, '').replace(/^\s*[:\-–]\s*/, '').trim();
+      if (cleaned !== v.trim() && cleaned) {
+        node.nodeValue = cleaned;
+      }
+    }
+  }
+
+  function scheduleClean_() {
+    cleanUuidNodes_();
+    setTimeout(cleanUuidNodes_, 300);
+    setTimeout(cleanUuidNodes_, 1200);
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', scheduleClean_);
+  } else {
+    scheduleClean_();
+  }
+
+  const startObs = function() {
+    if (!document.body) return;
+    const obs = new MutationObserver(function() {
+      if (obs._busy) return;
+      obs._busy = true;
+      requestAnimationFrame(function() {
+        cleanUuidNodes_();
+        obs._busy = false;
+      });
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+
+  if (document.body) startObs();
+  else window.addEventListener('DOMContentLoaded', startObs);
+})();
+</script>
 </body>
 </html>
