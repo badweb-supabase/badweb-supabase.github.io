@@ -35,6 +35,21 @@
       background: rgba(251, 191, 36, 0.24) !important;
       color: #fde68a !important;
     }
+    .pub-ath-btn {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(16, 185, 129, 0.14)) !important;
+      border: 1px solid rgba(251, 191, 36, 0.35) !important;
+      color: #fef3c7 !important;
+      font-weight: 800 !important;
+      text-decoration: none;
+    }
+    .pub-ath-btn:hover {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(16, 185, 129, 0.22)) !important;
+      color: #ffffff !important;
+      border-color: #fbbf24 !important;
+    }
     .pub-poster-wrap {
       width: 100%; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden;
       background: linear-gradient(135deg, #0f172a, #1e3a8a, #065f46);
@@ -101,7 +116,7 @@
     .lux-tour-title { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.01em; color: #ffffff; }
     .lux-tour-meta { font-size: 0.84rem; color: #cbd5e1; font-weight: 500; }
 
-    /* 3. Prominent Center CTA Buttons (ซ้อนแนวตั้งตรงกลาง) */
+    /* 3. Prominent Center CTA Buttons */
     .lux-cta-zone {
       display: flex;
       flex-direction: column;
@@ -592,30 +607,44 @@
     return params.get('t') || localStorage.getItem('BADWEB_ACTIVE_TOURNAMENT_ID') || '';
   }
 
-  function ensureSidebarManagerButton_() {
+  function ensureSidebarCustomButtons_() {
     const nav = document.getElementById('sidebarMenuContainer');
-    if (!nav) return;
+    if (!nav || !nav.children.length) return;
+
+    // 1) ปุ่มผู้จัดการทีม ต่อจากปุ่มสมัครแข่งขัน
     const applyBtn = nav.querySelector('.pub-apply-btn');
-    if (!applyBtn) return;
-    let mgrBtn = document.getElementById('sideManagerLink');
-    if (!mgrBtn) {
-      mgrBtn = document.createElement('a');
+    if (applyBtn && !document.getElementById('sideManagerLink')) {
+      const mgrBtn = document.createElement('a');
       mgrBtn.id = 'sideManagerLink';
       mgrBtn.className = 'nav-item pub-mgr-btn';
       mgrBtn.href = './register.html?tab=my';
       mgrBtn.innerHTML = '<span>👔</span><span>ผู้จัดการทีม</span>';
       applyBtn.insertAdjacentElement('afterend', mgrBtn);
     }
+
+    // 2) ปุ่มโปรไฟล์นักกีฬา ด้านล่างสุดของแถบซ้าย (ต่อจาก สรุปผล)
+    let athBtn = document.getElementById('sideAthleteLink');
+    if (!athBtn) {
+      athBtn = document.createElement('a');
+      athBtn.id = 'sideAthleteLink';
+      athBtn.className = 'nav-item pub-ath-btn';
+      athBtn.href = './register.html?tab=athletes';
+      athBtn.innerHTML = '<span>🏅</span><span>โปรไฟล์นักกีฬา</span>';
+      nav.appendChild(athBtn);
+    } else if (nav.lastElementChild !== athBtn) {
+      nav.appendChild(athBtn);
+    }
   }
 
   function syncPublicTourLinks_() {
-    ensureSidebarManagerButton_();
+    ensureSidebarCustomButtons_();
     const tid = getActiveTid_();
     if (!tid) return;
     const targets = [
       { id: 'heroApplyLink', tab: '' },
       { id: 'heroManagerLink', tab: 'my' },
-      { id: 'sideManagerLink', tab: 'my' }
+      { id: 'sideManagerLink', tab: 'my' },
+      { id: 'sideAthleteLink', tab: 'athletes' }
     ];
     targets.forEach(item => {
       const el = document.getElementById(item.id);
