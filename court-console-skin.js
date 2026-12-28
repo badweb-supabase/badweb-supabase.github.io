@@ -105,6 +105,9 @@
       '.rp-q-def{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;font-size:0.74rem;font-weight:800;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;white-space:nowrap;}' +
       '@media(max-width:860px){.rp-q-teams{grid-template-columns:1fr;gap:6px;}.rp-q-vs{display:none;}.rp-q-actions{width:100%;justify-content:flex-end;border-top:1px dashed #e2e8f0;padding-top:8px;}}' +
       '@media(max-width:860px){.rp-q-item{grid-template-columns:1fr;gap:10px;}.rp-q-match{grid-template-columns:1fr;gap:8px;}.rp-q-vs{display:none;}.rp-q-right{justify-content:flex-end;border-top:1px dashed #e2e8f0;padding-top:8px;}}';
+st.textContent +=
+  '.rp-q-row.is-busy{background:#fffbeb;border-color:#fcd34d;}' +
+  '.rp-q-actions .rp-btn.is-primary{background:#1e2a5a;border-color:#1e2a5a;color:#fff;}';
     document.head.appendChild(st);
   };
 
