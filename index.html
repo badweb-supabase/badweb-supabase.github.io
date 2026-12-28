@@ -81,6 +81,7 @@
     <nav class="nav-list" id="sidebarMenuContainer"></nav>
 
     <div class="sidebar-footer">
+      <a href="./admin-athletes.html" class="footer-link" data-role="manager-only" style="text-decoration:none; display:block; margin-bottom:8px; background:rgba(251,191,36,0.16); border:1px solid rgba(251,191,36,0.45); color:#fbbf24; font-weight:800; text-align:center;">🛠️ จัดการโปรไฟล์นักกีฬา</a>
       <div class="footer-link" onclick="navigateTo('accountPage')">🔑 บัญชีส่วนตัว / เปลี่ยนรหัสผ่าน</div>
       <div class="footer-link" style="color:#f87171; font-weight:700;" onclick="logout()">🚪 ออกจากระบบ</div>
       <div class="profile-box">
@@ -387,6 +388,7 @@
             <div class="page-desc">ค้นหา กรองตามประเภท สโมสร หรือสถานะ ตรวจสอบชื่อซ้ำ และป้องกันการลบนักกีฬาที่มีแมตช์ผูกอยู่</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="./admin-athletes.html" class="btn btn-gold" data-role="manager-only" style="text-decoration:none;">🛠️ จัดการโปรไฟล์ / เปลี่ยนตัว</a>
             <button type="button" class="btn btn-outline" data-role="manager-only" onclick="navigateTo('importCsvPage')">📥 นำเข้า CSV</button>
             <button type="button" class="btn btn-primary" data-role="manager-only" onclick="openPlayerModal()">+ สมัครแข่งขัน</button>
           </div>
