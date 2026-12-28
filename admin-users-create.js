@@ -3,7 +3,7 @@
    ปุ่มและ Modal สร้างบัญชีผู้ใช้ / กรรมการจากหน้า Users & RBAC โดยตรง
    - ใช้ Username + รหัสผ่าน (ไม่ต้องใช้เมลจริง และไม่ผูกสนามตายตัว)
    - กัน Autofill กวน และผูกทับปุ่มเดิมในหน้า usersPage เพื่อไม่ให้ปุ่มซ้ำ
-   - เรียก Supabase Edge Function ชื่อ admin-create-user
+   - เรียก Supabase Edge Function ชื่อ admin-create-user และอ่าน message จริงเมื่อ error
    ============================================================================ */
 (function() {
   const INTERNAL_DOMAIN = 'users.badweb.local';
@@ -91,6 +91,26 @@
     if (el) el.style.display = 'none';
   };
 
+  async function extractFunctionError_(err) {
+    let detail = (err && err.message) ? err.message : String(err || 'Edge Function error');
+    try {
+      const ctx = err && err.context;
+      if (ctx) {
+        if (typeof ctx.clone === 'function') {
+          const cloned = ctx.clone();
+          const j = await cloned.json().catch(function() { return null; });
+          if (j && j.message) return j.message;
+          const t = await cloned.text().catch(function() { return ''; });
+          if (t) return t;
+        } else if (typeof ctx.json === 'function') {
+          const j = await ctx.json().catch(function() { return null; });
+          if (j && j.message) return j.message;
+        }
+      }
+    } catch (_) {}
+    return detail;
+  }
+
   window.submitAdminCreateUser = async function(ev) {
     ev.preventDefault();
     const btn = document.getElementById('acuSubmitBtn');
@@ -121,7 +141,10 @@
       };
 
       const { data, error } = await sb.functions.invoke('admin-create-user', { body: payload });
-      if (error) throw error;
+      if (error) {
+        const detail = await extractFunctionError_(error);
+        throw new Error(detail);
+      }
       if (data && data.ok === false) throw new Error(data.message || 'สร้างบัญชีไม่สำเร็จ');
 
       window.closeAdminCreateUserModal();
@@ -145,7 +168,6 @@
     const role = (typeof currentUser !== 'undefined' && currentUser) ? String(currentUser.role || '').toUpperCase() : '';
     if (role && role !== 'ADMIN') return;
 
-    // 1) ถ้ามีปุ่มเดิมในหน้า usersPage แล้ว ให้ผูก onclick เข้ากับ Modal ใหม่แทนการสร้างปุ่มซ้ำ
     const existingBtns = Array.from(page.querySelectorAll('button'));
     const matchedBtns = existingBtns.filter(function(b) {
       const txt = String(b.textContent || '').trim();
@@ -167,7 +189,6 @@
       return;
     }
 
-    // 2) ถ้ายังไม่มีปุ่มเดิมเลย ค่อยฉีดเพิ่ม 1 ปุ่ม
     const head = page.querySelector('.page-header, .card-header, .section-header') || page.firstElementChild;
     if (!head) return;
 
