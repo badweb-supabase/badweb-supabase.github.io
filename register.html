@@ -19,6 +19,7 @@
       --gold: #fbbf24;
       --green: #10b981;
       --green-dark: #059669;
+      --red-bwf: #d91c24;
       --ink: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -70,9 +71,9 @@
       border-radius: 999px;
     }
 
-    .wrap { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+    .wrap { max-width: 920px; margin: 24px auto; padding: 0 16px; }
 
-    /* Hero Banner + ปุ่มโปรไฟล์นักกีฬาด้านซ้าย */
+    /* Hero Banner */
     .hero-head {
       background: linear-gradient(135deg, #070b14 0%, #0f172a 52%, #064e3b 100%);
       color: #fff;
@@ -113,7 +114,6 @@
     .hero-head h1 { font-size: 1.52rem; font-weight: 900; margin-bottom: 4px; position: relative; z-index: 1; }
     .hero-head p { font-size: 0.88rem; color: #cbd5e1; position: relative; z-index: 1; }
 
-    /* ปุ่มโปรไฟล์นักกีฬาในพื้นที่สีน้ำเงินด้านซ้าย */
     .hero-actions {
       margin-top: 16px;
       display: flex;
@@ -137,35 +137,20 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
     }
     .hero-profile-btn:hover {
       transform: translateY(-2px);
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.34), rgba(245, 158, 11, 0.18));
       border-color: #fbbf24;
       color: #ffffff;
-      box-shadow: 0 12px 26px rgba(251, 191, 36, 0.22);
     }
     .hero-profile-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 10px;
+      width: 30px; height: 30px; border-radius: 10px;
       background: linear-gradient(135deg, #fbbf24, #d97706);
-      color: #0b1120;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      flex-shrink: 0;
+      color: #0b1120; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0;
     }
-    .hero-profile-sub {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: #fde68a;
-      opacity: 0.9;
-      display: block;
-      line-height: 1.1;
-    }
+    .hero-profile-sub { font-size: 0.72rem; font-weight: 600; color: #fde68a; opacity: 0.9; display: block; line-height: 1.1; }
 
     /* Manager Bar + Bell */
     .mgr-bar {
@@ -187,16 +172,9 @@
     .mgr-bar-info b { color: var(--navy-900); }
     .mgr-actions { display: flex; align-items: center; gap: 8px; position: relative; }
     .bell-btn {
-      position: relative;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0f172a;
-      font-size: 0.96rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: 0.15s;
+      position: relative; padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+      font-size: 0.96rem; font-weight: 800; cursor: pointer; transition: 0.15s;
     }
     .bell-btn:hover { background: #eff6ff; border-color: #93c5fd; }
     .bell-badge {
@@ -229,7 +207,7 @@
     }
     .btn-logout:hover { background: #dc2626; color: #fff; }
 
-    /* Two Modern Choice Cards (ดีไซน์ใหม่ 2 การ์ดหลัก) */
+    /* Two Modern Choice Cards */
     .hub-choice-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -237,119 +215,62 @@
       margin-bottom: 16px;
     }
     .choice-card {
-      position: relative;
-      overflow: hidden;
-      border-radius: 26px;
-      padding: 28px 24px 24px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 20px;
-      border: none;
+      position: relative; overflow: hidden; border-radius: 26px; padding: 28px 24px 24px;
+      text-align: left; cursor: pointer; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 20px; border: none;
       transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
     .choice-card.is-new {
       background: linear-gradient(145deg, #065f46 0%, #059669 55%, #10b981 100%);
-      color: #ffffff;
-      box-shadow: 0 16px 34px rgba(5, 150, 105, 0.28);
+      color: #ffffff; box-shadow: 0 16px 34px rgba(5, 150, 105, 0.28);
     }
     .choice-card.is-my {
       background: linear-gradient(145deg, #0b1120 0%, #172554 60%, #1e3a8a 100%);
-      color: #ffffff;
-      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.26);
+      color: #ffffff; box-shadow: 0 16px 34px rgba(15, 23, 42, 0.26);
     }
     .choice-card::after {
-      content: "";
-      position: absolute;
-      right: -28px;
-      bottom: -28px;
-      width: 150px;
-      height: 150px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 70%);
-      pointer-events: none;
+      content: ""; position: absolute; right: -28px; bottom: -28px; width: 150px; height: 150px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 70%); pointer-events: none;
     }
-    .choice-card:hover {
-      transform: translateY(-5px);
-    }
-    .choice-card.is-new:hover { box-shadow: 0 22px 42px rgba(5, 150, 105, 0.38); }
-    .choice-card.is-my:hover { box-shadow: 0 22px 42px rgba(15, 23, 42, 0.36); }
-
+    .choice-card:hover { transform: translateY(-5px); }
     .choice-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; z-index: 1; }
     .choice-icon {
-      width: 58px; height: 58px; border-radius: 18px;
-      display: flex; align-items: center; justify-content: center; font-size: 1.75rem;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      backdrop-filter: blur(6px);
+      width: 58px; height: 58px; border-radius: 18px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.75rem; background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.28);
     }
     .choice-count-pill {
       padding: 5px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
       background: #fbbf24; color: #0b1120;
-      box-shadow: 0 4px 12px rgba(251, 191, 36, 0.35);
     }
     .choice-body { position: relative; z-index: 1; }
-    .choice-title { font-size: 1.32rem; font-weight: 900; color: #ffffff; margin-bottom: 6px; letter-spacing: -0.01em; }
+    .choice-title { font-size: 1.32rem; font-weight: 900; color: #ffffff; margin-bottom: 6px; }
     .choice-desc { font-size: 0.85rem; color: rgba(255, 255, 255, 0.85); line-height: 1.5; }
     .choice-foot {
-      position: relative; z-index: 1;
-      display: flex; align-items: center; justify-content: space-between;
+      position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between;
       padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.18);
       font-size: 0.88rem; font-weight: 800; color: #ffffff;
     }
     .choice-arrow {
-      width: 36px; height: 36px; border-radius: 999px;
-      display: inline-flex; align-items: center; justify-content: center;
-      background: rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      font-weight: 900;
-      transition: transform 0.2s ease, background 0.2s ease;
+      width: 36px; height: 36px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.2); color: #ffffff; font-weight: 900; transition: 0.2s;
     }
-    .choice-card:hover .choice-arrow {
-      transform: translateX(4px);
-      background: #fbbf24;
-      color: #0b1120;
-    }
+    .choice-card:hover .choice-arrow { transform: translateX(4px); background: #fbbf24; color: #0b1120; }
 
     /* Sub-page Top Bar */
     .detail-nav-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 10px 14px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
     .btn-back-menu {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: var(--navy-900);
-      font-size: 0.84rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      padding: 8px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc;
+      color: var(--navy-900); font-size: 0.84rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .btn-back-menu:hover { background: #0b1120; color: #fbbf24; border-color: #0b1120; }
     .detail-switch-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid #bfdbfe;
-      background: #eff6ff;
-      color: #1d4ed8;
-      font-size: 0.82rem;
-      font-weight: 800;
-      cursor: pointer;
+      padding: 8px 14px; border-radius: 10px; border: 1px solid #bfdbfe; background: #eff6ff;
+      color: #1d4ed8; font-size: 0.82rem; font-weight: 800; cursor: pointer;
     }
     .detail-switch-btn:hover { background: #1d4ed8; color: #fff; }
 
@@ -373,95 +294,48 @@
 
     /* Athlete Lookup Box inside Registration Form */
     .ath-lookup-wrap {
-      position: relative;
-      margin-bottom: 12px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 14px;
-      padding: 11px 12px;
+      position: relative; margin-bottom: 12px; background: #eff6ff;
+      border: 1px solid #bfdbfe; border-radius: 14px; padding: 11px 12px;
     }
     .ath-lookup-label {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: #1e3a8a;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      font-size: 0.78rem; font-weight: 800; color: #1e3a8a; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .ath-selected-pill {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 800;
+      display: none; align-items: center; gap: 6px; background: #dcfce7; color: #166534;
+      border: 1px solid #86efac; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
     }
     .ath-selected-pill.show { display: inline-flex; }
-    .ath-clear-btn {
-      background: none; border: none; color: #dc2626; font-weight: 800; cursor: pointer; font-size: 0.76rem;
-    }
+    .ath-clear-btn { background: none; border: none; color: #dc2626; font-weight: 800; cursor: pointer; font-size: 0.76rem; }
     .ath-results-pop {
-      display: none;
-      margin-top: 6px;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      max-height: 230px;
-      overflow-y: auto;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+      display: none; margin-top: 6px; background: #fff; border: 1px solid #cbd5e1;
+      border-radius: 12px; max-height: 230px; overflow-y: auto; box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
     }
     .ath-results-pop.open { display: block; }
-    .ath-res-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 12px;
-      border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
-    }
+    .ath-res-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
     .ath-res-item:last-child { border-bottom: none; }
     .ath-res-item:hover { background: #f8fafc; }
-    .ath-res-item img {
-      width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
-      border: 1.5px solid #cbd5e1; background: #e2e8f0; flex-shrink: 0;
-    }
+    .ath-res-item img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid #cbd5e1; background: #e2e8f0; flex-shrink: 0; }
 
     .avatar-row { display: flex; align-items: center; gap: 12px; }
-    .avatar-preview {
-      width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
-      border: 2.5px solid #cbd5e1; background: #e2e8f0; flex-shrink: 0;
-    }
+    .avatar-preview { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 2.5px solid #cbd5e1; background: #e2e8f0; flex-shrink: 0; }
 
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; background: #f1f5f9; padding: 5px; border-radius: 14px; }
-    .auth-tab {
-      padding: 10px; border: none; border-radius: 10px; background: transparent;
-      font-weight: 800; font-size: 0.9rem; cursor: pointer; color: #64748b; transition: 0.15s;
-    }
+    .auth-tab { padding: 10px; border: none; border-radius: 10px; background: transparent; font-weight: 800; font-size: 0.9rem; cursor: pointer; color: #64748b; transition: 0.15s; }
     .auth-tab.active { background: #0b1120; color: #fbbf24; box-shadow: 0 4px 10px rgba(11, 17, 32, 0.2); }
 
     .link-row { display: flex; justify-content: flex-end; margin: -6px 0 14px; }
     .link-btn { background: none; border: none; color: #0284c7; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
     .sub-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; }
 
-    .player-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px; margin-bottom: 14px;
-    }
+    .player-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
     .hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
     .btn-submit {
       width: 100%; padding: 15px; border: none; border-radius: 14px;
       background: linear-gradient(135deg, #047857 0%, #10b981 55%, #059669 100%);
       color: #fff; font-size: 1.02rem; font-weight: 900; cursor: pointer;
-      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
-      transition: transform 0.15s, filter 0.15s;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3); transition: 0.15s;
     }
     .btn-submit:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -474,33 +348,19 @@
     .success-card h2 { color: var(--green-dark); margin: 10px 0 8px; }
     .btn-back {
       display: inline-block; padding: 11px 20px; border-radius: 12px;
-      background: #0b1120; color: #fbbf24; text-decoration: none; font-weight: 800; font-size: 0.88rem;
-      border: none; cursor: pointer;
+      background: #0b1120; color: #fbbf24; text-decoration: none; font-weight: 800; font-size: 0.88rem; border: none; cursor: pointer;
     }
 
     /* Team Cards */
     .team-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-left: 5px solid #0b1120;
-      border-radius: 18px;
-      padding: 16px 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
-      cursor: pointer;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      background: #fff; border: 1px solid var(--border); border-left: 5px solid #0b1120;
+      border-radius: 18px; padding: 16px 18px; margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05); cursor: pointer; transition: 0.16s;
     }
-    .team-card:hover {
-      transform: translateY(-2px);
-      border-color: #93c5fd;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1);
-    }
+    .team-card:hover { transform: translateY(-2px); border-color: #93c5fd; box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1); }
     .team-card-row { display: flex; align-items: center; gap: 14px; }
     .team-avs { display: inline-flex; align-items: center; flex-shrink: 0; }
-    .team-avs img {
-      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
-      border: 2.5px solid #ffffff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16); background: #e2e8f0;
-    }
+    .team-avs img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2.5px solid #ffffff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16); background: #e2e8f0; }
     .team-avs img + img { margin-left: -14px; }
     .team-main { flex: 1; min-width: 0; }
     .team-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -509,165 +369,387 @@
     .team-sub { font-size: 0.83rem; color: #475569; margin-top: 2px; }
     .team-card-foot {
       margin-top: 10px; padding-top: 9px; border-top: 1px dashed #e2e8f0;
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 0.78rem; color: #64748b; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: #64748b; font-weight: 700;
     }
     .team-open-cta { color: #1d4ed8; font-weight: 800; }
 
-    /* Athlete Vault Grid & Cards */
-    .ath-toolbar {
-      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
-      margin-bottom: 14px;
-    }
-    .ath-scope-tabs {
-      display: inline-flex; background: #e2e8f0; padding: 4px; border-radius: 12px; gap: 4px;
-    }
-    .ath-scope-btn {
-      border: none; background: transparent; color: #475569; padding: 7px 12px;
-      border-radius: 9px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
-    }
-    .ath-scope-btn.active { background: #0b1120; color: #fbbf24; }
-    .ath-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    .ath-card {
-      background: #fff;
+    /* ===== BWF-STYLE ATHLETE DIRECTORY (สไตล์รูป 2) ===== */
+    .bwf-dir-card {
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-left: 5px solid #f59e0b;
-      border-radius: 18px;
-      padding: 15px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+    .bwf-tabs-bar {
+      display: flex;
+      justify-content: center;
+      border-bottom: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+    .bwf-tab-btn {
+      position: relative;
+      padding: 16px 28px;
+      border: none;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #64748b;
       cursor: pointer;
+      transition: color 0.15s;
+    }
+    .bwf-tab-btn:hover { color: #0f172a; }
+    .bwf-tab-btn.active { color: #0f172a; }
+    .bwf-tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 3px;
+      background: var(--red-bwf);
+    }
+    .bwf-search-wrap {
+      padding: 26px 24px 10px;
+      display: flex;
+      justify-content: center;
+    }
+    .bwf-search-box {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+    }
+    .bwf-search-box span {
+      position: absolute;
+      left: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 1rem;
+      pointer-events: none;
+    }
+    .bwf-search-input {
+      width: 100% !important;
+      border: none !important;
+      border-bottom: 1.5px solid #cbd5e1 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      padding: 10px 8px 10px 30px !important;
+      font-size: 0.96rem !important;
+      color: #0f172a !important;
+      box-shadow: none !important;
+    }
+    .bwf-search-input:focus {
+      border-bottom-color: var(--red-bwf) !important;
+    }
+    .bwf-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 24px 16px;
+      padding: 24px 24px 32px;
+    }
+    .bwf-player-item {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      padding: 8px 4px;
+      border-radius: 16px;
+      transition: transform 0.18s ease, background 0.18s ease;
     }
-    .ath-card:hover {
-      transform: translateY(-2px);
-      border-color: #f59e0b;
-      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.1);
+    .bwf-player-item:hover {
+      transform: translateY(-4px);
+      background: #f8fafc;
     }
-    .ath-card-head { display: flex; align-items: center; gap: 12px; }
-    .ath-card-head img {
-      width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
-      border: 2.5px solid #0b1120; background: #e2e8f0; flex-shrink: 0;
+    .bwf-avatar-ring {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      margin-bottom: 10px;
     }
-    .ath-code-pill {
-      display: inline-block; background: #0b1120; color: #fbbf24;
-      font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-      margin-bottom: 3px;
+    .bwf-avatar-ring img {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #f1f5f9;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+      background: #e2e8f0;
+      transition: border-color 0.18s ease;
     }
-    .ath-mini-stats {
+    .bwf-player-item:hover .bwf-avatar-ring img {
+      border-color: var(--red-bwf);
+    }
+    .bwf-mini-code {
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      background: #0b1120;
+      color: #fbbf24;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+    .bwf-p-nick {
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .bwf-p-name {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.28;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    /* ===== BWF-STYLE ATHLETE PROFILE MODAL (สไตล์รูป 3) ===== */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(7, 11, 20, 0.78); backdrop-filter: blur(6px);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff; border-radius: 22px; width: 100%; max-width: 580px;
+      max-height: 90vh; overflow-y: auto; padding: 22px;
+      box-shadow: 0 24px 60px rgba(7, 11, 20, 0.45);
+    }
+    .modal-card.bwf-profile-sheet {
+      max-width: 720px;
+      padding: 0;
+      overflow-x: hidden;
+      border-radius: 26px;
+    }
+    .bwf-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #071318 0%, #0b2228 52%, #064e3b 100%);
+      color: #ffffff;
+      padding: 32px 28px 28px;
+    }
+    .bwf-hero-bg {
+      position: absolute;
+      inset: -24px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(26px) brightness(0.32) saturate(1.25);
+      transform: scale(1.1);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .bwf-hero-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 3;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(11, 17, 32, 0.55);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bwf-hero-close:hover { background: var(--red-bwf); border-color: var(--red-bwf); }
+    .bwf-hero-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .bwf-hero-avatar {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #ffffff;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      background: #1e293b;
+      flex-shrink: 0;
+    }
+    .bwf-hero-name-first {
+      font-size: 1.85rem;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+    .bwf-hero-name-sub {
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.86);
+      margin-top: 2px;
+    }
+    .bwf-hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .bwf-code-tag {
+      background: #fbbf24;
+      color: #0b1120;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .bwf-club-tag {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f8fafc;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .bwf-hero-stats {
+      position: relative;
+      z-index: 2;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
-    .ath-mini-box {
-      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
-      padding: 6px 4px; text-align: center;
+    .bwf-stat-col { text-align: left; }
+    .bwf-stat-lbl {
+      font-family: 'Inter', 'Prompt', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
     }
-    .ath-mini-box b { display: block; font-size: 0.96rem; font-weight: 900; color: #0f172a; }
-    .ath-mini-box span { font-size: 0.68rem; color: #64748b; font-weight: 700; }
+    .bwf-stat-val {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.2;
+      margin: 2px 0;
+    }
+    .bwf-stat-val.is-gold { color: #fbbf24; }
+    .bwf-stat-val.is-green { color: #34d399; }
+    .bwf-stat-sub {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.68);
+      font-weight: 600;
+    }
+
+    /* Timeline ประวัติการแข่งขันด้านล่าง Hero */
+    .bwf-history-body {
+      padding: 24px 26px 28px;
+      background: #f8fafc;
+    }
+    .bwf-history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .bwf-history-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bwf-timeline {
+      position: relative;
+      padding-left: 22px;
+    }
+    .bwf-timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--red-bwf), #cbd5e1);
+    }
+    .bwf-tl-item {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .bwf-tl-item::before {
+      content: "";
+      position: absolute;
+      left: -20px;
+      top: 20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--red-bwf);
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 2px #fecaca;
+    }
+    .bwf-tl-tour { font-size: 0.96rem; font-weight: 800; color: #0f172a; }
+    .bwf-tl-meta { font-size: 0.78rem; color: #64748b; margin-top: 3px; }
+    .bwf-tl-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
 
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .b-wait { background: #fef3c7; color: #92400e; }
     .b-ok { background: #dcfce7; color: #166534; }
     .b-err { background: #fee2e2; color: #991b1b; }
     .b-gray { background: #f1f5f9; color: #475569; }
-    .note-box {
-      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
-      border-radius: 12px; padding: 9px 12px; font-size: 0.82rem; margin-top: 10px;
-    }
-    .slip-box {
-      margin-top: 14px; padding: 14px; background: #f0fdf4; border: 1px solid #bbf7d0;
-      border-radius: 14px;
-    }
-    .btn-slip {
-      margin-top: 10px; width: 100%; padding: 11px; border: none; border-radius: 11px;
-      background: #059669; color: #fff; font-weight: 800; font-size: 0.88rem; cursor: pointer;
-    }
+    .note-box { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 12px; padding: 9px 12px; font-size: 0.82rem; margin-top: 10px; }
+    .slip-box { margin-top: 14px; padding: 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; }
+    .btn-slip { margin-top: 10px; width: 100%; padding: 11px; border: none; border-radius: 11px; background: #059669; color: #fff; font-weight: 800; font-size: 0.88rem; cursor: pointer; }
     .btn-slip:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Modals */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(7, 11, 20, 0.72);
-      backdrop-filter: blur(5px);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: #ffffff;
-      border-radius: 22px;
-      width: 100%;
-      max-width: 580px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(7, 11, 20, 0.45);
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #e2e8f0;
-      margin-bottom: 14px;
-    }
-    .modal-close {
-      width: 34px; height: 34px; border-radius: 50%; border: 1px solid #cbd5e1;
-      background: #f8fafc; color: #334155; font-size: 1rem; font-weight: 800; cursor: pointer; flex-shrink: 0;
-    }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }
+    .modal-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 1rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
     .modal-close:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
-    .detail-player-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
-      border-radius: 14px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      margin-bottom: 10px;
-    }
-    .detail-player-card img {
-      width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
-      border: 2.5px solid #0b1120; background: #e2e8f0; flex-shrink: 0;
-    }
-    .slip-preview-img {
-      width: 100%;
-      max-height: 260px;
-      object-fit: contain;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      margin-top: 8px;
-      display: block;
-    }
-    .tour-history-item {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .detail-player-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 10px; }
+    .detail-player-card img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2.5px solid #0b1120; background: #e2e8f0; flex-shrink: 0; }
+    .slip-preview-img { width: 100%; max-height: 260px; object-fit: contain; border-radius: 12px; border: 1px solid #cbd5e1; background: #f8fafc; margin-top: 8px; display: block; }
 
+    @media (max-width: 760px) {
+      .bwf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .bwf-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 640px) {
-      .hub-choice-grid, .ath-grid, .grid-2 { grid-template-columns: 1fr; }
+      .hub-choice-grid, .grid-2 { grid-template-columns: 1fr; }
+      .bwf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
+      .bwf-hero-top { flex-direction: column; text-align: center; }
+      .bwf-hero-meta { justify-content: center; }
+      .bwf-stat-col { text-align: center; }
       .team-card-row { align-items: flex-start; }
     }
   </style>
@@ -685,7 +767,6 @@
     <h1>สมัครแข่งขันและจัดการทีม</h1>
     <p id="tTitle">กำลังโหลดข้อมูลรายการแข่งขัน...</p>
 
-    <!-- ปุ่มโปรไฟล์นักกีฬา (กดเข้าได้ทั้งตอนยังไม่ล็อกอินและล็อกอินแล้ว) -->
     <div class="hero-actions">
       <button type="button" class="hero-profile-btn" onclick="openPublicAthletesView()">
         <span class="hero-profile-icon">🏅</span>
@@ -790,7 +871,7 @@
     </form>
   </div>
 
-  <!-- หน้าเลือกเมนู 2 หัวข้อหลัก (ดีไซน์ใหม่) -->
+  <!-- หน้าเลือกเมนู 2 หัวข้อหลัก -->
   <section id="hubChoiceView" style="display:none;">
     <div class="hub-choice-grid">
       <button type="button" class="choice-card is-new" onclick="setMainTab('reg')">
@@ -855,7 +936,6 @@
       <div class="card">
         <div class="section-title">2. ข้อมูลนักกีฬา</div>
 
-        <!-- ผู้เล่นคนที่ 1 -->
         <div class="player-box">
           <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px;">ผู้เล่นคนที่ 1</div>
 
@@ -898,7 +978,6 @@
           </div>
         </div>
 
-        <!-- ผู้เล่นคนที่ 2 -->
         <div class="player-box" id="p2Box" style="display:none;">
           <div style="font-weight:800; font-size:0.9rem; margin-bottom:10px; color:#1e3a8a;">ผู้เล่นคนที่ 2 (เฉพาะประเภทคู่)</div>
 
@@ -970,22 +1049,28 @@
     <div id="myTeamsList"></div>
   </section>
 
-  <!-- หน้าโปรไฟล์นักกีฬา (เข้าได้ทั้งตอนยังไม่ล็อกอินและล็อกอินแล้ว) -->
+  <!-- หน้าโปรไฟล์นักกีฬา (สไตล์ BWF Directory — รูป 2) -->
   <section id="athletesSection" style="display:none;">
     <div class="detail-nav-bar">
       <button type="button" id="athBackBtn" class="btn-back-menu" onclick="closePublicAthletesView()">← กลับหน้าเลือกเมนู</button>
-      <button type="button" class="link-btn" onclick="loadAthletesVault()">🔄 รีเฟรชคลัง</button>
+      <button type="button" class="link-btn" onclick="loadAthletesVault()">🔄 รีเฟรชรายชื่อ</button>
     </div>
 
-    <div class="ath-toolbar">
-      <div id="athScopeTabs" class="ath-scope-tabs">
-        <button type="button" id="scopeAllAth" class="ath-scope-btn active" onclick="setAthleteScope('all')">นักกีฬาทั้งระบบ</button>
-        <button type="button" id="scopeMyAth" class="ath-scope-btn" onclick="setAthleteScope('my')">ในความดูแลของฉัน</button>
+    <div class="bwf-dir-card">
+      <div id="athScopeTabs" class="bwf-tabs-bar">
+        <button type="button" id="scopeAllAth" class="bwf-tab-btn active" onclick="setAthleteScope('all')">นักกีฬาทั้งระบบ (ALL PLAYERS)</button>
+        <button type="button" id="scopeMyAth" class="bwf-tab-btn" onclick="setAthleteScope('my')">ในความดูแลของฉัน</button>
       </div>
-      <input type="search" id="vaultSearchInput" style="flex:1; min-width:200px;" placeholder="🔍 ค้นหาชื่อ-นามสกุล, ชื่อเล่น หรือรหัส BW-..." oninput="renderAthletesVault()">
-    </div>
 
-    <div id="athletesVaultList"></div>
+      <div class="bwf-search-wrap">
+        <div class="bwf-search-box">
+          <span>🔍</span>
+          <input type="search" id="vaultSearchInput" class="bwf-search-input" placeholder="ค้นหาชื่อนักกีฬา, ชื่อเล่น หรือรหัส BW-..." oninput="renderAthletesVault()">
+        </div>
+      </div>
+
+      <div id="athletesVaultList"></div>
+    </div>
   </section>
 </main>
 
@@ -1003,16 +1088,9 @@
   </div>
 </div>
 
-<!-- Modal โปรไฟล์นักกีฬา -->
+<!-- Modal โปรไฟล์นักกีฬา (สไตล์ BWF Hero Profile — รูป 3) -->
 <div id="athleteProfileModal" class="modal-backdrop" onclick="if(event.target===this) closeAthleteProfileModal()">
-  <div class="modal-card">
-    <div class="modal-head">
-      <div>
-        <div id="apCode" class="ath-code-pill">BW-000000</div>
-        <h3 id="apTitle" style="font-size:1.18rem; font-weight:900; color:#0f172a; margin-top:4px;">โปรไฟล์นักกีฬา</h3>
-      </div>
-      <button type="button" class="modal-close" onclick="closeAthleteProfileModal()">✕</button>
-    </div>
+  <div class="modal-card bwf-profile-sheet">
     <div id="athleteProfileBody"></div>
   </div>
 </div>
@@ -1190,15 +1268,19 @@
     $(`p${n}PickedPill`).classList.remove('show');
   }
 
-  /* ===== PUBLIC ATHLETES VIEW (เข้าได้แม้ยังไม่ล็อกอิน) ===== */
+  /* ===== PUBLIC ATHLETES VIEW ===== */
   function openPublicAthletesView() {
     hideAlert();
     activeMainTab = 'athletes';
     ['authCard', 'hubChoiceView', 'regSection', 'myTeamsSection', 'successCard'].forEach(id => $(id).style.display = 'none');
     $('athletesSection').style.display = 'block';
     $('athBackBtn').textContent = currentUser ? '← กลับหน้าเลือกเมนู' : '← กลับหน้าเข้าสู่ระบบ';
-    $('athScopeTabs').style.display = currentUser ? 'inline-flex' : 'none';
-    if (!currentUser) athleteScope = 'all';
+    $('scopeMyAth').style.display = currentUser ? 'inline-block' : 'none';
+    if (!currentUser) {
+      athleteScope = 'all';
+      $('scopeAllAth').classList.add('active');
+      $('scopeMyAth').classList.remove('active');
+    }
     loadAthletesVault();
   }
 
@@ -1494,7 +1576,7 @@
     if (badge) badge.textContent = `${myTeamsCache.length} ทีม`;
   }
 
-  /* ===== ATHLETES VAULT & PROFILE MODAL ===== */
+  /* ===== BWF-STYLE ATHLETE DIRECTORY & HERO PROFILE ===== */
   function setAthleteScope(scope) {
     athleteScope = scope;
     $('scopeMyAth').classList.toggle('active', scope === 'my');
@@ -1505,7 +1587,7 @@
   async function loadAthletesVault() {
     const box = $('athletesVaultList');
     if (activeMainTab === 'athletes') {
-      box.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">กำลังโหลดข้อมูลโปรไฟล์นักกีฬา...</div>';
+      box.innerHTML = '<div style="padding:36px; text-align:center; color:#64748b;">กำลังโหลดรายชื่อนักกีฬา...</div>';
     }
     try {
       const statsRes = await sb.from('v_athlete_career_stats').select('*').order('player_code', { ascending: true });
@@ -1523,7 +1605,7 @@
       renderAthletesVault();
     } catch (err) {
       if (activeMainTab === 'athletes') {
-        box.innerHTML = `<div class="card" style="color:#dc2626;">โหลดคลังนักกีฬาไม่สำเร็จ: ${esc(err.message)}</div>`;
+        box.innerHTML = `<div style="padding:28px; text-align:center; color:#dc2626;">โหลดคลังนักกีฬาไม่สำเร็จ: ${esc(err.message)}</div>`;
       }
     }
   }
@@ -1547,65 +1629,140 @@
     }
 
     if (!rows.length) {
-      box.innerHTML = `<div class="card" style="text-align:center; color:#475569;">
-        <div style="font-size:2rem; margin-bottom:8px;">🏅</div>
-        <div style="font-weight:800; margin-bottom:4px;">${athleteScope === 'my' ? 'ยังไม่มีนักกีฬาในความดูแล' : 'ไม่พบนักกีฬาที่ค้นหา'}</div>
-        <div style="font-size:0.82rem; color:#64748b;">โปรไฟล์นักกีฬาจะถูกสร้างอัตโนมัติเมื่อทีมได้รับการยืนยันชำระเงิน (PAID)</div>
+      box.innerHTML = `<div style="padding:40px 20px; text-align:center; color:#64748b;">
+        <div style="font-size:2.2rem; margin-bottom:8px;">🏸</div>
+        <div style="font-weight:800; color:#0f172a; margin-bottom:4px;">${athleteScope === 'my' ? 'ยังไม่มีนักกีฬาในความดูแล' : 'ไม่พบนักกีฬาที่ค้นหา'}</div>
+        <div style="font-size:0.82rem;">โปรไฟล์นักกีฬาจะถูกสร้างอัตโนมัติเมื่อทีมได้รับการยืนยันชำระเงิน (PAID)</div>
       </div>`;
       return;
     }
 
-    box.innerHTML = `<div class="ath-grid">` + rows.map(a => `
-      <div class="ath-card" onclick="openAthleteProfileModal('${a.athlete_id}')">
-        <div class="ath-card-head">
+    box.innerHTML = `<div class="bwf-grid">` + rows.map(a => `
+      <div class="bwf-player-item" onclick="openAthleteProfileModal('${a.athlete_id}')">
+        <div class="bwf-avatar-ring">
           <img src="${esc(a.avatar_url || DEFAULT_AVATAR)}" alt="${esc(a.full_name)}" onerror="this.src='${DEFAULT_AVATAR}'">
-          <div style="min-width:0; flex:1;">
-            <span class="ath-code-pill">${esc(a.player_code)}</span>
-            <div style="font-weight:800; font-size:0.96rem; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-              ${esc(a.full_name)}${a.nickname ? ` (${esc(a.nickname)})` : ''}
-            </div>
-            <div style="font-size:0.76rem; color:#64748b;">${esc(a.default_club || 'นักกีฬาอิสระ')}</div>
-          </div>
+          <span class="bwf-mini-code">${esc(a.player_code)}</span>
         </div>
-        <div class="ath-mini-stats">
-          <div class="ath-mini-box"><b>${a.tournaments_count || 0}</b><span>รายการ</span></div>
-          <div class="ath-mini-box"><b>${a.matches_count || 0}</b><span>แมตช์</span></div>
-          <div class="ath-mini-box"><b style="color:#059669;">${a.wins_count || 0}</b><span>ชนะ</span></div>
-        </div>
+        <div class="bwf-p-nick">${esc(a.nickname || a.default_club || 'BAD WEB')}</div>
+        <div class="bwf-p-name">${esc(a.full_name)}</div>
       </div>
     `).join('') + `</div>`;
   }
 
-  function openAthleteProfileModal(athleteId) {
+  async function openAthleteProfileModal(athleteId) {
     const a = allAthleteStatsCache.find(x => x.athlete_id === athleteId);
     if (!a) return;
-    $('apCode').textContent = a.player_code || '-';
-    $('apTitle').textContent = `${a.full_name || ''}${a.nickname ? ` (${a.nickname})` : ''}`;
 
-    const tours = Array.isArray(a.tournament_names) ? a.tournament_names : [];
-    const toursHtml = tours.length
-      ? tours.map(name => `<div class="tour-history-item"><span>🏆</span><span>${esc(name)}</span></div>`).join('')
-      : '<div style="font-size:0.84rem; color:#64748b;">ยังไม่มีประวัติรายการแข่งขัน</div>';
+    const av = a.avatar_url || DEFAULT_AVATAR;
+    const parts = String(a.full_name || '').trim().split(/\s+/);
+    const firstName = parts[0] || a.full_name || '-';
+    const lastName = parts.slice(1).join(' ');
+    const winRate = (a.matches_count || 0) > 0 ? Math.round(((a.wins_count || 0) / a.matches_count) * 100) + '%' : '-';
+
+    const bgStyle = a.avatar_url ? `background-image:url('${esc(a.avatar_url)}');` : '';
+    const fallbackTours = Array.isArray(a.tournament_names) ? a.tournament_names : [];
 
     $('athleteProfileBody').innerHTML = `
-      <div class="detail-player-card" style="background:linear-gradient(135deg,#0b1120,#1e293b); color:#fff; border:none;">
-        <img src="${esc(a.avatar_url || DEFAULT_AVATAR)}" alt="${esc(a.full_name)}" style="border-color:#fbbf24; width:68px; height:68px;" onerror="this.src='${DEFAULT_AVATAR}'">
-        <div style="min-width:0; flex:1;">
-          <div style="font-size:1.05rem; font-weight:900;">${esc(a.full_name)}${a.nickname ? ` (${esc(a.nickname)})` : ''}</div>
-          <div style="font-size:0.82rem; color:#cbd5e1; margin-top:2px;">สังกัดล่าสุด: ${esc(a.default_club || 'นักกีฬาอิสระ')}</div>
+      <div class="bwf-hero">
+        <div class="bwf-hero-bg" style="${bgStyle}"></div>
+        <button type="button" class="bwf-hero-close" onclick="closeAthleteProfileModal()">✕</button>
+
+        <div class="bwf-hero-top">
+          <img class="bwf-hero-avatar" src="${esc(av)}" alt="${esc(a.full_name)}" onerror="this.src='${DEFAULT_AVATAR}'">
+          <div style="min-width:0; flex:1;">
+            <div class="bwf-hero-name-first">${esc(firstName)}</div>
+            <div class="bwf-hero-name-sub">${esc(lastName)}${a.nickname ? ` (${esc(a.nickname)})` : ''}</div>
+            <div class="bwf-hero-meta">
+              <span class="bwf-code-tag">${esc(a.player_code)}</span>
+              <span class="bwf-club-tag">🏟️ ${esc(a.default_club || 'นักกีฬาอิสระ')}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bwf-hero-stats">
+          <div class="bwf-stat-col">
+            <div class="bwf-stat-lbl">TOURNAMENTS</div>
+            <div class="bwf-stat-val is-gold">${a.tournaments_count || 0}</div>
+            <div class="bwf-stat-sub">รายการที่ลงแข่ง</div>
+          </div>
+          <div class="bwf-stat-col">
+            <div class="bwf-stat-lbl">MATCHES</div>
+            <div class="bwf-stat-val">${a.matches_count || 0}</div>
+            <div class="bwf-stat-sub">แมตช์ที่รับรองผล</div>
+          </div>
+          <div class="bwf-stat-col">
+            <div class="bwf-stat-lbl">CAREER WINS</div>
+            <div class="bwf-stat-val is-green">${a.wins_count || 0}</div>
+            <div class="bwf-stat-sub">จำนวนนัดที่ชนะ</div>
+          </div>
+          <div class="bwf-stat-col">
+            <div class="bwf-stat-lbl">WIN RATE</div>
+            <div class="bwf-stat-val">${winRate}</div>
+            <div class="bwf-stat-sub">อัตราชนะสะสม</div>
+          </div>
         </div>
       </div>
 
-      <div class="ath-mini-stats" style="margin:14px 0;">
-        <div class="ath-mini-box" style="padding:12px 6px;"><b style="font-size:1.3rem;">${a.tournaments_count || 0}</b><span>รายการที่ลงแข่ง</span></div>
-        <div class="ath-mini-box" style="padding:12px 6px;"><b style="font-size:1.3rem;">${a.matches_count || 0}</b><span>แมตช์ที่ลงแข่ง</span></div>
-        <div class="ath-mini-box" style="padding:12px 6px;"><b style="font-size:1.3rem; color:#059669;">${a.wins_count || 0}</b><span>จำนวนนัดที่ชนะ</span></div>
+      <div class="bwf-history-body">
+        <div class="bwf-history-head">
+          <div class="bwf-history-title">🏆 ประวัติการแข่งขัน (Tournament History)</div>
+          <span style="font-size:0.76rem; color:#64748b; font-weight:700;">ทั้งหมด ${a.tournaments_count || 0} รายการ</span>
+        </div>
+        <div id="bwfHistoryTimeline">
+          ${renderFallbackTimeline_(fallbackTours)}
+        </div>
       </div>
-
-      <div style="font-size:0.88rem; font-weight:800; color:#0f172a; margin-bottom:8px;">📋 ประวัติรายการที่ลงแข่งขัน</div>
-      ${toursHtml}
     `;
     $('athleteProfileModal').classList.add('open');
+
+    // พยายามดึงรายละเอียดประวัติรายรายการ (ชื่อรุ่น + สนาม + ชื่อทีม) มาเติมให้สวยขึ้น
+    try {
+      const { data, error } = await sb.from('players')
+        .select('team_id, teams!inner(team_code, team_name, club_name, payment_status, categories(name, code), tournaments(name, venue, start_date))')
+        .eq('athlete_id', athleteId);
+
+      if (!error && Array.isArray(data) && data.length) {
+        const paidRows = data.filter(r => r.teams && r.teams.payment_status === 'PAID');
+        if (paidRows.length) {
+          const tlBox = $('bwfHistoryTimeline');
+          if (tlBox) {
+            tlBox.innerHTML = `<div class="bwf-timeline">` + paidRows.map(r => {
+              const t = r.teams;
+              const tr = t.tournaments || {};
+              const cat = t.categories || {};
+              const metaParts = [
+                cat.name ? `รุ่น ${cat.name}` : '',
+                t.team_name ? `ทีม: ${t.team_name}` : '',
+                tr.venue ? `📍 ${tr.venue}` : '',
+                tr.start_date ? `📅 ${String(tr.start_date).slice(0, 10)}` : ''
+              ].filter(Boolean).join(' • ');
+              return `<div class="bwf-tl-item">
+                <div>
+                  <div class="bwf-tl-tour">${esc(tr.name || 'รายการแข่งขัน')}</div>
+                  <div class="bwf-tl-meta">${esc(metaParts || 'เข้าร่วมการแข่งขันอย่างเป็นทางการ')}</div>
+                </div>
+                <span class="bwf-tl-badge">${esc(cat.code || t.team_code || 'OFFICIAL')}</span>
+              </div>`;
+            }).join('') + `</div>`;
+          }
+        }
+      }
+    } catch {}
+  }
+
+  function renderFallbackTimeline_(tours) {
+    if (!tours || !tours.length) {
+      return '<div style="padding:20px; text-align:center; color:#64748b; font-size:0.84rem; background:#fff; border-radius:14px; border:1px dashed #cbd5e1;">ยังไม่มีประวัติรายการแข่งขัน</div>';
+    }
+    return `<div class="bwf-timeline">` + tours.map((name, idx) => `
+      <div class="bwf-tl-item">
+        <div>
+          <div class="bwf-tl-tour">${esc(name)}</div>
+          <div class="bwf-tl-meta">เข้าร่วมการแข่งขันอย่างเป็นทางการ • รายการที่ ${tours.length - idx}</div>
+        </div>
+        <span class="bwf-tl-badge">OFFICIAL</span>
+      </div>
+    `).join('') + `</div>`;
   }
 
   function closeAthleteProfileModal() {
