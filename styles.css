@@ -1423,9 +1423,9 @@
   .em-set-chip { font-size: 0.74rem; color: #e2e8f0; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 999px; padding: 3px 10px; font-variant-numeric: tabular-nums; }
   .em-set-chip.is-current { border-color: #38bdf8; color: #bae6fd; }
 
-  /* === LUXURY CATEGORY PICKER V4 (3 COLS DESKTOP, PREMIUM SPORTS CARD) === */
-  .cat-picker-wrap,
-  div:has(> .lux-cat-card) {
+/* === LUXURY CATEGORY PICKER V4 (3 COLS DESKTOP, PREMIUM SPORTS CARD) === */
+  .cat-picker-wrap:not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden),
+  div:has(> .lux-cat-card):not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden) {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 18px !important;
@@ -1435,14 +1435,14 @@
     grid-column: 1 / -1;
   }
   @media (max-width: 1100px) {
-    .cat-picker-wrap,
-    div:has(> .lux-cat-card) {
+    .cat-picker-wrap:not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden),
+    div:has(> .lux-cat-card):not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden) {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
   }
   @media (max-width: 640px) {
-    .cat-picker-wrap,
-    div:has(> .lux-cat-card) {
+    .cat-picker-wrap:not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden),
+    div:has(> .lux-cat-card):not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden) {
       grid-template-columns: 1fr !important;
     }
   }
