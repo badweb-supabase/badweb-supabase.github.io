@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จัดการโปรไฟล์นักกีฬา (Admin) — BAD WEB PRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --navy: #0b1120;
+      --navy-2: #1e3a8a;
+      --gold: #fbbf24;
+      --green: #059669;
+      --red: #dc2626;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', 'Noto Sans Thai', sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 50px; }
+
+    .topbar {
+      background: #0b1120; color: #fff; padding: 14px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 40; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    }
+    .topbar a {
+      color: #fbbf24; text-decoration: none; font-weight: 800; font-size: 0.86rem;
+      padding: 6px 12px; border-radius: 999px; background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.35);
+    }
+    .wrap { max-width: 1060px; margin: 22px auto; padding: 0 16px; }
+
+    .alert { padding: 12px 16px; border-radius: 14px; font-size: 0.88rem; font-weight: 700; margin-bottom: 16px; display: none; }
+    .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+      background: #fff; padding: 8px; border-radius: 16px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1; min-width: 180px; padding: 12px 16px; border: none; border-radius: 12px;
+      background: transparent; color: var(--muted); font-size: 0.9rem; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy); color: var(--gold); }
+
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 20px;
+      padding: 20px; box-shadow: 0 8px 24px rgba(15,23,42,0.05); margin-bottom: 16px;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 900; color: var(--navy); margin-bottom: 12px; }
+
+    input, select {
+      width: 100%; padding: 10px 13px; border: 1.5px solid #cbd5e1; border-radius: 11px;
+      font-size: 0.9rem; background: #f8fafc; color: var(--ink); outline: none;
+    }
+    input:focus, select:focus { background: #fff; border-color: var(--navy-2); }
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .form-group { margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .btn {
+      padding: 10px 16px; border: none; border-radius: 11px; font-weight: 800;
+      font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--navy); color: var(--gold); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #f8fafc; color: var(--ink); border: 1px solid #cbd5e1; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .merge-box {
+      border: 2px dashed #cbd5e1; border-radius: 16px; padding: 16px; background: #f8fafc;
+    }
+    .merge-box.is-src { border-color: #fca5a5; background: #fef2f2; }
+    .merge-box.is-tgt { border-color: #86efac; background: #f0fdf4; }
+
+    .list-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; background: #fff;
+    }
+    .av {
+      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #cbd5e1; background: #e2e8f0; flex-shrink: 0;
+    }
+    .code-pill {
+      display: inline-block; background: var(--navy); color: var(--gold);
+      font-family: 'Inter', sans-serif; font-size: 0.72rem; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .badge-paid { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .badge-wait { background: #fef3c7; color: #92400e; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(7,11,20,0.72);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+    }
+
+    @media (max-width: 700px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div style="display:flex; align-items:center; gap:12px;">
+    <a href="./index.html">← กลับหน้าแอดมินหลัก</a>
+    <div style="font-weight:900; font-size:1rem;">🛠️ เครื่องมือแอดมิน: จัดการโปรไฟล์นักกีฬา</div>
+  </div>
+  <div id="adminUserText" style="font-size:0.82rem; color:#cbd5e1;">กำลังตรวจสอบสิทธิ์...</div>
+</header>
+
+<main class="wrap">
+  <div id="alertBox" class="alert"></div>
+
+  <div id="authGuardBox" class="card" style="display:none; text-align:center; padding:36px 20px;">
+    <div style="font-size:2.4rem; margin-bottom:10px;">🔐</div>
+    <h2 style="margin-bottom:8px;">กรุณาเข้าสู่ระบบผู้ดูแล (Admin) ก่อน</h2>
+    <p style="color:#64748b; font-size:0.88rem; margin-bottom:16px;">หน้านี้สงวนสิทธิ์เฉพาะผู้จัด/แอดมินเท่านั้น</p>
+    <a href="./index.html" class="btn btn-primary" style="text-decoration:none;">ไปหน้าเข้าสู่ระบบผู้จัด</a>
+  </div>
+
+  <div id="adminApp" style="display:none;">
+    <div class="tabs">
+      <button type="button" id="tabMerge" class="tab-btn active" onclick="switchTab('merge')">🔀 รวมโปรไฟล์ซ้ำ (Merge)</button>
+      <button type="button" id="tabReplace" class="tab-btn" onclick="switchTab('replace')">🔄 เปลี่ยนตัวนักกีฬาในทีม</button>
+      <button type="button" id="tabEdit" class="tab-btn" onclick="switchTab('edit')">✏️ แก้ไขข้อมูลนักกีฬา</button>
+    </div>
+
+    <!-- TAB 1: MERGE ATHLETES -->
+    <section id="secMerge">
+      <div class="card">
+        <div class="card-title">🔀 รวมโปรไฟล์นักกีฬาที่ซ้ำกัน (ประวัติแมตช์และรายการจะย้ายไปรวมที่ตัวจริงทั้งหมด)</div>
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="merge-box is-src">
+            <label style="color:#991b1b;">1. เลือกโปรไฟล์ "ตัวซ้ำ" (จะถูกลบทิ้งหลังย้ายประวัติ)</label>
+            <select id="mergeSourceSel" onchange="renderMergePreview()"></select>
+          </div>
+          <div class="merge-box is-tgt">
+            <label style="color:#166534;">2. เลือกโปรไฟล์ "ตัวจริง" (จะเก็บรหัส BW-xxxxxx นี้ไว้)</label>
+            <select id="mergeTargetSel" onchange="renderMergePreview()"></select>
+          </div>
+        </div>
+        <div id="mergePreviewBox" style="margin-bottom:14px;"></div>
+        <button type="button" id="btnDoMerge" class="btn btn-red" onclick="handleMergeAthletes()">🔀 ยืนยันรวมโปรไฟล์ซ้ำ</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: REPLACE TEAM PLAYER -->
+    <section id="secReplace" style="display:none;">
+      <div class="card">
+        <div class="card-title">🔄 เปลี่ยนตัวนักกีฬาในทีม (ไม่กระทบประวัติของนักกีฬาคนเดิม)</div>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div>
+            <label>เลือกรายการแข่งขัน</label>
+            <select id="repTourSel" onchange="loadTeamsForReplace()"></select>
+          </div>
+          <div>
+            <label>ค้นหาทีม (รหัสทีม / ชื่อทีม / ชื่อนักกีฬา)</label>
+            <input type="search" id="repSearchInput" placeholder="พิมพ์เพื่อกรอง..." oninput="renderTeamsForReplace()">
+          </div>
+        </div>
+        <div id="repTeamsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EDIT ATHLETE PROFILE -->
+    <section id="secEdit" style="display:none;">
+      <div class="card">
+        <div class="card-title">✏️ แก้ไขคำสะกด / วันเกิด / ประเทศ / สโมสร (รหัส BW-xxxxxx ไม่เปลี่ยน)</div>
+        <div class="form-group">
+          <input type="search" id="editSearchInput" placeholder="🔍 ค้นหาชื่อ-นามสกุล, ชื่อเล่น หรือรหัส BW-..." oninput="renderEditAthletesList()">
+        </div>
+        <div id="editAthletesList"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Modal เปลี่ยนตัวนักกีฬา -->
+<div id="replaceModal" class="modal-backdrop" onclick="if(event.target===this) closeReplaceModal()">
+  <div class="modal-card">
+    <h3 style="margin-bottom:4px;">🔄 เปลี่ยนตัวนักกีฬา</h3>
+    <p id="repModalSub" style="font-size:0.82rem; color:#64748b; margin-bottom:14px;">-</p>
+
+    <div class="form-group">
+      <label>วิธีเลือกนักกีฬาคนใหม่</label>
+      <select id="repModeSel" onchange="toggleReplaceMode()">
+        <option value="existing">เลือกจากนักกีฬาเดิมที่มีในระบบ</option>
+        <option value="new">กรอกข้อมูลนักกีฬาคนใหม่</option>
+      </select>
+    </div>
+
+    <div id="repExistingBox" class="form-group">
+      <label>เลือกนักกีฬาคนใหม่จากคลัง</label>
+      <select id="repNewAthSel"></select>
+    </div>
+
+    <div id="repNewBox" style="display:none;">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ชื่อ-นามสกุล *</label>
+          <input type="text" id="repNewName" placeholder="ระบุชื่อ-นามสกุล">
+        </div>
+        <div class="form-group">
+          <label>ชื่อเล่น</label>
+          <input type="text" id="repNewNick" placeholder="ชื่อเล่น">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>วันเดือนปีเกิด</label>
+          <input type="date" id="repNewDob">
+        </div>
+        <div class="form-group">
+          <label>ประเทศ</label>
+          <select id="repNewCountry">
+            <option value="TH">ไทย (Thailand)</option>
+            <option value="LA">ลาว (Laos)</option>
+            <option value="KH">กัมพูชา (Cambodia)</option>
+            <option value="MY">มาเลเซีย (Malaysia)</option>
+            <option value="VN">เวียดนาม (Vietnam)</option>
+            <option value="MM">เมียนมา (Myanmar)</option>
+            <option value="OTHER">อื่น ๆ (International)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+      <button type="button" class="btn btn-outline" onclick="closeReplaceModal()">ยกเลิก</button>
+      <button type="button" id="btnConfirmReplace" class="btn btn-green" onclick="confirmReplacePlayer()">✅ บันทึกการเปลี่ยนตัว</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal แก้ไขข้อมูลนักกีฬา -->
+<div id="editModal" class="modal-backdrop" onclick="if(event.target===this) closeEditModal()">
+  <div class="modal-card">
+    <h3 id="editModalTitle" style="margin-bottom:14px;">✏️ แก้ไขข้อมูลนักกีฬา</h3>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>ชื่อ-นามสกุล *</label>
+        <input type="text" id="edFullName">
+      </div>
+      <div class="form-group">
+        <label>ชื่อเล่น</label>
+        <input type="text" id="edNick">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>วันเดือนปีเกิด</label>
+        <input type="date" id="edDob">
+      </div>
+      <div class="form-group">
+        <label>ประเทศ</label>
+        <select id="edCountry">
+          <option value="TH">ไทย (Thailand)</option>
+          <option value="LA">ลาว (Laos)</option>
+          <option value="KH">กัมพูชา (Cambodia)</option>
+          <option value="MY">มาเลเซีย (Malaysia)</option>
+          <option value="VN">เวียดนาม (Vietnam)</option>
+          <option value="MM">เมียนมา (Myanmar)</option>
+          <option value="OTHER">อื่น ๆ (International)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>สโมสรล่าสุด</label>
+      <input type="text" id="edClub">
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+      <button type="button" class="btn btn-outline" onclick="closeEditModal()">ยกเลิก</button>
+      <button type="button" id="btnSaveEdit" class="btn btn-primary" onclick="saveEditAthlete()">💾 บันทึกการแก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<script src="./supabase-config.js"></script>
+<script>
+  const cfg = window.SUPABASE_CONFIG || {};
+  const sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M14 54c3-11 12-16 18-16s15 5 18 16' fill='%2394a3b8'/%3E%3C/svg%3E";
+
+  let athletesCache = [];
+  let teamsCache = [];
+  let replacingPlayerId = null;
+  let editingAthleteId = null;
+
+  function showAlert(msg, type = 'err') {
+    const el = $('alertBox');
+    el.className = 'alert ' + (type === 'ok' ? 'alert-ok' : 'alert-err');
+    el.textContent = msg;
+    el.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function hideAlert() { $('alertBox').style.display = 'none'; }
+
+  function switchTab(tab) {
+    hideAlert();
+    ['merge', 'replace', 'edit'].forEach(t => {
+      $('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+      $('sec' + t[0].toUpperCase() + t.slice(1)).style.display = t === tab ? 'block' : 'none';
+    });
+  }
+
+  async function loadAllAthletes() {
+    const { data, error } = await sb.from('athletes')
+      .select('id, player_code, full_name, nickname, birth_date, country, default_club, avatar_url')
+      .order('player_code', { ascending: true });
+    if (error) throw error;
+    athletesCache = data || [];
+    populateAthleteSelects();
+    renderMergePreview();
+    renderEditAthletesList();
+  }
+
+  function populateAthleteSelects() {
+    const opts = '<option value="">-- เลือกนักกีฬา --</option>' + athletesCache.map(a =>
+      `<option value="${a.id}">${esc(a.player_code)} • ${esc(a.full_name)}${a.nickname ? ` (${esc(a.nickname)})` : ''}${a.birth_date ? ` [${a.birth_date}]` : ''}</option>`
+    ).join('');
+    $('mergeSourceSel').innerHTML = opts;
+    $('mergeTargetSel').innerHTML = opts;
+    $('repNewAthSel').innerHTML = opts;
+  }
+
+  function renderMergePreview() {
+    const sId = $('mergeSourceSel').value;
+    const tId = $('mergeTargetSel').value;
+    const box = $('mergePreviewBox');
+    if (!sId || !tId) {
+      box.innerHTML = '<div style="font-size:0.84rem; color:#64748b;">เลือกทั้ง 2 ช่องเพื่อตรวจสอบก่อนยืนยัน</div>';
+      return;
+    }
+    if (sId === tId) {
+      box.innerHTML = '<div style="font-size:0.84rem; color:#dc2626; font-weight:700;">⚠️ ห้ามเลือกโปรไฟล์เดียวกัน</div>';
+      return;
+    }
+    const s = athletesCache.find(a => a.id === sId);
+    const t = athletesCache.find(a => a.id === tId);
+    box.innerHTML = `
+      <div style="padding:12px 14px; border-radius:12px; background:#fffbeb; border:1px solid #fde68a; font-size:0.86rem;">
+        ระบบจะย้ายประวัติทั้งหมดของ <b>${esc(s.player_code)} (${esc(s.full_name)})</b>
+        ไปรวมไว้ที่ <b>${esc(t.player_code)} (${esc(t.full_name)})</b>
+        แล้วลบ <b>${esc(s.player_code)}</b> ออกจากระบบถาวร
+      </div>`;
+  }
+
+  async function handleMergeAthletes() {
+    hideAlert();
+    const sId = $('mergeSourceSel').value;
+    const tId = $('mergeTargetSel').value;
+    if (!sId || !tId || sId === tId) return showAlert('กรุณาเลือกโปรไฟล์ต้นทางและปลายทางให้ถูกต้อง');
+    if (!confirm('ยืนยันการรวมโปรไฟล์ซ้ำ? การดำเนินการนี้ไม่สามารถย้อนกลับได้')) return;
+
+    const btn = $('btnDoMerge'); btn.disabled = true; btn.textContent = '⏳ กำลังรวมโปรไฟล์...';
+    try {
+      const { data, error } = await sb.rpc('admin_merge_athletes', {
+        p_source_athlete_id: sId,
+        p_target_athlete_id: tId
+      });
+      if (error) throw error;
+      await loadAllAthletes();
+      showAlert(`รวมโปรไฟล์ ${data.source_code} → ${data.target_code} สำเร็จ (ย้ายข้อมูล ${data.moved_players} รายการ)`, 'ok');
+    } catch (err) {
+      showAlert('รวมโปรไฟล์ไม่สำเร็จ: ' + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '🔀 ยืนยันรวมโปรไฟล์ซ้ำ';
+    }
+  }
+
+  async function loadTournaments() {
+    const { data, error } = await sb.from('tournaments').select('id, name').order('created_at', { ascending: false });
+    if (error) throw error;
+    $('repTourSel').innerHTML = (data || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+    if (data && data.length) await loadTeamsForReplace();
+  }
+
+  async function loadTeamsForReplace() {
+    const tid = $('repTourSel').value;
+    if (!tid) return;
+    $('repTeamsList').innerHTML = '<div style="color:#64748b; padding:12px;">กำลังโหลดรายชื่อทีม...</div>';
+    const { data, error } = await sb.from('teams')
+      .select('id, team_code, team_name, payment_status, categories(name), players(*)')
+      .eq('tournament_id', tid)
+      .order('team_code', { ascending: true });
+    if (error) { $('repTeamsList').innerHTML = `<div style="color:#dc2626;">${esc(error.message)}</div>`; return; }
+    teamsCache = data || [];
+    renderTeamsForReplace();
+  }
+
+  function renderTeamsForReplace() {
+    const kw = ($('repSearchInput').value || '').trim().toLowerCase();
+    const rows = teamsCache.filter(t => {
+      if (!kw) return true;
+      const pTxt = (t.players || []).map(p => `${p.full_name} ${p.nickname || ''}`).join(' ').toLowerCase();
+      return String(t.team_code || '').toLowerCase().includes(kw)
+        || String(t.team_name || '').toLowerCase().includes(kw)
+        || pTxt.includes(kw);
+    });
+    if (!rows.length) {
+      $('repTeamsList').innerHTML = '<div style="color:#64748b; padding:16px; text-align:center;">ไม่พบทีม</div>';
+      return;
+    }
+    $('repTeamsList').innerHTML = rows.map(t => {
+      const players = (t.players || []).slice().sort((a, b) => (a.player_no || 0) - (b.player_no || 0));
+      const badge = t.payment_status === 'PAID'
+        ? '<span class="badge-paid">PAID</span>'
+        : `<span class="badge-wait">${esc(t.payment_status || 'UNPAID')}</span>`;
+      return `
+        <div class="list-row" style="flex-direction:column; align-items:stretch;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <span class="code-pill">${esc(t.team_code)}</span>
+              <b style="margin-left:6px;">${esc(t.team_name)}</b>
+              <span style="font-size:0.8rem; color:#64748b;">(${esc(t.categories?.name || '-')})</span>
+            </div>
+            ${badge}
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+            ${players.map((p, idx) => `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#f8fafc; padding:8px 12px; border-radius:10px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <img class="av" style="width:36px; height:36px;" src="${esc(p.avatar_url || DEFAULT_AVATAR)}" onerror="this.src='${DEFAULT_AVATAR}'">
+                  <div>
+                    <div style="font-weight:800; font-size:0.88rem;">${idx + 1}. ${esc(p.full_name)}${p.nickname ? ` (${esc(p.nickname)})` : ''}</div>
+                    <div style="font-size:0.74rem; color:#64748b;">ประเทศ: ${esc(p.country || 'TH')}</div>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-outline" onclick="openReplaceModal('${p.id}', '${esc(t.team_code)}', '${esc(p.full_name)}')">🔄 เปลี่ยนตัว</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function openReplaceModal(playerId, teamCode, oldName) {
+    replacingPlayerId = playerId;
+    $('repModalSub').textContent = `ทีม ${teamCode} • เปลี่ยนตัวแทน: ${oldName}`;
+    $('repModeSel').value = 'existing';
+    $('repNewAthSel').value = '';
+    $('repNewName').value = '';
+    $('repNewNick').value = '';
+    $('repNewDob').value = '';
+    $('repNewCountry').value = 'TH';
+    toggleReplaceMode();
+    $('replaceModal').classList.add('open');
+  }
+
+  function closeReplaceModal() {
+    replacingPlayerId = null;
+    $('replaceModal').classList.remove('open');
+  }
+
+  function toggleReplaceMode() {
+    const isExisting = $('repModeSel').value === 'existing';
+    $('repExistingBox').style.display = isExisting ? 'block' : 'none';
+    $('repNewBox').style.display = isExisting ? 'none' : 'block';
+  }
+
+  async function confirmReplacePlayer() {
+    hideAlert();
+    const isExisting = $('repModeSel').value === 'existing';
+    const payload = { p_player_id: replacingPlayerId };
+    if (isExisting) {
+      const athId = $('repNewAthSel').value;
+      if (!athId) return showAlert('กรุณาเลือกนักกีฬาคนใหม่จากคลัง');
+      payload.p_new_athlete_id = athId;
+    } else {
+      const name = $('repNewName').value.trim();
+      if (!name) return showAlert('กรุณากรอกชื่อ-นามสกุลของนักกีฬาคนใหม่');
+      payload.p_full_name = name;
+      payload.p_nickname = $('repNewNick').value.trim();
+      payload.p_birth_date = $('repNewDob').value || null;
+      payload.p_country = $('repNewCountry').value || 'TH';
+    }
+
+    const btn = $('btnConfirmReplace'); btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...';
+    try {
+      const { error } = await sb.rpc('admin_replace_team_player', payload);
+      if (error) throw error;
+      closeReplaceModal();
+      await Promise.all([loadAllAthletes(), loadTeamsForReplace()]);
+      showAlert('เปลี่ยนตัวนักกีฬาเรียบร้อยแล้ว (ประวัติของคนเก่าไม่ถูกแก้ไข)', 'ok');
+    } catch (err) {
+      showAlert('เปลี่ยนตัวไม่สำเร็จ: ' + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '✅ บันทึกการเปลี่ยนตัว';
+    }
+  }
+
+  function renderEditAthletesList() {
+    const kw = ($('editSearchInput').value || '').trim().toLowerCase();
+    const rows = athletesCache.filter(a => !kw
+      || String(a.full_name || '').toLowerCase().includes(kw)
+      || String(a.nickname || '').toLowerCase().includes(kw)
+      || String(a.player_code || '').toLowerCase().includes(kw));
+
+    $('editAthletesList').innerHTML = rows.map(a => `
+      <div class="list-row">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img class="av" src="${esc(a.avatar_url || DEFAULT_AVATAR)}" onerror="this.src='${DEFAULT_AVATAR}'">
+          <div>
+            <div><span class="code-pill">${esc(a.player_code)}</span> <b style="margin-left:6px;">${esc(a.full_name)}</b>${a.nickname ? ` (${esc(a.nickname)})` : ''}</div>
+            <div style="font-size:0.76rem; color:#64748b;">ประเทศ: ${esc(a.country || 'TH')} • วันเกิด: ${esc(a.birth_date || '-')} • สโมสร: ${esc(a.default_club || '-')}</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="openEditModal('${a.id}')">✏️ แก้ไข</button>
+      </div>
+    `).join('') || '<div style="color:#64748b; text-align:center; padding:16px;">ไม่พบนักกีฬา</div>';
+  }
+
+  function openEditModal(athId) {
+    const a = athletesCache.find(x => x.id === athId);
+    if (!a) return;
+    editingAthleteId = athId;
+    $('editModalTitle').textContent = `✏️ แก้ไขข้อมูล (${a.player_code})`;
+    $('edFullName').value = a.full_name || '';
+    $('edNick').value = a.nickname || '';
+    $('edDob').value = a.birth_date ? String(a.birth_date).slice(0, 10) : '';
+    $('edCountry').value = a.country || 'TH';
+    $('edClub').value = a.default_club || '';
+    $('editModal').classList.add('open');
+  }
+
+  function closeEditModal() {
+    editingAthleteId = null;
+    $('editModal').classList.remove('open');
+  }
+
+  async function saveEditAthlete() {
+    hideAlert();
+    const btn = $('btnSaveEdit'); btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...';
+    try {
+      const { error } = await sb.rpc('admin_update_athlete_profile', {
+        p_athlete_id: editingAthleteId,
+        p_full_name: $('edFullName').value.trim(),
+        p_nickname: $('edNick').value.trim(),
+        p_birth_date: $('edDob').value || null,
+        p_country: $('edCountry').value || 'TH',
+        p_default_club: $('edClub').value.trim()
+      });
+      if (error) throw error;
+      closeEditModal();
+      await loadAllAthletes();
+      showAlert('บันทึกการแก้ไขโปรไฟล์เรียบร้อยแล้ว (รหัส BW-xxxxxx คงเดิม)', 'ok');
+    } catch (err) {
+      showAlert('แก้ไขไม่สำเร็จ: ' + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '💾 บันทึกการแก้ไข';
+    }
+  }
+
+  async function init() {
+    const { data: { session } } = await sb.auth.getSession();
+    const user = session?.user;
+    const role = String(user?.user_metadata?.role || '').toUpperCase();
+    if (!user || role === 'MANAGER') {
+      $('adminUserText').textContent = 'ยังไม่ได้เข้าสู่ระบบผู้ดูแล';
+      $('authGuardBox').style.display = 'block';
+      return;
+    }
+    $('adminUserText').textContent = '👤 ' + user.email;
+    $('adminApp').style.display = 'block';
+    try {
+      await Promise.all([loadAllAthletes(), loadTournaments()]);
+    } catch (err) {
+      showAlert('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
