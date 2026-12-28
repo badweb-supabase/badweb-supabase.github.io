@@ -76,13 +76,33 @@
       '.rp-next-bar{background:#0f172a;border:1px solid #1e293b;border-left:4px solid #10b981;border-radius:14px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}' +
       '.rp-next-lbl{font-size:0.74rem;font-weight:800;color:#34d399;text-transform:uppercase;letter-spacing:.04em;}' +
       '.rp-next-teams{font-size:0.9rem;font-weight:800;color:#fff;margin-top:2px;}' +
-      /* Waiting Queue */
-      '.rp-queue-wrap{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;}' +
-      '.rp-queue-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}' +
-      '.rp-queue-chips{display:flex;flex-direction:column;gap:8px;}' +
-      '.rp-q-item{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}' +
-      '.rp-q-item.is-busy{border-color:#d97706;border-left:4px solid #f59e0b;background:#1c1917;}' +
-      '.rp-q-item.is-def{border-color:#dc2626;border-left:4px solid #ef4444;background:#231215;}';
+      /* Waiting Queue (Clean Light Card + Athlete Avatars) */
+      '.rp-queue-chips{display:flex;flex-direction:column;gap:9px;}' +
+      '.rp-q-item{background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #10b981;border-radius:14px;padding:11px 15px;display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(15,23,42,0.04);transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease;}' +
+      '.rp-q-item:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(15,23,42,0.08);border-color:#cbd5e1;}' +
+      '.rp-q-item.is-busy{border-color:#fde68a;border-left-color:#f59e0b;background:#fffdf7;}' +
+      '.rp-q-item.is-def{border-color:#fecaca;border-left-color:#ef4444;background:#fffafa;}' +
+      '.rp-q-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}' +
+      '.rp-q-no{background:#0f172a;color:#fbbf24;font-size:0.75rem;font-weight:800;padding:3px 9px;border-radius:8px;white-space:nowrap;}' +
+      '.rp-q-cat{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;font-size:0.7rem;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap;}' +
+      '.rp-q-match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;min-width:0;}' +
+      '.rp-q-team{display:flex;align-items:center;gap:10px;min-width:0;}' +
+      '.rp-q-avs{display:inline-flex;align-items:center;flex-shrink:0;}' +
+      '.rp-q-avs img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #ffffff;box-shadow:0 1px 4px rgba(15,23,42,0.16);background:#f1f5f9;}' +
+      '.rp-q-avs img+img{margin-left:-10px;}' +
+      '.rp-q-av-empty{width:34px;height:34px;border-radius:50%;background:#f1f5f9;border:1px solid #e2e8f0;color:#94a3b8;display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;}' +
+      '.rp-q-txt{min-width:0;display:flex;flex-direction:column;gap:1px;}' +
+      '.rp-q-players{font-size:0.84rem;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.rp-q-club{font-size:0.72rem;font-weight:600;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.rp-q-vs{font-size:0.68rem;font-weight:900;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;padding:3px 8px;border-radius:999px;letter-spacing:.04em;}' +
+      '.rp-q-right{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;}' +
+      '.rp-q-status{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:0.73rem;font-weight:800;white-space:nowrap;}' +
+      '.rp-q-status.is-ready{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;}' +
+      '.rp-q-status.is-busy{background:#fffbeb;color:#b45309;border:1px solid #fcd34d;}' +
+      '.rp-q-status.is-def{background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;}' +
+      '.rp-q-item .rp-btn:not(.is-primary){background:#ffffff;color:#334155;border-color:#cbd5e1;}' +
+      '.rp-q-item .rp-btn:not(.is-primary):hover{background:#f1f5f9;color:#0f172a;border-color:#94a3b8;}' +
+      '@media(max-width:860px){.rp-q-item{grid-template-columns:1fr;gap:10px;}.rp-q-match{grid-template-columns:1fr;gap:8px;}.rp-q-vs{display:none;}.rp-q-right{justify-content:flex-end;border-top:1px dashed #e2e8f0;padding-top:8px;}}';
     document.head.appendChild(st);
   };
 
@@ -263,22 +283,40 @@
     queueBox.className = 'rp-queue-chips';
     queueBox.innerHTML = queueItems.slice(0, 30).map(function(it) {
       const m = it.m;
+      const infoA = getTeamInfo(m, 'A');
+      const infoB = getTeamInfo(m, 'B');
+      const avA = infoA.avHtml || '<span class="rp-q-av-empty">👤</span>';
+      const avB = infoB.avHtml || '<span class="rp-q-av-empty">👤</span>';
       const cls = it.state === 'DEF' ? 'is-def' : (it.state === 'BUSY' ? 'is-busy' : '');
+
       const rightHtml = it.state === 'READY'
         ? (canManage && idleCourts.length
             ? idleCourts.slice(0, 3).map(function(cn) {
-                return '<button type="button" class="rp-btn is-primary" onclick="ccAssignToCourt_(\'' + ccJs_(m.matchId) + '\', \'' + ccJs_(cn) + '\', this)">ลง ' + ccEsc_(cn) + '</button>';
+                return '<button type="button" class="rp-btn is-primary" onclick="ccAssignToCourt_(\'' + ccJs_(m.matchId) + '\', \'' + ccJs_(cn) + '\', this)">⚡ ลง ' + ccEsc_(cn) + '</button>';
               }).join('')
-            : '<span class="rp-c-meta">พร้อม</span>')
+            : '<span class="rp-q-status is-ready">● พร้อมลงสนาม</span>')
         : (it.state === 'BUSY'
-            ? '<span class="rp-pill is-called">⏳ รอนักกีฬา</span>'
-            : '<span class="rp-pill is-paused">🔴 ตกค้าง</span>' + (isAdmin ? '<button type="button" class="rp-btn" onclick="smToggleDeferredMatch(\'' + ccJs_(m.matchId) + '\', false)">↩ ปลด</button>' : ''));
+            ? '<span class="rp-q-status is-busy">⏳ รอนักกีฬา</span>'
+            : '<span class="rp-q-status is-def">🔴 ตกค้าง</span>' + (isAdmin ? '<button type="button" class="rp-btn" onclick="smToggleDeferredMatch(\'' + ccJs_(m.matchId) + '\', false)">↩ ปลด</button>' : ''));
 
       return '<div class="rp-q-item ' + cls + '">' +
-        '<div style="min-width:0;flex:1;"><b style="color:#fbbf24;">คิว ' + it.qNo + '</b> <span class="rp-c-meta">(' + ccEsc_(m.category) + ')</span> ' +
-        '<b style="color:#fff;">' + ccEsc_(stripSeedBadge_(m.teamA)) + '</b> <span class="rp-c-meta">vs</span> <b style="color:#fff;">' + ccEsc_(stripSeedBadge_(m.teamB)) + '</b></div>' +
-        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' + rightHtml + '</div>' +
+        '<div class="rp-q-meta">' +
+          '<span class="rp-q-no">คิว ' + it.qNo + '</span>' +
+          '<span class="rp-q-cat">' + ccEsc_(m.category) + '</span>' +
+        '</div>' +
+        '<div class="rp-q-match">' +
+          '<div class="rp-q-team">' +
+            '<span class="rp-q-avs">' + avA + '</span>' +
+            '<div class="rp-q-txt"><div class="rp-q-players">' + ccEsc_(infoA.players) + '</div><div class="rp-q-club">' + ccEsc_(infoA.club) + '</div></div>' +
+          '</div>' +
+          '<span class="rp-q-vs">VS</span>' +
+          '<div class="rp-q-team">' +
+            '<span class="rp-q-avs">' + avB + '</span>' +
+            '<div class="rp-q-txt"><div class="rp-q-players">' + ccEsc_(infoB.players) + '</div><div class="rp-q-club">' + ccEsc_(infoB.club) + '</div></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="rp-q-right">' + rightHtml + '</div>' +
       '</div>';
-    }).join('') || '<div class="rp-c-meta" style="padding:14px;text-align:center;">ไม่มีคิวรอในขณะนี้</div>';
+    }).join('') || '<div style="padding:18px;text-align:center;color:#64748b;background:#ffffff;border:1px dashed #cbd5e1;border-radius:14px;font-size:0.85rem;">ไม่มีคิวรอในขณะนี้</div>';
   };
 })();
