@@ -281,7 +281,9 @@
       const bCnt = queueItems.filter(function(x) { return x.state === 'BUSY'; }).length;
       qSumEl.textContent = 'Waiting Queue (' + queueItems.length + ') • พร้อม ' + rCnt + ' • รอนักกีฬา ' + bCnt;
     }
-
+const ccStripSeed_ = (typeof stripSeedBadge_ === 'function')
+  ? stripSeedBadge_
+  : function(v) { return String(v || '').replace(/^\s*\[[^\]]+\]\s*/, '').trim(); };
     const activeCourtsBusy_ = [];
     courtNames.forEach(function(cn) {
       const cs = cStatesObj.courts && cStatesObj.courts[cn];
