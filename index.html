@@ -592,7 +592,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
         <button type="button" class="tl-fab-current" onclick="scrollToCurrentMatch()">🎯 แมตช์ปัจจุบัน</button>
       </section>
 
-      <!-- ================= PAGE: COURT CONTROL (คุมสนามสด & จ่ายคิว) ================= -->
       <section id="courtControlPage" class="page-section">
         <div class="page-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
@@ -1245,6 +1244,8 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (parent && parent.closest('#scheduleUmpireWorkloadBar, #umpireWorkloadBar')) continue;
       const v = node.nodeValue || '';
       if (!/[0-9a-f]{8}-[0-9a-f]{4}/i.test(v)) continue;
       if (v.length > 160) continue;
