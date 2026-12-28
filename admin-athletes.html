@@ -127,7 +127,7 @@
   <div id="authGuardBox" class="card" style="display:none; text-align:center; padding:36px 20px;">
     <div style="font-size:2.4rem; margin-bottom:10px;">🔐</div>
     <h2 style="margin-bottom:8px;">กรุณาเข้าสู่ระบบผู้ดูแล (Admin) ก่อน</h2>
-    <p style="color:#64748b; font-size:0.88rem; margin-bottom:16px;">หน้านี้สงวนสิทธิ์เฉพาะผู้จัด/แอดมินเท่านั้น</p>
+    <p style="color:#64748b; font-size:0.88rem; margin-bottom:16px;">หน้านี้สงวนสิทธิ์เฉพาะอีเมลแอดมินที่กำหนดเท่านั้น</p>
     <a href="./index.html" class="btn btn-primary" style="text-decoration:none;">ไปหน้าเข้าสู่ระบบผู้จัด</a>
   </div>
 
@@ -295,6 +295,11 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%2394a3b8'/%3E%3Cpath d='M14 54c3-11 12-16 18-16s15 5 18 16' fill='%2394a3b8'/%3E%3C/svg%3E";
+
+  // ใส่อีเมลแอดมินที่อนุญาตให้ใช้งานหน้านี้ (ตัวพิมพ์เล็กทั้งหมด และต้องตรงกับใน SQL assert_badweb_admin)
+  const ADMIN_EMAILS = [
+    'bosssupawitxm@gmail.com'
+  ];
 
   let athletesCache = [];
   let teamsCache = [];
@@ -569,9 +574,9 @@
   async function init() {
     const { data: { session } } = await sb.auth.getSession();
     const user = session?.user;
-    const role = String(user?.user_metadata?.role || '').toUpperCase();
-    if (!user || role === 'MANAGER') {
-      $('adminUserText').textContent = 'ยังไม่ได้เข้าสู่ระบบผู้ดูแล';
+    const email = String(user?.email || '').toLowerCase();
+    if (!user || !ADMIN_EMAILS.includes(email)) {
+      $('adminUserText').textContent = 'ไม่มีสิทธิ์เข้าใช้งาน';
       $('authGuardBox').style.display = 'block';
       return;
     }
