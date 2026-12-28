@@ -8578,3 +8578,11 @@ function renderStatsAnalytics() {
     '<div class="card"><h3 style="margin-bottom:12px;">สรุปความคืบหน้าแยกตามประเภท</h3><div class="table-responsive"><table><thead><tr><th>ประเภท</th><th>แมตช์ทั้งหมด</th><th>กำลังแข่ง</th><th>แข่งจบแล้ว</th><th>รับรองผลแล้ว</th></tr></thead><tbody>' +
     (rows || '<tr><td colspan="5" style="text-align:center; color:#64748b;">ยังไม่มีข้อมูล</td></tr>') + '</tbody></table></div></div>';
 }
+function formatUmpirePairLabel(umpireId, pairCount) {
+  const countText = `${Number(pairCount || 0)} คู่`;
+  if (!umpireId) return countText;
+  const key = String(umpireId).trim().toLowerCase();
+  const p = (typeof DB !== 'undefined' && DB && DB._profileById) ? DB._profileById[key] : null;
+  const name = p ? (p.display_name || p.username || p.umpire_code || '') : '';
+  return name ? `${name}: ${countText}` : countText;
+}

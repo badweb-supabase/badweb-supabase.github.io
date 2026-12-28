@@ -3611,3 +3611,11 @@ async function approveSlipPayment_(playerId, nextPayStatus) {
   closeSlipModal_();
   await updatePlayerPayStatus(playerId, nextPayStatus);
 }
+function formatUmpirePairLabel(umpireId, pairCount) {
+  const countText = `${Number(pairCount || 0)} คู่`;
+  if (!umpireId) return countText;
+  const key = String(umpireId).trim().toLowerCase();
+  const p = DB && DB._profileById ? DB._profileById[key] : null;
+  const name = p ? (p.display_name || p.username || p.umpire_code || '') : '';
+  return name ? `${name}: ${countText}` : countText;
+}
