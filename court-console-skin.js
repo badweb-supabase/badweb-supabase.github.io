@@ -80,9 +80,9 @@
       '.rp-queue-wrap{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;}' +
       '.rp-queue-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}' +
       '.rp-queue-chips{display:flex;flex-direction:column;gap:8px;}' +
-      '.rp-q-item{background:#090d16;border:1px solid #1e293b;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}' +
-      '.rp-q-item.is-busy{border-color:rgba(245,158,11,0.45);background:rgba(120,53,15,0.16);}' +
-      '.rp-q-item.is-def{border-color:rgba(239,68,68,0.45);background:rgba(127,29,29,0.18);}';
+      '.rp-q-item{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}' +
+      '.rp-q-item.is-busy{border-color:#d97706;border-left:4px solid #f59e0b;background:#1c1917;}' +
+      '.rp-q-item.is-def{border-color:#dc2626;border-left:4px solid #ef4444;background:#231215;}';
     document.head.appendChild(st);
   };
 

@@ -4865,8 +4865,24 @@ function renderScheduleAndOverview(skipFetch) {
       });
       wlBar.style.display = 'flex';
       wlBar.innerHTML = UMPIRES_CACHE.map(function(u) {
-        return '<span class="badge badge-umpire">' + esc(u.fullName) + ' (' + esc(u.umpireId) + '): ' + (counts[u.umpireId] || 0) + ' คู่</span>';
-      }).join('');
+      const uid = String(u.userId || u.id || '').trim();
+      const dbUser = (typeof DB !== 'undefined' && Array.isArray(DB.users))
+        ? DB.users.find(function(x) { return String(x.userId || x.id || '').trim() === uid; })
+        : null;
+      const isUuid = function(v) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v || '').trim()); };
+      const pickName = function(obj) {
+        if (!obj) return '';
+        const cands = [obj.fullName, obj.full_name, obj.name, obj.displayName, obj.display_name, obj.username, obj.email];
+        for (let i = 0; i < cands.length; i++) {
+          const s = String(cands[i] || '').trim();
+          if (s && !isUuid(s)) return s;
+        }
+        return '';
+      };
+      const label = pickName(u) || pickName(dbUser) || 'กรรมการ';
+      const cnt = counts[uid] || (u.id ? counts[String(u.id).trim()] : 0) || 0;
+      return '<span class="badge badge-umpire">👤 ' + esc(label) + ': ' + cnt + ' คู่</span>';
+    }).join('');
     } else {
       wlBar.style.display = 'none';
     }
