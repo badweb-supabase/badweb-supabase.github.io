@@ -1,6 +1,5 @@
 /* ============================================================================
-   BAD WEB — court-console-skin.js (v3.1 — ฉบับเต็ม ทับทั้งไฟล์)
-   แก้ซ้อนทับสกอร์ 0-0 + จัดการ์ด 3 คอลัมน์ + ปรับสีโซน NEXT MATCH และคิวด้านล่าง
+   BAD WEB — court-console-skin.js (v3.2 — จำกัดเฉพาะหน้าควบคุมสนามสด)
    ============================================================================ */
 (function() {
   const STYLE_ID = 'bw-court-v3-css';
@@ -10,31 +9,31 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      body.bw-court-mode .court-grid,
-      body.bw-court-mode [id*="courtGrid"],
-      body.bw-court-mode [class*="courts-grid"] {
+      body.bw-court-mode #courtControlPage .court-grid,
+      body.bw-court-mode #courtControlPage [id*="courtGrid"],
+      body.bw-court-mode #courtControlPage [class*="courts-grid"] {
         display: grid !important;
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 16px !important;
         align-items: stretch !important;
       }
       @media (max-width: 1120px) {
-        body.bw-court-mode .court-grid,
-        body.bw-court-mode [id*="courtGrid"],
-        body.bw-court-mode [class*="courts-grid"] {
+        body.bw-court-mode #courtControlPage .court-grid,
+        body.bw-court-mode #courtControlPage [id*="courtGrid"],
+        body.bw-court-mode #courtControlPage [class*="courts-grid"] {
           grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         }
       }
       @media (max-width: 720px) {
-        body.bw-court-mode .court-grid,
-        body.bw-court-mode [id*="courtGrid"],
-        body.bw-court-mode [class*="courts-grid"] {
+        body.bw-court-mode #courtControlPage .court-grid,
+        body.bw-court-mode #courtControlPage [id*="courtGrid"],
+        body.bw-court-mode #courtControlPage [class*="courts-grid"] {
           grid-template-columns: 1fr !important;
         }
       }
 
-      body.bw-court-mode .court-card,
-      body.bw-court-mode .bw-court-card-v3 {
+      body.bw-court-mode #courtControlPage .court-card,
+      body.bw-court-mode #courtControlPage .bw-court-card-v3 {
         background: linear-gradient(180deg, #0f172a 0%, #091120 100%) !important;
         border: 1px solid rgba(148, 163, 184, 0.22) !important;
         border-radius: 18px !important;
@@ -48,7 +47,7 @@
         overflow: hidden !important;
       }
 
-      .bw-c3-row {
+      #courtControlPage .bw-c3-row {
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
         align-items: center !important;
@@ -60,24 +59,24 @@
         padding: 12px !important;
         overflow: hidden !important;
       }
-      .bw-c3-col {
+      #courtControlPage .bw-c3-col {
         min-width: 0 !important;
         overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
         gap: 3px !important;
       }
-      .bw-c3-col.right {
+      #courtControlPage .bw-c3-col.right {
         text-align: right !important;
         align-items: flex-end !important;
       }
-      .bw-c3-col > * {
+      #courtControlPage .bw-c3-col > * {
         max-width: 100% !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
       }
-      .bw-c3-center {
+      #courtControlPage .bw-c3-center {
         flex-shrink: 0 !important;
         display: flex !important;
         flex-direction: column !important;
@@ -86,7 +85,7 @@
         gap: 4px !important;
         padding: 0 4px !important;
       }
-      .bw-c3-score {
+      #courtControlPage .bw-c3-score {
         background: #1e293b !important;
         border: 1px solid rgba(148, 163, 184, 0.34) !important;
         color: #f8fafc !important;
@@ -98,8 +97,7 @@
         white-space: nowrap !important;
       }
 
-      /* โซนคิวด้านล่าง: ปรับพื้นหลัง ข้อความ และป้ายสถานะให้เป็น Dark Slate + Amber/Emerald */
-      body.bw-court-mode .bw-c3-queue-wrap {
+      body.bw-court-mode #courtControlPage .bw-c3-queue-wrap {
         margin-top: 16px !important;
         background: linear-gradient(180deg, #0f172a 0%, #091120 100%) !important;
         border: 1px solid rgba(148, 163, 184, 0.22) !important;
@@ -110,14 +108,14 @@
         flex-direction: column !important;
         gap: 10px !important;
       }
-      body.bw-court-mode .bw-c3-next-banner {
+      body.bw-court-mode #courtControlPage .bw-c3-next-banner {
         background: rgba(16, 185, 129, 0.1) !important;
         border: 1px solid rgba(52, 211, 153, 0.28) !important;
         border-radius: 14px !important;
         padding: 12px 16px !important;
         color: #ecfdf5 !important;
       }
-      body.bw-court-mode .bw-c3-queue-item {
+      body.bw-court-mode #courtControlPage .bw-c3-queue-item {
         background: rgba(2, 6, 23, 0.78) !important;
         border: 1px solid rgba(148, 163, 184, 0.2) !important;
         border-left: 4px solid #f59e0b !important;
@@ -129,12 +127,12 @@
         justify-content: space-between !important;
         gap: 12px !important;
       }
-      body.bw-court-mode .bw-c3-queue-item *,
-      body.bw-court-mode .bw-c3-next-banner * {
+      body.bw-court-mode #courtControlPage .bw-c3-queue-item *,
+      body.bw-court-mode #courtControlPage .bw-c3-next-banner * {
         background-color: transparent !important;
         color: inherit !important;
       }
-      body.bw-court-mode .bw-c3-queue-item .bw-c3-pill-wait {
+      body.bw-court-mode #courtControlPage .bw-c3-queue-item .bw-c3-pill-wait {
         background: rgba(245, 158, 11, 0.16) !important;
         border: 1px solid rgba(251, 191, 36, 0.35) !important;
         color: #fcd34d !important;
@@ -151,8 +149,14 @@
 
   function isCourtControlActive_() {
     const page = document.getElementById('courtControlPage');
-    if (page && page.offsetParent !== null) return true;
-    return /ศูนย์คุมสนามสด|ควบคุมสนามสด/.test(document.body.innerText || '');
+    return !!(page && page.classList.contains('active'));
+  }
+
+  function clearStaleCourtSkin_() {
+    document.body.classList.remove('bw-court-mode');
+    document.querySelectorAll('.bw-court-card-v3, .bw-c3-queue-wrap').forEach(function(el) {
+      el.classList.remove('bw-court-card-v3', 'bw-c3-queue-wrap');
+    });
   }
 
   function findScoreElement_(container) {
@@ -164,8 +168,8 @@
     }) || null;
   }
 
-  function polishQueueSection_() {
-    const candidates = Array.from(document.querySelectorAll('div, section'));
+  function polishQueueSection_(page) {
+    const candidates = Array.from(page.querySelectorAll('div, section'));
     const wrap = candidates.find(function(el) {
       if (el.closest('.bw-court-card-v3')) return false;
       const t = el.textContent || '';
@@ -174,7 +178,6 @@
     if (!wrap) return;
 
     wrap.classList.add('bw-c3-queue-wrap');
-
     Array.from(wrap.children).forEach(function(child) {
       const t = (child.textContent || '').trim();
       if (/NEXT MATCH/i.test(t) && !/คิว\s*\d+/.test(t)) {
@@ -192,11 +195,15 @@
   }
 
   function polishCards_() {
+    const page = document.getElementById('courtControlPage');
     const active = isCourtControlActive_();
-    document.body.classList.toggle('bw-court-mode', active);
-    if (!active) return;
+    if (!active || !page) {
+      clearStaleCourtSkin_();
+      return;
+    }
+    document.body.classList.add('bw-court-mode');
 
-    const allCards = Array.from(document.querySelectorAll('.court-card, [data-court-card], .card, [class*="court"]'));
+    const allCards = Array.from(page.querySelectorAll('.court-card, [data-court-card], .card, [class*="court"]'));
     allCards.forEach(function(card) {
       const txt = card.textContent || '';
       if (!/Court\s*\d+/i.test(txt)) return;
@@ -220,7 +227,7 @@
       }
     });
 
-    polishQueueSection_();
+    polishQueueSection_(page);
   }
 
   function init_() {
