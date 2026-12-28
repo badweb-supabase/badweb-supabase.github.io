@@ -1424,26 +1424,30 @@
   .em-set-chip.is-current { border-color: #38bdf8; color: #bae6fd; }
 
 /* === LUXURY CATEGORY PICKER V4 (3 COLS DESKTOP, PREMIUM SPORTS CARD) === */
-  .cat-picker-wrap:not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden),
-  div:has(> .lux-cat-card):not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden) {
+  .cat-picker-wrap,
+  div:has(> .lux-cat-card) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+  .cat-picker-wrap[style*="block"],
+  div:has(> .lux-cat-card)[style*="block"] {
     display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 18px !important;
-    align-items: stretch !important;
   }
   div:has(> .lux-cat-card) > :not(.lux-cat-card) {
     grid-column: 1 / -1;
   }
   @media (max-width: 1100px) {
-    .cat-picker-wrap:not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden),
-    div:has(> .lux-cat-card):not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden) {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    .cat-picker-wrap,
+    div:has(> .lux-cat-card) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (max-width: 640px) {
-    .cat-picker-wrap:not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden),
-    div:has(> .lux-cat-card):not([style*="display: none"]):not([style*="display:none"]):not([hidden]):not(.hidden) {
-      grid-template-columns: 1fr !important;
+    .cat-picker-wrap,
+    div:has(> .lux-cat-card) {
+      grid-template-columns: 1fr;
     }
   }
 
