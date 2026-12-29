@@ -3361,6 +3361,9 @@
     const st = document.createElement('style');
     st.id = 'smDashUpgradeStyles';
     st.textContent =
+      /* ซ่อนเมนู "มอบหมายกรรมการ" ทั้งแถว/ปุ่ม กันระบบเรนเดอร์ซ้ำ */
+      'a[onclick*="umpireAssign"], button[onclick*="umpireAssign"], li[data-page*="umpireAssign"], ' +
+      '[data-nav*="umpireAssign"], [data-target*="umpireAssign"], .sm-hide-umpire-menu { display: none !important; }' +
       /* แถบความคืบหน้าภาพรวมการแข่งขัน */
       '.sm-dash-prog-card{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:16px;padding:14px 18px;margin:14px 0;box-shadow:0 4px 14px rgba(15,23,42,0.06);}' +
       '.sm-dash-prog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}' +
@@ -3382,14 +3385,16 @@
   }
 
   function hideUmpireAssignMenuItem_() {
-    const selectors = ['aside', 'nav', '.sidebar', '.nav-list', '.side-menu'];
+    const selectors = ['aside', 'nav', '.sidebar', '.nav-list', '.side-menu', '.menu-list'];
     selectors.forEach(function(sel) {
       document.querySelectorAll(sel + ' a, ' + sel + ' button, ' + sel + ' li, ' + sel + ' div').forEach(function(el) {
-        if (el.children.length > 2) return;
+        if (el.children.length > 3) return;
         const txt = (el.textContent || '').trim();
-        if (txt === 'มอบหมายกรรมการ' || txt.indexOf('มอบหมายกรรมการ') === 0) {
-          el.style.display = 'none';
-          el.dataset.hiddenBySm14 = '1';
+        const oc = (el.getAttribute('onclick') || '').toLowerCase();
+        if (txt === 'มอบหมายกรรมการ' || txt.indexOf('มอบหมายกรรมการ') === 0 || oc.indexOf('umpireassign') !== -1) {
+          const row = el.closest('li') || el;
+          row.classList.add('sm-hide-umpire-menu');
+          row.style.setProperty('display', 'none', 'important');
         }
       });
     });
@@ -3405,7 +3410,23 @@
     return h ? (h.closest('section, .page, .content-section, main') || h.parentElement) : null;
   }
 
-  function renderDashboardProgressBar_(dashEl) {
+  function findRecentMatchesSection_(dashEl) {
+    const heading = Array.from(dashEl.querySelectorAll('h2, h3, h4, div, span')).find(function(el) {
+      if (el.closest('#smDashLiveScoreBox, #smDashProgressBox')) return false;
+      if (el.children.length > 2) return false;
+      const t = (el.textContent || '').trim();
+      return t.indexOf('แมตช์กำลังแข่งขันและผลการแข่งขันล่าสุด') !== -1 || t.indexOf('แมตช์ที่กำลังแข่งขันล่าสุด') !== -1;
+    });
+    if (!heading) return null;
+    let sec = heading.closest('.card, .panel, .section-card, article, section') || heading.parentElement;
+    while (sec && sec.parentElement && sec.parentElement !== dashEl) {
+      if (sec.querySelector('table')) break;
+      sec = sec.parentElement;
+    }
+    return (sec && sec !== dashEl) ? sec : heading.parentElement;
+  }
+
+  function renderDashboardProgressBar_(dashEl, anchorEl) {
     if (typeof DB === 'undefined' || !Array.isArray(DB.matches)) return;
     const matches = DB.matches.filter(function(m) {
       return m.teamA !== 'BYE' && m.teamB !== 'BYE';
@@ -3423,12 +3444,13 @@
       box = document.createElement('div');
       box.id = 'smDashProgressBox';
       box.className = 'sm-dash-prog-card';
-      const firstGrid = dashEl.querySelector('.kpi-grid, .stats-grid, .dashboard-cards, .cards-grid');
-      if (firstGrid && firstGrid.parentNode === dashEl) {
-        firstGrid.parentNode.insertBefore(box, firstGrid.nextSibling);
-      } else {
-        dashEl.insertBefore(box, dashEl.firstChild);
+    }
+    if (anchorEl && anchorEl.parentNode) {
+      if (anchorEl.previousElementSibling !== box) {
+        anchorEl.parentNode.insertBefore(box, anchorEl);
       }
+    } else if (box.parentNode !== dashEl) {
+      dashEl.appendChild(box);
     }
 
     const sig = total + '|' + done + '|' + live + '|' + wait;
@@ -3452,38 +3474,23 @@
       '</div>';
   }
 
-  function renderDashboardLiveScoreboard_(dashEl) {
+  function renderDashboardLiveScoreboard_(dashEl, recentSec) {
     if (typeof DB === 'undefined' || !Array.isArray(DB.matches)) return;
-
-    // ซ่อน/แทนที่หัวข้อ "แมตช์ที่กำลังแข่งขันล่าสุด" เดิมถ้ามี
-    const oldBoxHeading = Array.from(dashEl.querySelectorAll('h2, h3, h4, div')).find(function(el) {
-      if (el.closest('#smDashLiveScoreBox, #smDashProgressBox')) return false;
-      if (el.children.length > 2) return false;
-      const t = (el.textContent || '').trim();
-      return t.indexOf('แมตช์ที่กำลังแข่งขันล่าสุด') !== -1;
-    });
 
     let liveBox = document.getElementById('smDashLiveScoreBox');
     if (!liveBox) {
       liveBox = document.createElement('div');
       liveBox.id = 'smDashLiveScoreBox';
       liveBox.className = 'sm-dash-live-wrap';
-      if (oldBoxHeading) {
-        const oldCard = oldBoxHeading.closest('.card, .panel, .section-card, div');
-        if (oldCard && oldCard !== dashEl && !oldCard.contains(document.getElementById('smDashProgressBox'))) {
-          oldCard.style.display = 'none';
-          oldCard.parentNode.insertBefore(liveBox, oldCard);
-        } else {
-          dashEl.appendChild(liveBox);
-        }
-      } else {
-        const progBox = document.getElementById('smDashProgressBox');
-        if (progBox && progBox.parentNode) {
-          progBox.parentNode.insertBefore(liveBox, progBox.nextSibling);
-        } else {
-          dashEl.appendChild(liveBox);
-        }
+    }
+
+    if (recentSec && recentSec.parentNode) {
+      recentSec.style.setProperty('display', 'none', 'important');
+      if (recentSec.nextElementSibling !== liveBox) {
+        recentSec.parentNode.insertBefore(liveBox, recentSec.nextSibling);
       }
+    } else if (liveBox.parentNode !== dashEl) {
+      dashEl.appendChild(liveBox);
     }
 
     const activeMatches = DB.matches.filter(function(m) {
@@ -3580,13 +3587,21 @@
     hideUmpireAssignMenuItem_();
     const dashEl = findDashboardContainer_();
     if (!dashEl) return;
-    renderDashboardProgressBar_(dashEl);
-    renderDashboardLiveScoreboard_(dashEl);
+    const recentSec = findRecentMatchesSection_(dashEl);
+    renderDashboardProgressBar_(dashEl, recentSec);
+    renderDashboardLiveScoreboard_(dashEl, recentSec);
   }
 
   window.addEventListener('DOMContentLoaded', function() {
     setTimeout(runDashboardUpgrades_, 300);
     setTimeout(runDashboardUpgrades_, 900);
+
+    if (document.body && !document.body._sm14MenuObs) {
+      document.body._sm14MenuObs = true;
+      new MutationObserver(function() {
+        hideUmpireAssignMenuItem_();
+      }).observe(document.body, { childList: true, subtree: true });
+    }
 
     if (typeof window.renderAllViews === 'function' && !window.renderAllViews._dashHooked) {
       const origRenderAll = window.renderAllViews;
