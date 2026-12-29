@@ -3385,18 +3385,24 @@
   function hideUmpireAssignMenuItem_() {
     const nav = document.getElementById('sidebarMenuContainer');
     if (nav) {
-      nav.querySelectorAll('a, button, li, div, span').forEach(function(el) {
-        const oc = (el.getAttribute('onclick') || '');
-        const dp = (el.getAttribute('data-page') || '');
-        const txt = (el.textContent || '').trim();
-        const hitAttr = oc.indexOf('umpireAssignPage') !== -1 || dp === 'umpireAssignPage';
-        const hitTxt = el.children.length <= 2 && txt.indexOf('มอบหมายกรรมการ') !== -1;
-        if (hitAttr || hitTxt) {
-          const target = el.closest('[onclick*="umpireAssignPage"], [data-page="umpireAssignPage"], .nav-item, .menu-item, li, a, button') || el;
-          if (target && target !== nav) {
-            target.classList.add('sm-hide-umpire-menu');
-            target.style.setProperty('display', 'none', 'important');
-          }
+      // คืนค่าเผื่อกล่องหมวดเคยถูกซ่อน
+      nav.querySelectorAll('.sm-hide-umpire-menu').forEach(function(el) {
+        el.classList.remove('sm-hide-umpire-menu');
+        el.style.removeProperty('display');
+      });
+
+      // 1. จับตรง ๆ จาก onclick หรือ data-page ของหน้า umpireAssignPage
+      nav.querySelectorAll('[onclick*="umpireAssignPage"], [data-page="umpireAssignPage"]').forEach(function(el) {
+        el.classList.add('sm-hide-umpire-menu');
+        el.style.setProperty('display', 'none', 'important');
+      });
+
+      // 2. เผื่อไม่มี attribute ข้างบน ให้จับเฉพาะรายการเดี่ยวที่ข้อความสั้น (ไม่จับกล่องหมวด)
+      nav.querySelectorAll('a, button, .nav-item, .menu-item').forEach(function(el) {
+        const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt.length <= 30 && txt.indexOf('มอบหมายกรรมการ') !== -1) {
+          el.classList.add('sm-hide-umpire-menu');
+          el.style.setProperty('display', 'none', 'important');
         }
       });
     }
