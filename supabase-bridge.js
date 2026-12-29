@@ -2516,4 +2516,314 @@
       }
     };
   }
+/* ---------- 12. Live Court Control Redesign + Umpire Picker Modal ---------- */
+  function installLiveCourtRedesignStyles_() {
+    if (document.getElementById('smLiveCourtRedesignStyles')) return;
+    const st = document.createElement('style');
+    st.id = 'smLiveCourtRedesignStyles';
+    st.textContent =
+      '.lcc-pro-card{background:#0b1324 !important;border:1.5px solid #1e293b !important;border-radius:16px !important;padding:16px !important;color:#f8fafc !important;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 26px rgba(2,6,23,0.28);}' +
+      '.lcc-pro-card.is-playing{border-color:#059669 !important;box-shadow:0 0 0 1px rgba(16,185,129,0.25),0 12px 28px rgba(2,6,23,0.34);}' +
+      '.lcc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}' +
+      '.lcc-court-title{font-size:1.05rem;font-weight:900;letter-spacing:0.4px;color:#ffffff;line-height:1.2;}' +
+      '.lcc-court-sub{font-size:0.76rem;font-weight:700;color:#94a3b8;margin-top:4px;text-transform:uppercase;}' +
+      '.lcc-status-pill{padding:4px 11px;border-radius:999px;font-size:0.73rem;font-weight:800;white-space:nowrap;border:1px solid rgba(16,185,129,0.45);background:rgba(6,78,59,0.55);color:#34d399;}' +
+      '.lcc-status-pill.is-wait{border-color:rgba(245,158,11,0.45);background:rgba(120,53,15,0.45);color:#fbbf24;}' +
+      '.lcc-divider{height:1px;background:#1e293b;width:100%;}' +
+      '.lcc-teams{display:flex;flex-direction:column;gap:12px;padding:2px 0;}' +
+      '.lcc-team-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}' +
+      '.lcc-team-info{min-width:0;flex:1;}' +
+      '.lcc-team-name{font-size:0.96rem;font-weight:900;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.lcc-team-players{font-size:0.76rem;font-weight:600;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.lcc-team-score{font-size:1.65rem;font-weight:900;color:#facc15;min-width:38px;text-align:right;line-height:1;font-variant-numeric:tabular-nums;}' +
+      '.lcc-meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.76rem;color:#cbd5e1;font-weight:700;}' +
+      '.lcc-ump-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:10px;background:#111c33;border:1px solid #1e293b;cursor:pointer;transition:border-color 0.15s,background 0.15s;}' +
+      '.lcc-ump-bar:hover{border-color:#f59e0b;background:#162442;}' +
+      '.lcc-ump-left{font-size:0.78rem;font-weight:700;color:#e2e8f0;display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.lcc-ump-left.is-missing{color:#fbbf24;}' +
+      '.lcc-ump-edit{font-size:0.72rem;font-weight:800;color:#38bdf8;white-space:nowrap;}' +
+      '.lcc-actions{display:flex;align-items:center;gap:8px;margin-top:2px;}' +
+      '.lcc-main-btn{flex:1;min-height:40px;border-radius:10px !important;background:#144338 !important;border:1px solid #10b981 !important;color:#34d399 !important;font-weight:800 !important;font-size:0.84rem !important;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;}' +
+      '.lcc-main-btn:hover{background:#065f46 !important;color:#ffffff !important;}' +
+      '.lcc-icon-btn{min-width:40px;min-height:40px;border-radius:10px !important;background:#1e293b !important;border:1px solid #334155 !important;color:#e2e8f0 !important;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}' +
+      '.lcc-icon-btn:hover{background:#334155 !important;}' +
+      /* หน้าต่างเลือกกรรมการ (สไตล์รูปที่ 3) */
+      '.ump-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.62);backdrop-filter:blur(4px);z-index:10020;display:none;align-items:center;justify-content:center;padding:14px;}' +
+      '.ump-backdrop.open{display:flex;}' +
+      '.ump-modal{background:#ffffff;width:100%;max-width:520px;max-height:86vh;border-radius:16px;box-shadow:0 24px 60px rgba(15,23,42,0.34);display:flex;flex-direction:column;overflow:hidden;border:1px solid #e2e8f0;}' +
+      '.ump-head{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#ffffff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;}' +
+      '.ump-body{padding:14px 18px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;}' +
+      '.ump-foot{padding:12px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:flex-end;gap:8px;}' +
+      '.ump-row{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;border:1.5px solid #e2e8f0;background:#ffffff;cursor:pointer;transition:border-color 0.15s,background 0.15s;}' +
+      '.ump-row:hover:not(.is-busy){border-color:#1e3a8a;background:#f8fafc;}' +
+      '.ump-row.is-selected{border-color:#0f172a;background:#f1f5f9;}' +
+      '.ump-row.is-busy{opacity:0.65;background:#f8fafc;cursor:not-allowed;}' +
+      '.ump-radio{width:20px;height:20px;accent-color:#0f172a;cursor:pointer;flex-shrink:0;}' +
+      '.ump-name{font-size:0.94rem;font-weight:800;color:#0f172a;}' +
+      '.ump-st-free{font-size:0.8rem;font-weight:700;color:#047857;margin-left:8px;}' +
+      '.ump-st-busy{font-size:0.8rem;font-weight:700;color:#b45309;margin-left:8px;}';
+    document.head.appendChild(st);
+  }
+
+  function extractLiveScoresForCard_(m) {
+    const st = safeParseState_(m.liveJson);
+    let scoreA = 0, scoreB = 0, gameNo = 1;
+    if (Array.isArray(st.games) && st.games.length) {
+      gameNo = st.games.length;
+      const cur = st.games[st.games.length - 1] || {};
+      scoreA = Number(cur.a || 0);
+      scoreB = Number(cur.b || 0);
+    } else if (m.scoreSummary && m.scoreSummary.indexOf('-') !== -1) {
+      const parts = String(m.scoreSummary).split(',');
+      gameNo = parts.length;
+      const last = parts[parts.length - 1].trim().split('-');
+      scoreA = Number(last[0] || 0);
+      scoreB = Number(last[1] || 0);
+    }
+    return { scoreA: scoreA, scoreB: scoreB, gameNo: gameNo };
+  }
+
+  function resolveTeamDisplayForCard_(teamId, fallbackName) {
+    const p = (DB.players || []).find(function(x) { return String(x.id) === String(teamId); });
+    if (p) {
+      const tName = p.teamName || p.name1 || fallbackName || '-';
+      const players = [p.name1, p.name2].filter(Boolean).join(' / ');
+      return { title: tName, players: players || tName };
+    }
+    return { title: fallbackName || '-', players: '' };
+  }
+
+  let umpModalMatchId_ = '';
+  let umpModalCourt_ = '';
+
+  function ensureUmpirePickerModal_() {
+    installLiveCourtRedesignStyles_();
+    if (document.getElementById('smUmpirePickerModal')) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'smUmpirePickerModal';
+    wrap.className = 'ump-backdrop';
+    wrap.innerHTML =
+      '<div class="ump-modal">' +
+        '<div class="ump-head">' +
+          '<div>' +
+            '<div style="font-size:1rem;font-weight:800;">👤 เลือกกรรมการตัดสิน</div>' +
+            '<div id="umpModalSub" style="font-size:0.76rem;color:#cbd5e1;"></div>' +
+          '</div>' +
+          '<button type="button" class="sbo-btn" onclick="smCloseUmpirePickerModal()">✕ ปิด</button>' +
+        '</div>' +
+        '<div class="ump-body" id="umpModalBody"></div>' +
+        '<div class="ump-foot">' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="smCloseUmpirePickerModal()">ยกเลิก</button>' +
+          '<button type="button" id="umpSaveBtn" class="btn btn-sm" style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#fff;border:none;font-weight:800;min-height:38px;padding:0 16px;border-radius:10px;" onclick="smSaveUmpirePicker()">💾 บันทึกกรรมการ</button>' +
+        '</div>' +
+      '</div>';
+    wrap.addEventListener('click', function(e) { if (e.target === wrap) window.smCloseUmpirePickerModal(); });
+    document.body.appendChild(wrap);
+  }
+
+  window.smCloseUmpirePickerModal = function() {
+    const m = document.getElementById('smUmpirePickerModal');
+    if (m) m.classList.remove('open');
+  };
+
+  window.smOpenUmpirePickerModal = async function(matchId, courtLabel) {
+    ensureUmpirePickerModal_();
+    umpModalMatchId_ = matchId;
+    umpModalCourt_ = courtLabel || '';
+    const m = findMatchByCode_(matchId);
+    const sub = document.getElementById('umpModalSub');
+    if (sub) sub.textContent = (courtLabel ? courtLabel + ' • ' : '') + 'แมตช์ ' + matchId + (m ? (' (' + (m.category || '') + ')') : '');
+
+    const body = document.getElementById('umpModalBody');
+    if (body) body.innerHTML = '<div style="text-align:center;padding:24px;color:#64748b;font-weight:700;">⏳ กำลังโหลดรายชื่อและสถานะกรรมการ...</div>';
+    document.getElementById('smUmpirePickerModal').classList.add('open');
+
+    try {
+      const umpires = await API.getUmpireDirectory();
+      // ตรวจหากรรมการที่กำลังปฏิบัติหน้าที่อยู่ในสนามอื่น (สถานะ Live หรือลงคอร์ทอยู่)
+      const busyMap = {};
+      (DB.matches || []).forEach(function(x) {
+        if (!x.umpireId || x.matchId === matchId) return;
+        const isActive = x.status === 'Live' || (x.status === 'Scheduled' && x.court && x.court !== '-');
+        if (isActive) {
+          busyMap[x.umpireId] = x.court || 'สนามอื่น';
+        }
+      });
+
+      const currentUmpId = m ? (m.umpireId || '') : '';
+      let html =
+        '<label class="ump-row' + (!currentUmpId ? ' is-selected' : '') + '">' +
+          '<input type="radio" class="ump-radio" name="smUmpirePick" value="" ' + (!currentUmpId ? 'checked' : '') + '>' +
+          '<div><span class="ump-name">ยังไม่ระบุกรรมการ (ถอดออก)</span></div>' +
+        '</label>';
+
+      if (!umpires.length) {
+        html += '<div style="text-align:center;padding:18px;color:#64748b;font-size:0.84rem;">ยังไม่มีรายชื่อกรรมการในระบบ (เพิ่มได้ที่เมนู ผู้ใช้และสิทธิ์)</div>';
+      } else {
+        html += umpires.map(function(u) {
+          const busyCourt = busyMap[u.umpireId] || '';
+          const isChecked = currentUmpId === u.umpireId;
+          const disabled = !!busyCourt && !isChecked;
+          return '<label class="ump-row' + (isChecked ? ' is-selected' : '') + (disabled ? ' is-busy' : '') + '">' +
+            '<input type="radio" class="ump-radio" name="smUmpirePick" value="' + escHtml_(u.umpireId) + '" ' + (isChecked ? 'checked' : '') + (disabled ? ' disabled' : '') + '>' +
+            '<div>' +
+              '<span class="ump-name">' + escHtml_(u.fullName) + '</span>' +
+              (busyCourt
+                ? '<span class="ump-st-busy">• กำลังปฏิบัติหน้าที่ ' + escHtml_(busyCourt) + '</span>'
+                : '<span class="ump-st-free">• ว่าง · พร้อมปฏิบัติหน้าที่</span>') +
+            '</div>' +
+          '</label>';
+        }).join('');
+      }
+      body.innerHTML = html;
+
+      body.querySelectorAll('input[name="smUmpirePick"]').forEach(function(r) {
+        r.addEventListener('change', function() {
+          body.querySelectorAll('.ump-row').forEach(function(row) { row.classList.remove('is-selected'); });
+          if (r.closest('.ump-row')) r.closest('.ump-row').classList.add('is-selected');
+        });
+      });
+    } catch (err) {
+      if (body) body.innerHTML = '<div style="color:#dc2626;padding:16px;font-weight:700;">โหลดรายชื่อกรรมการไม่สำเร็จ: ' + escHtml_(err.message || err) + '</div>';
+    }
+  };
+
+  window.smSaveUmpirePicker = async function() {
+    const btn = document.getElementById('umpSaveBtn');
+    const picked = document.querySelector('input[name="smUmpirePick"]:checked');
+    const umpireId = picked ? picked.value : '';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...'; }
+    try {
+      await API.assignUmpireToMatch({
+        matchId: umpModalMatchId_,
+        umpireId: umpireId,
+        court: umpModalCourt_
+      });
+      if (typeof renderAllViews === 'function') renderAllViews();
+      if (typeof showToast === 'function') showToast('อัปเดตกรรมการเรียบร้อยแล้ว (ซิงก์กับหน้าตารางแข่งทันที)', 'success');
+      window.smCloseUmpirePickerModal();
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('บันทึกกรรมการไม่สำเร็จ: ' + (err.message || err), 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '💾 บันทึกกรรมการ'; }
+    }
+  };
+
+  function enhanceLiveCourtCards_() {
+    installLiveCourtRedesignStyles_();
+    if (typeof DB === 'undefined' || !Array.isArray(DB.matches)) return;
+
+    // หาการ์ดสนามที่มีปุ่ม "ตัดสิน" อยู่ข้างใน (เฉพาะสนามที่มีแมตช์ลงแข่งอยู่)
+    const decideBtns = Array.from(document.querySelectorAll('button')).filter(function(b) {
+      if (b.closest('#smUmpirePickerModal, #smBlockOrderModal, #smDaySettingsModal, #smRulesSettingsModal')) return false;
+      const txt = (b.textContent || '').trim();
+      return txt.indexOf('ตัดสิน') !== -1 && !b.classList.contains('lcc-main-btn');
+    });
+
+    decideBtns.forEach(function(decBtn) {
+      // ไล่ขึ้นหากล่องการ์ดสนาม (กล่องที่มีชื่อ Court X)
+      let card = decBtn.parentElement;
+      let courtLabel = '';
+      while (card && card !== document.body) {
+        const txt = card.textContent || '';
+        const cHit = txt.match(/Court\s*\d+/i);
+        if (cHit && card.offsetWidth > 220 && card.offsetWidth < 680) {
+          courtLabel = cHit[0].replace(/\s+/g, ' ').trim();
+          break;
+        }
+        card = card.parentElement;
+      }
+      if (!card || !courtLabel || card.dataset.lccEnhanced === '1') return;
+
+      const m = DB.matches.find(function(x) {
+        return x.status !== 'Finished' && String(x.court || '').trim().toLowerCase() === courtLabel.toLowerCase();
+      });
+      if (!m) return;
+
+      card.dataset.lccEnhanced = '1';
+      card.classList.add('lcc-pro-card');
+      if (m.status === 'Live') card.classList.add('is-playing');
+
+      // เก็บปุ่มควบคุมเดิมไว้ครบ (ตัดสิน, สลับสนาม, ตั้งค่าสนาม)
+      const allBtns = Array.from(card.querySelectorAll('button'));
+      const extraBtns = allBtns.filter(function(b) { return b !== decBtn; });
+
+      const sc = extractLiveScoresForCard_(m);
+      const tA = resolveTeamDisplayForCard_(m.teamAId, m.teamA);
+      const tB = resolveTeamDisplayForCard_(m.teamBId, m.teamB);
+      const isPlaying = m.status === 'Live';
+      const umpName = m.umpireName || m.assignedUmpireName || '';
+
+      const courtNum = courtLabel.replace(/[^0-9]/g, '').padStart(2, '0');
+      const titleTxt = 'COURT ' + (courtNum || courtLabel);
+      const subTxt = 'คิว ' + (m.queueOrder || '-') + ' · ' + (m.category || '') + ' · ' + (m.matchId || '');
+      const timeTxt = m.time && m.time !== '-' ? ('เริ่มแข่งขัน ' + m.time) : 'พร้อมลงสนาม';
+
+      card.innerHTML =
+        '<div class="lcc-top">' +
+          '<div>' +
+            '<div class="lcc-court-title">' + escHtml_(titleTxt) + '</div>' +
+            '<div class="lcc-court-sub">' + escHtml_(subTxt) + '</div>' +
+          '</div>' +
+          '<span class="lcc-status-pill' + (isPlaying ? '' : ' is-wait') + '">' + (isPlaying ? '• PLAYING' : '• รอเริ่มแข่ง') + '</span>' +
+        '</div>' +
+        '<div class="lcc-divider"></div>' +
+        '<div class="lcc-teams">' +
+          '<div class="lcc-team-row">' +
+            '<div class="lcc-team-info">' +
+              '<div class="lcc-team-name">' + escHtml_(tA.title) + '</div>' +
+              (tA.players ? '<div class="lcc-team-players">' + escHtml_(tA.players) + '</div>' : '') +
+            '</div>' +
+            '<div class="lcc-team-score">' + sc.scoreA + '</div>' +
+          '</div>' +
+          '<div class="lcc-team-row">' +
+            '<div class="lcc-team-info">' +
+              '<div class="lcc-team-name">' + escHtml_(tB.title) + '</div>' +
+              (tB.players ? '<div class="lcc-team-players">' + escHtml_(tB.players) + '</div>' : '') +
+            '</div>' +
+            '<div class="lcc-team-score">' + sc.scoreB + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lcc-divider"></div>' +
+        '<div class="lcc-meta-row">' +
+          '<span>เกมที่ ' + sc.gameNo + '</span>' +
+          '<span>' + escHtml_(timeTxt) + '</span>' +
+        '</div>' +
+        '<div class="lcc-ump-bar" data-pick-ump="' + escHtml_(m.matchId) + '">' +
+          '<span class="lcc-ump-left' + (umpName ? '' : ' is-missing') + '">' +
+            (umpName ? ('👤 กรรมการ: ' + escHtml_(umpName)) : '⚠️ ยังไม่ระบุกรรมการ') +
+          '</span>' +
+          '<span class="lcc-ump-edit">' + (umpName ? 'เปลี่ยน' : '+ เลือกกรรมการ') + '</span>' +
+        '</div>' +
+        '<div class="lcc-actions"></div>';
+
+      // ผูกปุ่มเลือกกรรมการ
+      const umpBar = card.querySelector('.lcc-ump-bar');
+      if (umpBar) {
+        umpBar.addEventListener('click', function() {
+          window.smOpenUmpirePickerModal(m.matchId, courtLabel);
+        });
+      }
+
+      // ใส่ปุ่มเดิมกลับเข้าแถบควบคุมด้านล่าง (คงการทำงานเดิม 100%)
+      const actWrap = card.querySelector('.lcc-actions');
+      decBtn.className = 'lcc-main-btn';
+      decBtn.textContent = 'เปิดหน้าควบคุมการแข่งขัน →';
+      actWrap.appendChild(decBtn);
+
+      extraBtns.forEach(function(b) {
+        b.className = 'lcc-icon-btn';
+        actWrap.appendChild(b);
+      });
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    let lccTimer = null;
+    new MutationObserver(function() {
+      clearTimeout(lccTimer);
+      lccTimer = setTimeout(enhanceLiveCourtCards_, 80);
+    }).observe(document.body, { childList: true, subtree: true });
+    setTimeout(enhanceLiveCourtCards_, 350);
+  });
 })();
