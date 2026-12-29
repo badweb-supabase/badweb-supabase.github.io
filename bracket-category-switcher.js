@@ -1,138 +1,152 @@
+/* ============================================================================
+   BAD WEB — bracket-category-switcher.js (Modern Sports Tab V2)
+   แถบปุ่มสลับประเภทด้านบนรายละเอียดรุ่น (รองรับทั้ง Bracket และ ตารางคะแนนกลุ่ม)
+   ============================================================================ */
 (function () {
-  const page = document.getElementById('bracketPage');
-  const overview = document.getElementById('bracketOverviewWrap');
-  const detail = document.getElementById('bracketDetailBar');
-  if (!page || !overview || !detail) return;
-
-  const cache = new Map();
-  let activeCode = '';
-  let lastSig = '';
-
-  const bar = document.createElement('div');
-  bar.id = 'bracketTopSwitcher';
-  bar.className = 'cat-top-switcher';
-  bar.style.display = 'none';
-  detail.parentNode.insertBefore(bar, detail);
-
   const norm = (v) => String(v || '').trim().toUpperCase();
 
-  function text(root, sel) {
-    const el = root && root.querySelector(sel);
-    return el ? el.textContent.trim() : '';
-  }
+  function getCategories() {
+    const map = new Map();
 
-  function readCards() {
-    overview.querySelectorAll('.lux-cat-card').forEach(function (card) {
-      const code = norm(text(card, '.lux-cat-code'));
+    // 1) ดึงจากฐานข้อมูลหลักก่อน (ชัวร์สุด)
+    const rawList = (typeof getCategoryList === 'function' ? getCategoryList() : null) ||
+      (typeof DB !== 'undefined' && Array.isArray(DB.categories) ? DB.categories : []);
+
+    rawList.forEach((c) => {
+      const code = norm(c.code);
       if (!code) return;
-      const stats = card.querySelectorAll('.lux-cat-stat b');
-      cache.set(code, {
+      const teamCnt = (typeof DB !== 'undefined' && Array.isArray(DB.players))
+        ? DB.players.filter((p) => norm(p.category) === code).length
+        : 0;
+      const matches = (typeof DB !== 'undefined' && Array.isArray(DB.matches))
+        ? DB.matches.filter((m) => norm(m.category) === code)
+        : [];
+      const doneCnt = matches.filter((m) => m.status === 'Finished').length;
+
+      map.set(code, {
         code: code,
-        name: text(card, '.lux-cat-title') || code,
-        meta: stats.length >= 2
-          ? stats[0].textContent.trim() + ' ทีม, แข่ง ' + stats[1].textContent.trim()
-          : ''
+        name: String(c.name || code).trim(),
+        teams: teamCnt,
+        done: doneCnt,
+        total: matches.length
       });
     });
-  }
 
-  function detectActiveCode() {
-    if (typeof currentBracketViewCat === 'string' && currentBracketViewCat && currentBracketViewCat !== 'ALL') {
-      return norm(currentBracketViewCat);
-    }
-    const titleTxt = text(detail, '.cat-detail-title');
-    const m = titleTxt.match(/ประเภท\s+([A-Za-z0-9ก-๙_-]+)/);
-    if (m) return norm(m[1]);
-    return norm(activeCode);
-  }
-
-  overview.addEventListener('click', function (e) {
-    const card = e.target.closest('.lux-cat-card');
-    if (card) activeCode = norm(text(card, '.lux-cat-code'));
-  }, true);
-
-  function findCard(code) {
-    const target = norm(code);
-    return Array.from(overview.querySelectorAll('.lux-cat-card'))
-      .find(function (c) { return norm(text(c, '.lux-cat-code')) === target; });
-  }
-
-  function switchTo(code) {
-    const target = norm(code);
-    if (!target || target === detectActiveCode()) return;
-
-    if (typeof brSelectCategory === 'function') {
-      activeCode = target;
-      brSelectCategory(target);
-      setTimeout(update, 40);
-      return;
+    // 2) สำรอง: อ่านจากการ์ดบนหน้าเว็บถ้ายังไม่มีใน DB
+    if (map.size === 0) {
+      document.querySelectorAll('.lux-cat-card, .cat-picker-card').forEach((card) => {
+        const code = norm((card.querySelector('.lux-cat-code, .cat-picker-code') || {}).textContent);
+        if (!code || map.has(code)) return;
+        const name = String((card.querySelector('.lux-cat-title, .cat-picker-name') || {}).textContent || code).trim();
+        map.set(code, { code, name, teams: 0, done: 0, total: 0 });
+      });
     }
 
-    const back = Array.from(detail.querySelectorAll('button'))
-      .find(function (b) { return b.textContent.indexOf('กลับ') !== -1; });
-    if (back) back.click();
-
-    let tries = 0;
-    (function open() {
-      const card = findCard(target);
-      if (card) {
-        activeCode = target;
-        card.click();
-        update();
-      } else if (++tries < 20) {
-        setTimeout(open, 50);
-      }
-    })();
+    return Array.from(map.values());
   }
 
-  function update() {
-    readCards();
-    const inDetail = window.getComputedStyle(detail).display !== 'none';
-    const current = detectActiveCode();
-    if (current) activeCode = current;
+  function setupSwitcher(cfg) {
+    const page = document.getElementById(cfg.pageId);
+    const detail = document.getElementById(cfg.detailId);
+    if (!page || !detail) return;
 
-    const show = inDetail && cache.size > 1;
-    const display = show ? 'flex' : 'none';
-    if (bar.style.display !== display) bar.style.display = display;
-    if (!show) return;
+    let bar = document.getElementById(cfg.barId);
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = cfg.barId;
+      bar.className = 'cat-top-switcher';
+      bar.style.display = 'none';
+      detail.parentNode.insertBefore(bar, detail);
+    }
 
-    const items = Array.from(cache.values());
-    const sig = activeCode + '|' + JSON.stringify(items);
-    if (sig === lastSig) return;
-    lastSig = sig;
+    let lastSig = '';
 
-    bar.textContent = '';
-    items.forEach(function (c) {
-      const isAct = c.code === activeCode;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cat-top-btn' + (isAct ? ' is-active' : '');
-      btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
-      btn.title = c.name;
+    function update() {
+      const inDetail = detail.style.display !== 'none' && window.getComputedStyle(detail).display !== 'none';
+      const cats = getCategories();
+      const show = inDetail && cats.length >= 1;
+      bar.style.display = show ? 'flex' : 'none';
+      if (!show) return;
 
-      const codeEl = document.createElement('span');
-      codeEl.className = 'cat-top-code';
-      codeEl.textContent = c.code;
-      btn.appendChild(codeEl);
+      const activeCode = norm(cfg.getActive(detail));
+      const sig = activeCode + '|' + JSON.stringify(cats);
+      if (sig === lastSig) return;
+      lastSig = sig;
 
-      if (c.name && norm(c.name) !== c.code) {
-        const nameEl = document.createElement('span');
-        nameEl.textContent = c.name;
-        btn.appendChild(nameEl);
-      }
-      if (c.meta) {
-        const metaEl = document.createElement('small');
-        metaEl.style.opacity = '0.7';
-        metaEl.textContent = c.meta;
-        btn.appendChild(metaEl);
-      }
-      btn.addEventListener('click', function () { switchTo(c.code); });
-      bar.appendChild(btn);
+      bar.textContent = '';
+      cats.forEach((c) => {
+        const isAct = c.code === activeCode;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cat-top-btn' + (isAct ? ' is-active' : '');
+        btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+
+        // ฝั่งซ้าย: ป้ายรหัสรุ่น
+        const codeEl = document.createElement('span');
+        codeEl.className = 'cat-top-code';
+        codeEl.textContent = c.code;
+        btn.appendChild(codeEl);
+
+        // ฝั่งขวา: ข้อมูล 2 บรรทัด (ชื่อรุ่น + สถิติ)
+        const infoEl = document.createElement('span');
+        infoEl.className = 'cat-top-info';
+
+        const titleEl = document.createElement('span');
+        titleEl.className = 'cat-top-title';
+        titleEl.textContent = (c.name && norm(c.name) !== c.code) ? c.name : ('ประเภท ' + c.code);
+        infoEl.appendChild(titleEl);
+
+        const metaEl = document.createElement('span');
+        metaEl.className = 'cat-top-meta';
+        metaEl.textContent = c.teams + ' ทีม • แข่ง ' + c.done + '/' + c.total;
+        infoEl.appendChild(metaEl);
+
+        btn.appendChild(infoEl);
+
+        btn.addEventListener('click', () => {
+          if (c.code !== activeCode) {
+            cfg.onSelect(c.code);
+            setTimeout(update, 50);
+          }
+        });
+
+        bar.appendChild(btn);
+      });
+    }
+
+    new MutationObserver(update).observe(page, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class']
     });
+    update();
   }
 
-  new MutationObserver(update).observe(page, {
-    childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class']
+  // 1) หน้าสายการแข่งขัน Bracket
+  setupSwitcher({
+    pageId: 'bracketPage',
+    detailId: 'bracketDetailBar',
+    barId: 'bracketTopSwitcher',
+    getActive: (detail) => {
+      if (typeof currentBracketViewCat === 'string' && currentBracketViewCat && currentBracketViewCat !== 'ALL') {
+        return currentBracketViewCat;
+      }
+      const m = String((detail.querySelector('.cat-detail-title') || {}).textContent || '').match(/ประเภท\s+([A-Za-z0-9ก-๙_-]+)/);
+      return m ? m[1] : '';
+    },
+    onSelect: (code) => { if (typeof brSelectCategory === 'function') brSelectCategory(code); }
   });
-  update();
+
+  // 2) หน้าตารางคะแนนกลุ่ม
+  setupSwitcher({
+    pageId: 'standingsPage',
+    detailId: 'standingsDetailBar',
+    barId: 'standingsTopSwitcher',
+    getActive: (detail) => {
+      if (typeof currentStandingsCat === 'string' && currentStandingsCat && currentStandingsCat !== 'ALL') {
+        return currentStandingsCat;
+      }
+      const m = String((detail.querySelector('.cat-detail-title') || {}).textContent || '').match(/ประเภท\s+([A-Za-z0-9ก-๙_-]+)/);
+      return m ? m[1] : '';
+    },
+    onSelect: (code) => { if (typeof stSelectCategory === 'function') stSelectCategory(code); }
+  });
 })();
