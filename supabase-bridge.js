@@ -6,11 +6,13 @@
    ============================================================================ */
 
 (function() {
+  const DEFAULT_REST_MINS_ = 10;
+  const NO_AVATAR_ = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23cbd5e1'/%3E%3C/svg%3E";
+
   /* ---------- 1. Field Compatibility Sync ---------- */
   function syncCompAliases_() {
     if (typeof DB === 'undefined' || !DB) return;
 
-    // ผูก groupLockJson จาก app_settings เข้ากับ DB.categories
     (DB.categories || []).forEach(function(c) {
       const key = 'group_lock_' + String(c.code || '').toUpperCase();
       if (DB.appSettings && DB.appSettings[key]) {
@@ -20,7 +22,6 @@
       }
     });
 
-    // ผูกฟิลด์เสริมของ DB.matches ให้ตรงกับที่ ScriptComp อ่าน
     (DB.matches || []).forEach(function(m) {
       if (m.liveJson === undefined) m.liveJson = m.scoreStateJson || '{}';
       if (m.winnerName === undefined) m.winnerName = m.winner || '';
@@ -32,7 +33,6 @@
     });
   }
 
-  // ครอบ renderAllViews ใน app-core.js เพื่อให้ syncCompAliases_ ทำงานทุกครั้งก่อนวาดจอ
   window.addEventListener('DOMContentLoaded', function() {
     if (typeof window.renderAllViews === 'function' && !window.renderAllViews._sbAliased) {
       const origRender = window.renderAllViews;
@@ -45,6 +45,33 @@
   });
 
   /* ---------- 2. Helper Functions ---------- */
+  async function must_(query) {
+    const { data, error } = await query;
+    if (error) throw error;
+    return data;
+  }
+
+  function escHtml_(s) {
+    return String(s ?? '').replace(/[&<>"']/g, function(c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function safeParseState_(raw) {
+    if (typeof window.safeParseState === 'function') {
+      try { return window.safeParseState(raw) || {}; } catch (e) {}
+    }
+    if (raw && typeof raw === 'object') return Object.assign({}, raw);
+    try { return JSON.parse(String(raw || '{}')) || {}; } catch (e) { return {}; }
+  }
+
+  function queueBase_(stage, skip) {
+    return (DB.matches || []).reduce(function(max, m) {
+      if ((stage !== 'KNOCKOUT' && m.stage !== 'GROUP') || skip(m)) return max;
+      return Math.max(max, Number(m.queueOrder) || 0);
+    }, 0);
+  }
+
   function findMatchByCode_(matchId) {
     const id = String(matchId || '').trim();
     return (DB.matches || []).find(function(m) {
@@ -80,8 +107,8 @@
     const courtsCount = (DB.courts && DB.courts.length) || (DB.settings && DB.settings.courtsCount) || 6;
     return {
       activeCourtsCount: courtsCount,
-      avgMatchMinutes: 30,
-      restMinutes: 15,
+      avgMatchMinutes: 20,
+      restMinutes: DEFAULT_REST_MINS_,
       autoDispatch: true,
       lunchBreak: { enabled: false, start: '12:00', end: '13:00' },
       pauseWindows: [],
@@ -128,16 +155,19 @@
     const cs = buildCourtStatesObj_();
     return Object.assign({ ok: true, courtStates: cs.courtStates }, extra || {});
   }
-/* ---------- 2.5 Schedule Queue & Time-Slot Engine (Step 1) ---------- */
+
+  /* ---------- 2.5 Schedule Queue & Time-Slot Engine ---------- */
   function toMins_(tStr) {
     const p = String(tStr || '09:00').split(':');
     return (parseInt(p[0], 10) || 9) * 60 + (parseInt(p[1], 10) || 0);
   }
+
   function fmtMins_(m) {
     const hh = String(Math.floor(m / 60) % 24).padStart(2, '0');
     const mm = String(m % 60).padStart(2, '0');
     return hh + ':' + mm;
   }
+
   function skipPauseWindows_(mins, avgMins, pauseWindows) {
     let cur = mins;
     const wins = Array.isArray(pauseWindows) ? pauseWindows : [];
@@ -174,7 +204,7 @@
         const members = (lk.groups[gk] || []).slice();
         totalTeams += members.length;
         if (members.length < 2) { groupRounds[gk] = []; return; }
-        if (members.length % 2 === 1) members.push(null); // กลุ่มคี่: 1 ทีมว่างในนัดนั้น
+        if (members.length % 2 === 1) members.push(null);
         const n = members.length;
         const rounds = [];
         for (let r = 0; r < n - 1; r++) {
@@ -193,7 +223,6 @@
       const gCounter = {};
       for (let r = 0; r < maxRounds; r++) {
         const blockMatches = [];
-        // ภายในบล็อกให้จบทีละกลุ่ม: กลุ่ม A ครบ แล้วต่อ B, C
         groupKeys.forEach(function(gk) {
           const pairs = (groupRounds[gk] && groupRounds[gk][r]) || [];
           const ch = gk.replace(/^G/i, '');
@@ -234,7 +263,6 @@
     const byKey = {};
     blocks.forEach(function(b) { byKey[b.id] = b; });
 
-    // 1) ถ้ามีการตั้ง groupSequence ในหน้าตั้งค่า ให้ยึดลำดับนั้นก่อน
     const seq = (cfg && Array.isArray(cfg.groupSequence)) ? cfg.groupSequence : [];
     const ordered = [];
     const used = {};
@@ -253,7 +281,6 @@
       });
     }
 
-    // 2) บล็อกที่เหลือ: จัดอัตโนมัติ (<=16 ทีมสลับคั่น, >16 ทีมแข่งต่อเป็นรอบได้)
     const rem = blocks.filter(function(b) { return !used[b.id]; });
     const largeByCat = {};
     const smallQueues = {};
@@ -274,17 +301,15 @@
       smallQueues[c].sort(function(a, b) { return a.roundNo - b.roundNo; });
     });
 
-    // สลับคั่นประเภททีมน้อย โดยหยิบประเภทที่เหลือนัดเยอะสุดก่อนและไม่ซ้ำประเภทก่อนหน้า
     while (true) {
       const avail = Object.keys(smallQueues).filter(function(c) { return smallQueues[c].length > 0; });
       if (!avail.length) break;
       const lastCat = ordered.length ? ordered[ordered.length - 1].catCode : '';
       avail.sort(function(a, b) { return smallQueues[b].length - smallQueues[a].length; });
-      let pickCat = avail.find(function(c) { return c !== lastCat; }) || avail[0];
+      const pickCat = avail.find(function(c) { return c !== lastCat; }) || avail[0];
       ordered.push(smallQueues[pickCat].shift());
     }
 
-    // ตรวจแจ้งเตือนกรณีประเภททีมน้อย (<=16) ต้องแข่งติดกัน 2 นัด
     for (let i = 1; i < ordered.length; i++) {
       const prev = ordered[i - 1], cur = ordered[i];
       if (cur.isSmallCat && prev.catCode === cur.catCode) {
@@ -306,7 +331,6 @@
     };
     if (m.teamAName || m.teamA) addStr(m.teamAName || m.teamA);
     if (m.teamBName || m.teamB) addStr(m.teamBName || m.teamB);
-    // ถ้าส่งมาแค่ UUID ให้ดึงชื่อนักกีฬาจาก DB.players มาเช็กข้ามประเภทด้วย
     if (!names.length && typeof DB !== 'undefined' && Array.isArray(DB.players)) {
       const ids = [String(m.team_a_id || m.teamAId || ''), String(m.team_b_id || m.teamBId || '')];
       ids.forEach(function(id) {
@@ -367,29 +391,12 @@
     autoOrderGroupBlocks: autoOrderGroupBlocks_,
     assignEstimatedTimes: assignEstimatedTimes_
   };
-  async function must_(query) {
-    const { data, error } = await query;
-    if (error) throw error;
-    return data;
-  }
-  function escHtml_(s) {
-    return String(s ?? '').replace(/[&<>"']/g, function(c) {
-      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
-    });
-  }
-  const NO_AVATAR_ = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23cbd5e1'/%3E%3C/svg%3E";
-  function queueBase_(stage, skip) {
-    return (DB.matches || []).reduce(function(max, m) {
-      if ((stage !== 'KNOCKOUT' && m.stage !== 'GROUP') || skip(m)) return max;
-      return Math.max(max, Number(m.queueOrder) || 0);
-    }, 0);
-  }
-  /* ---------- 3. Supabase Implementations for all 28 Methods ---------- */
+/* ---------- 3. Supabase Implementations for all 28 Methods ---------- */
   const API = {
-async createMatchesBulk(list, clrCat) {
+    async createMatchesBulk(list, clrCat) {
       const sb = getSb_();
       const tid = await ensureActiveTournamentId_();
-            const clrCode = String(clrCat || '').toUpperCase();
+      const clrCode = String(clrCat || '').toUpperCase();
       const clrObj = clrCat ? DB._catByCode[clrCode] : null;
       const koOnly = (list || []).length > 0 && list.every(function(m) { return m.stage !== 'GROUP'; });
       const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
@@ -399,10 +406,9 @@ async createMatchesBulk(list, clrCat) {
         return clrObj && m.category === clrCode && (!koOnly || m.stage === 'KNOCKOUT');
       });
 
-      // สร้างแผนที่เลขคิวชั่วคราวสำหรับอ้างอิง "ผู้ชนะคิว XX"
       const queueByCode = {};
       (list || []).forEach(function(m, idx) {
-               if (m.matchId) queueByCode[m.matchId] = base + idx + 1;
+        if (m.matchId) queueByCode[m.matchId] = base + idx + 1;
       });
 
       const draftRows = (list || []).map(function(m, idx) {
@@ -433,7 +439,7 @@ async createMatchesBulk(list, clrCat) {
           round_name: m.round || '',
           round_order: Number(m.roundOrder || 0),
           bracket_slot: m.bracketSlot || (idx + 1),
-          court_id: isGroup ? findCourtUuid_(m.court) : null, // รอบ KO ไม่ผูกคอร์ทตายตัว
+          court_id: isGroup ? findCourtUuid_(m.court) : null,
           team_a_id: tAId,
           team_b_id: tBId,
           teamAName: m.teamA || phA,
@@ -446,7 +452,7 @@ async createMatchesBulk(list, clrCat) {
       });
 
       const timed = isKoBatch ? assignEstimatedTimes_(draftRows, cfg, koDay) : assignEstimatedTimes_(draftRows, cfg, 1);
-            const rows = timed.map(function(r) {
+      const rows = timed.map(function(r) {
         const clean = Object.assign({}, r);
         delete clean.catCode;
         delete clean.teamAName;
@@ -457,8 +463,10 @@ async createMatchesBulk(list, clrCat) {
 
       if (clrObj) {
         await must_(sb.rpc('replace_matches', {
-          p_tournament: tid, p_category: clrObj.id,
-          p_stage: koOnly ? 'KNOCKOUT' : null, p_rows: rows
+          p_tournament: tid,
+          p_category: clrObj.id,
+          p_stage: koOnly ? 'KNOCKOUT' : null,
+          p_rows: rows
         }));
       } else if (rows.length) {
         await must_(sb.from('matches').insert(rows));
@@ -495,13 +503,12 @@ async createMatchesBulk(list, clrCat) {
         confirmedByName: currentUser ? currentUser.name : 'ADMIN',
         history: Array.isArray(prev.history) ? prev.history : []
       };
-      const { error } = await sb.from('app_settings').upsert({
+      await must_(sb.from('app_settings').upsert({
         tournament_id: tid,
         key: 'group_lock_' + catCode,
         value: lockObj,
         updated_at: new Date().toISOString()
-      }, { onConflict: 'tournament_id,key' });
-      if (error) throw error;
+      }, { onConflict: 'tournament_id,key' }));
       DB.appSettings = DB.appSettings || {};
       DB.appSettings['group_lock_' + catCode] = lockObj;
       return refreshAndReturn_({ lock: lockObj });
@@ -522,13 +529,12 @@ async createMatchesBulk(list, clrCat) {
         });
       }
       const nextLock = Object.assign({}, prev, { locked: false, history: hist });
-      const { error } = await sb.from('app_settings').upsert({
+      await must_(sb.from('app_settings').upsert({
         tournament_id: tid,
         key: 'group_lock_' + catCode,
         value: nextLock,
         updated_at: new Date().toISOString()
-      }, { onConflict: 'tournament_id,key' });
-      if (error) throw error;
+      }, { onConflict: 'tournament_id,key' }));
       DB.appSettings = DB.appSettings || {};
       DB.appSettings['group_lock_' + catCode] = nextLock;
       return refreshAndReturn_({ lock: nextLock });
@@ -559,13 +565,12 @@ async createMatchesBulk(list, clrCat) {
     async saveScheduleConfig(cfg) {
       const sb = getSb_();
       const tid = await ensureActiveTournamentId_();
-      const { error } = await sb.from('app_settings').upsert({
+      await must_(sb.from('app_settings').upsert({
         tournament_id: tid,
         key: 'schedule_config',
         value: cfg,
         updated_at: new Date().toISOString()
-      }, { onConflict: 'tournament_id,key' });
-      if (error) throw error;
+      }, { onConflict: 'tournament_id,key' }));
       DB.appSettings = DB.appSettings || {};
       DB.appSettings.schedule_config = cfg;
       return refreshAndReturn_({ config: cfg });
@@ -592,13 +597,13 @@ async createMatchesBulk(list, clrCat) {
         });
         if (pickIdx === -1) break;
         const m = readyMatches.splice(pickIdx, 1)[0];
-               await must_(sb.from('matches').update({ court_id: c.id, called_at: new Date().toISOString() }).eq('id', m.uuid));
+        await must_(sb.from('matches').update({ court_id: c.id, called_at: new Date().toISOString() }).eq('id', m.uuid));
         allocated.push({ matchId: m.matchId, court: lbl });
       }
       return refreshAndReturn_({ allocated: allocated, skippedConflicts: skippedConflicts });
     },
 
-       async recalculateScheduleTimes() {
+    async recalculateScheduleTimes() {
       const sb = getSb_();
       const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
       const koDay = ((cfg.days || []).find(function(d) { return d.stage === 'KNOCKOUT'; }) || { dayNo: 2 }).dayNo;
@@ -608,28 +613,35 @@ async createMatchesBulk(list, clrCat) {
           .filter(function(m) { return m.status === 'Scheduled' && m.stage === stage; })
           .sort(function(a, b) { return (a.queueOrder || 9999) - (b.queueOrder || 9999); })
           .map(function(m) {
-            return { uuid: m.uuid, catCode: m.category, stage: m.stage,
-              round_order: m.roundOrder || 0, team_a_id: m.teamAId || '', team_b_id: m.teamBId || '' };
+            return {
+              uuid: m.uuid,
+              catCode: m.category,
+              stage: m.stage,
+              round_order: m.roundOrder || 0,
+              team_a_id: m.teamAId || '',
+              team_b_id: m.teamBId || ''
+            };
           });
         for (const t of assignEstimatedTimes_(list, cfg, stage === 'KNOCKOUT' ? koDay : 1)) {
           await must_(sb.from('matches').update({
-            scheduled_time: t.scheduled_time, scheduled_duration: t.scheduled_duration
+            scheduled_time: t.scheduled_time,
+            scheduled_duration: t.scheduled_duration
           }).eq('id', t.uuid));
           count++;
         }
       }
       return refreshAndReturn_({ updatedCount: count });
     },
+
     async moveMatchCourt(matchId, courtName) {
       const sb = getSb_();
       const m = findMatchByCode_(matchId);
       if (!m) throw new Error('ไม่พบแมตช์ ' + matchId);
       const cId = findCourtUuid_(courtName);
-      const { error } = await sb.from('matches').update({
+      await must_(sb.from('matches').update({
         court_id: cId,
         called_at: cId ? new Date().toISOString() : null
-      }).eq('id', m.uuid);
-      if (error) throw error;
+      }).eq('id', m.uuid));
       return refreshAndReturn_();
     },
 
@@ -640,8 +652,7 @@ async createMatchesBulk(list, clrCat) {
       const upd = toDeferred
         ? { hold_reason: 'ตกค้าง: ' + (reason || 'เลื่อนแข่ง'), court_id: null }
         : { hold_reason: '' };
-      const { error } = await sb.from('matches').update(upd).eq('id', m.uuid);
-      if (error) throw error;
+      await must_(sb.from('matches').update(upd).eq('id', m.uuid));
       return refreshAndReturn_();
     },
 
@@ -678,7 +689,7 @@ async createMatchesBulk(list, clrCat) {
             group_code: m.group_code,
             round_name: m.round_name,
             round_order: m.round_order,
-            court_id: null, // ไม่ผูกคอร์ทตายตัว
+            court_id: null,
             team_a_id: m.team_a_id,
             team_b_id: m.team_b_id,
             status: 'Scheduled',
@@ -687,7 +698,7 @@ async createMatchesBulk(list, clrCat) {
         });
       });
 
-            const replace = !!(opts && opts.replaceExisting);
+      const replace = !!(opts && opts.replaceExisting);
       const catIds = flat.map(function(m) { return m.category_id; });
       const base = queueBase_('GROUP', function(m) {
         const c = DB._catByCode[m.category];
@@ -703,7 +714,9 @@ async createMatchesBulk(list, clrCat) {
       if (replace) {
         for (const catId of new Set(catIds)) {
           await must_(sb.rpc('replace_matches', {
-            p_tournament: tid, p_category: catId, p_stage: 'GROUP',
+            p_tournament: tid,
+            p_category: catId,
+            p_stage: 'GROUP',
             p_rows: rows.filter(function(r) { return r.category_id === catId; })
           }));
         }
@@ -712,7 +725,6 @@ async createMatchesBulk(list, clrCat) {
       }
       return refreshAndReturn_({ totalMatches: rows.length, warnings: plan.warnings });
     },
-
 
     async previewKnockoutFromStandings(cat, opts) {
       const catCode = String(cat || '').toUpperCase();
@@ -784,7 +796,6 @@ async createMatchesBulk(list, clrCat) {
       const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
       const koDay = ((cfg.days || []).find(function(d) { return d.stage === 'KNOCKOUT'; }) || { dayNo: 2 }).dayNo;
 
-      // เรียงรอบตามลำดับที่ตั้งไว้ใน koSequence (ถ้ามี) และบังคับให้รอบก่อนหน้าอยู่ก่อนรอบถัดไปเสมอ
       const koSeq = Array.isArray(cfg.koSequence) ? cfg.koSequence : [];
       const rankKoRound = function(m) {
         const rName = String(m.round || '').toLowerCase();
@@ -796,23 +807,22 @@ async createMatchesBulk(list, clrCat) {
 
       const sortedPv = pv.previewMatches.slice().sort(function(a, b) {
         const ra = Number(a.roundOrder || 0), rb = Number(b.roundOrder || 0);
-        if (ra !== rb) return ra - rb; // บังคับรอบก่อนหน้าอยู่ก่อนรอบถัดไปเสมอ
+        if (ra !== rb) return ra - rb;
         return rankKoRound(a) - rankKoRound(b) || (Number(a.bracketSlot || 0) - Number(b.bracketSlot || 0));
       });
 
-      // สร้างเลขคิวชั่วคราวเพื่อใช้อ้างอิงชื่อ "ผู้ชนะคิว XX"
-      const queueByMatchCode = {};
-      sortedPv.forEach(function(m, idx) { queueByMatchCode[m.matchId] = idx + 1; });      const base = queueBase_('KNOCKOUT', function(m) {
+      const base = queueBase_('KNOCKOUT', function(m) {
         return m.category === catCode && m.stage === 'KNOCKOUT';
       });
+      const queueByMatchCode = {};
       sortedPv.forEach(function(m, idx) { queueByMatchCode[m.matchId] = base + idx + 1; });
+
       const draftRows = sortedPv.map(function(m, idx) {
         const isBye = m.teamA === 'BYE' || m.teamB === 'BYE';
         const tAId = findTeamUuid_(m.teamAId || m.teamA, catCode);
         const tBId = findTeamUuid_(m.teamBId || m.teamB, catCode);
         const winId = isBye ? findTeamUuid_(m.teamA === 'BYE' ? m.teamB : m.teamA, catCode) : null;
 
-        // ชื่อชั่วคราวกรณีที่ยังไม่รู้ทีมจริง เช่น "ที่ 1 กลุ่ม A" หรือ "ผู้ชนะคิว 25"
         const formatPlaceholder = function(rawLabel) {
           const txt = String(rawLabel || '').trim();
           const winMatch = txt.match(/รอผู้ชนะ[:\s]*([A-Za-z0-9_-]+)/);
@@ -834,7 +844,7 @@ async createMatchesBulk(list, clrCat) {
           round_name: m.round || ('รอบที่ ' + (m.roundOrder || 1)),
           round_order: Number(m.roundOrder || 1),
           bracket_slot: m.bracketSlot || (idx + 1),
-          court_id: null, // ไม่ผูกคอร์ทตายตัว
+          court_id: null,
           team_a_id: tAId,
           team_b_id: tBId,
           teamAName: m.teamA || phA,
@@ -842,12 +852,12 @@ async createMatchesBulk(list, clrCat) {
           winner_team_id: winId,
           status: isBye ? 'Finished' : 'Scheduled',
           score_summary: isBye ? 'ชนะบาย (BYE)' : '0-0',
-                    score_json: (phA || phB) ? { placeholderA: phA, placeholderB: phB, srcA: m.teamA || '', srcB: m.teamB || '' } : {}
+          score_json: (phA || phB) ? { placeholderA: phA, placeholderB: phB, srcA: m.teamA || '', srcB: m.teamB || '' } : {}
         };
       });
 
       const timed = assignEstimatedTimes_(draftRows, cfg, koDay);
-            const insertRows = timed.map(function(r) {
+      const insertRows = timed.map(function(r) {
         const clean = Object.assign({}, r);
         delete clean.catCode;
         delete clean.teamAName;
@@ -855,17 +865,22 @@ async createMatchesBulk(list, clrCat) {
         clean.queue_order += base;
         return clean;
       });
+
       await must_(sb.rpc('replace_matches', {
-        p_tournament: tid, p_category: catObj.id, p_stage: 'KNOCKOUT', p_rows: insertRows
+        p_tournament: tid,
+        p_category: catObj.id,
+        p_stage: 'KNOCKOUT',
+        p_rows: insertRows
       }));
       return refreshAndReturn_({ count: insertRows.length });
     },
-      async swapMatchCourts(matchIdA, matchIdB) {
+
+    async swapMatchCourts(matchIdA, matchIdB) {
       const sb = getSb_();
       const mA = findMatchByCode_(matchIdA);
       const mB = findMatchByCode_(matchIdB);
       if (!mA || !mB) throw new Error('ไม่พบแมตช์ที่จะสลับสนาม');
-            await must_(sb.from('matches').update({ court_id: null }).eq('id', mA.uuid));
+      await must_(sb.from('matches').update({ court_id: null }).eq('id', mA.uuid));
       await must_(sb.from('matches').update({ court_id: mA.courtId || null }).eq('id', mB.uuid));
       await must_(sb.from('matches').update({ court_id: mB.courtId || null }).eq('id', mA.uuid));
       return refreshAndReturn_();
@@ -883,12 +898,11 @@ async createMatchesBulk(list, clrCat) {
       const sb = getSb_();
       const cId = findCourtUuid_(courtName);
       if (!cId) throw new Error('ไม่พบสนาม ' + courtName);
-      const { error } = await sb.from('courts').update({
+      await must_(sb.from('courts').update({
         status: String(newState || 'IDLE').toUpperCase(),
         reason: reason || '',
         updated_at: new Date().toISOString()
-      }).eq('id', cId);
-      if (error) throw error;
+      }).eq('id', cId));
       return refreshAndReturn_();
     },
 
@@ -910,24 +924,22 @@ async createMatchesBulk(list, clrCat) {
       if (payload.originalMatchId) {
         const old = findMatchByCode_(payload.originalMatchId);
         if (old) {
-          const { error } = await sb.from('matches').update(row).eq('id', old.uuid);
-          if (error) throw error;
+          await must_(sb.from('matches').update(row).eq('id', old.uuid));
           return refreshAndReturn_();
         }
       }
       row.status = 'Scheduled';
       row.stage = 'GROUP';
       row.queue_order = (DB.matches || []).length + 1;
-      const { error } = await sb.from('matches').insert([row]);
-      if (error) throw error;
+      await must_(sb.from('matches').insert([row]));
       return refreshAndReturn_();
     },
+
     async deleteMatchById(id) {
       const sb = getSb_();
       const m = findMatchByCode_(id);
       if (!m) throw new Error('ไม่พบแมตช์ ' + id);
-      const { error } = await sb.from('matches').delete().eq('id', m.uuid);
-      if (error) throw error;
+      await must_(sb.from('matches').delete().eq('id', m.uuid));
       return refreshAndReturn_();
     },
 
@@ -943,16 +955,15 @@ async createMatchesBulk(list, clrCat) {
       if (m.certified === 'Yes') throw new Error('รับรองผลแล้ว ต้องปลดล็อกก่อน');
       if (!winUuid) throw new Error('คะแนนนี้ยังหาผู้ชนะไม่ได้');
       const summary = games.map(function(g) { return g.a + '-' + g.b; }).join(', ');
-      const stateObj = Object.assign(safeParseState(m.liveJson), {
+      const stateObj = Object.assign(safeParseState_(m.liveJson), {
         games: games, setsA: sA, setsB: sB, isOver: true, winnerSide: winSide
       });
-      const { error } = await sb.from('matches').update({
+      await must_(sb.from('matches').update({
         status: 'Finished',
         score_json: stateObj,
         score_summary: summary,
         winner_team_id: winUuid
-      }).eq('id', m.uuid);
-      if (error) throw error;
+      }).eq('id', m.uuid));
       return refreshAndReturn_();
     },
 
@@ -965,15 +976,14 @@ async createMatchesBulk(list, clrCat) {
         ? (stateObj.winnerSide === 'A' ? m.teamAId : (stateObj.winnerSide === 'B' ? m.teamBId : findTeamUuid_(winnerName, m.category)))
         : null;
 
-      const { error } = await sb.rpc('submit_score', {
+      await must_(sb.rpc('submit_score', {
         p_match_id: m.uuid,
         p_status: status === 'Finished' ? 'Finished' : 'Live',
         p_state: stateObj,
         p_summary: scoreSummary || '0-0',
         p_winner: winUuid,
         p_seq: Number(clientSeq || Date.now())
-      });
-      if (error) throw error;
+      }));
       if (status !== 'Finished') {
         m.status = 'Live';
         m.scoreSummary = scoreSummary || '0-0';
@@ -985,12 +995,11 @@ async createMatchesBulk(list, clrCat) {
 
     async getUmpireDirectory() {
       const sb = getSb_();
-      const { data, error } = await sb
+      const data = await must_(sb
         .from('profiles')
         .select('id, display_name, username, court, status')
         .eq('role', 'UMPIRE')
-        .eq('status', 'Active');
-      if (error) throw error;
+        .eq('status', 'Active'));
       return (data || []).map(function(u) {
         return { umpireId: u.id, fullName: u.display_name || u.username, court: u.court || '' };
       });
@@ -1000,11 +1009,10 @@ async createMatchesBulk(list, clrCat) {
       const sb = getSb_();
       const m = findMatchByCode_(payload.matchId);
       if (!m) throw new Error('ไม่พบแมตช์ ' + payload.matchId);
-      const { error } = await sb.from('matches').update({
+      await must_(sb.from('matches').update({
         umpire_id: payload.umpireId || null,
         court_id: findCourtUuid_(payload.court)
-      }).eq('id', m.uuid);
-      if (error) throw error;
+      }).eq('id', m.uuid));
       return refreshAndReturn_();
     },
 
@@ -1021,14 +1029,13 @@ async createMatchesBulk(list, clrCat) {
       const sb = getSb_();
       const m = findMatchByCode_(id);
       if (!m) throw new Error('ไม่พบแมตช์ ' + id);
-      const { error } = await sb.from('matches').update({
+      await must_(sb.from('matches').update({
         certified: true,
         locked: true,
         rank_label: rankVal || '',
         certified_by: currentUser ? currentUser.id : null,
         certified_at: new Date().toISOString()
-      }).eq('id', m.uuid);
-      if (error) throw error;
+      }).eq('id', m.uuid));
       return refreshAndReturn_();
     },
 
@@ -1036,11 +1043,10 @@ async createMatchesBulk(list, clrCat) {
       const sb = getSb_();
       const m = findMatchByCode_(id);
       if (!m) throw new Error('ไม่พบแมตช์ ' + id);
-      const { error } = await sb.from('matches').update({
+      await must_(sb.from('matches').update({
         certified: false,
         locked: false
-      }).eq('id', m.uuid);
-      if (error) throw error;
+      }).eq('id', m.uuid));
       return refreshAndReturn_();
     }
   };
@@ -1132,19 +1138,19 @@ async createMatchesBulk(list, clrCat) {
       const bodyRows = insp.rows.length
         ? insp.rows.map(function(r) {
             const p = r.player || {};
-                        const av1 = p.avatar1 || NO_AVATAR_;
+            const av1 = p.avatar1 || NO_AVATAR_;
             const av2 = (isD && p.name2) ? (p.avatar2 || NO_AVATAR_) : '';
-            const avHtml = '<span class="gd-step1-avs"><img src="' + esc(av1) + '" alt="">' + (av2 ? '<img src="' + esc(av2) + '" alt="">' : '') + '</span>';
+            const avHtml = '<span class="gd-step1-avs"><img src="' + escHtml_(av1) + '" alt="">' + (av2 ? '<img src="' + escHtml_(av2) + '" alt="">' : '') + '</span>';
             const regTxt = 'ตรวจ: ' + r.verifyStatus + ' • ชำระ: ' + r.payStatus;
             const readyBadge = r.ready
               ? '<span class="gd-badge is-ok">พร้อมจับฉลาก</span>'
-              : '<span class="gd-badge is-err">ไม่พร้อม</span><div class="gd-reason">' + esc(r.reasons.join(' / ')) + '</div>';
+              : '<span class="gd-badge is-err">ไม่พร้อม</span><div class="gd-reason">' + escHtml_(r.reasons.join(' / ')) + '</div>';
             return '<tr class="' + (r.ready ? '' : 'is-muted') + '">' +
               '<td class="gd-tc">' + r.no + '</td>' +
-              '<td><b>' + esc(r.teamName) + '</b></td>' +
-              '<td><div class="gd-step1-pl">' + avHtml + '<span>' + esc(r.playersText) + '</span></div></td>' +
-              '<td>' + esc(catName) + '</td>' +
-              '<td><span class="gd-reg-text">' + esc(regTxt) + '</span></td>' +
+              '<td><b>' + escHtml_(r.teamName) + '</b></td>' +
+              '<td><div class="gd-step1-pl">' + avHtml + '<span>' + escHtml_(r.playersText) + '</span></div></td>' +
+              '<td>' + escHtml_(catName) + '</td>' +
+              '<td><span class="gd-reg-text">' + escHtml_(regTxt) + '</span></td>' +
               '<td>' + readyBadge + '</td>' +
             '</tr>';
           }).join('')
@@ -1154,7 +1160,7 @@ async createMatchesBulk(list, clrCat) {
         '<div class="gd-card-head">' +
           '<div>' +
             '<h3 class="gd-card-title">ขั้นตอนที่ 1: ตรวจสอบข้อมูลก่อนจับฉลาก</h3>' +
-            '<div class="gd-card-sub">ประเภท: <b>' + esc(catName) + '</b> • นำเฉพาะทีมที่ผ่านและชำระเงินแล้วเข้าจับฉลาก (ป้องกันข้อมูลซ้ำและแยกชื่อทีมซ้ำคนละกลุ่ม)</div>' +
+            '<div class="gd-card-sub">ประเภท: <b>' + escHtml_(catName) + '</b> • นำเฉพาะทีมที่ผ่านและชำระเงินแล้วเข้าจับฉลาก (ป้องกันข้อมูลซ้ำและแยกชื่อทีมซ้ำคนละกลุ่ม)</div>' +
           '</div>' +
           '<button type="button" class="btn btn-outline btn-sm" onclick="gdToggleRoster()">' + (GD_STATE.rosterExpanded ? 'ซ่อนตาราง' : 'แสดงตาราง') + '</button>' +
         '</div>' +
@@ -1222,7 +1228,6 @@ async createMatchesBulk(list, clrCat) {
   /* ---------- 6. Luxury Category Picker Cards (Standings + Bracket) ---------- */
   function patchCategoryPickerCards_() {
     const wrapIds = ['standingsOverviewWrap', 'bracketOverviewWrap'];
-    const safeEsc = escHtml_;
     const accents = [
       'linear-gradient(180deg,#0f172a,#fbbf24)',
       'linear-gradient(180deg,#059669,#34d399)',
@@ -1269,13 +1274,13 @@ async createMatchesBulk(list, clrCat) {
           ? (isDoneAll ? '✅ ครบทุกคู่แล้ว' : '⏳ รับรองผล ' + certCount + '/' + total)
           : (isDoneAll ? '🏆 จบสายแล้ว' : '⚡ แข่งแล้ว ' + doneCount + '/' + total);
 
-        return '<div class="lux-cat-card" style="--cat-accent:' + accents[i % accents.length] + ';" onclick="' + safeEsc(onclickAttr) + '">' +
+        return '<div class="lux-cat-card" style="--cat-accent:' + accents[i % accents.length] + ';" onclick="' + escHtml_(onclickAttr) + '">' +
           '<div>' +
             '<div class="lux-cat-top">' +
-              '<span class="lux-cat-code">' + safeEsc(code) + '</span>' +
-              '<span class="lux-cat-mode">' + safeEsc(modeLabel) + '</span>' +
+              '<span class="lux-cat-code">' + escHtml_(code) + '</span>' +
+              '<span class="lux-cat-mode">' + escHtml_(modeLabel) + '</span>' +
             '</div>' +
-            '<div class="lux-cat-title" style="margin-top:12px;">' + safeEsc(title) + '</div>' +
+            '<div class="lux-cat-title" style="margin-top:12px;">' + escHtml_(title) + '</div>' +
             '<div class="lux-cat-stats" style="margin-top:12px;">' +
               '<div class="lux-cat-stat"><b>' + teamCount + '</b><span>ทีมสมัคร</span></div>' +
               '<div class="lux-cat-stat"><b>' + doneCount + '/' + total + '</b><span>แข่งแล้ว</span></div>' +
@@ -1285,7 +1290,7 @@ async createMatchesBulk(list, clrCat) {
           '<div>' +
             '<div class="lux-cat-meter"><i style="width:' + pct + '%;"></i></div>' +
             '<div class="lux-cat-foot" style="margin-top:12px;">' +
-              '<span class="lux-cat-pill' + (isDoneAll ? '' : ' is-wait') + '">' + safeEsc(badgeTxt) + '</span>' +
+              '<span class="lux-cat-pill' + (isDoneAll ? '' : ' is-wait') + '">' + escHtml_(badgeTxt) + '</span>' +
               '<span class="lux-cat-arrow">→</span>' +
             '</div>' +
           '</div>' +
@@ -1323,6 +1328,11 @@ async createMatchesBulk(list, clrCat) {
     }
   });
 /* ---------- 7. Step 2: Schedule Block Reorder & Live Preview Modal ---------- */
+  let sboBlocks_ = [];
+  let sboExpanded_ = {};
+  let sboDragIdx_ = -1;
+  let sboStage_ = 'GROUP';
+
   function installBlockOrderModal_() {
     if (!document.getElementById('smBlockOrderStyles')) {
       const st = document.createElement('style');
@@ -1369,7 +1379,7 @@ async createMatchesBulk(list, clrCat) {
           '</div>' +
           '<div class="sbo-body" id="sboModalBody"></div>' +
           '<div class="sbo-foot">' +
-            '<button type="button" class="btn btn-outline btn-sm" onclick="smAutoSortBlocksPreview()">⚡ จัดสลับอัตโนมัติ (ตามกฎ 16 ทีม)</button>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="smAutoSortBlocksPreview()">⚡ จัดคิวอัตโนมัติ</button>' +
             '<div style="display:flex;gap:8px;">' +
               '<button type="button" class="btn btn-outline btn-sm" onclick="smCloseBlockOrderModal()">ยกเลิก</button>' +
               '<button type="button" id="sboSaveBtn" class="btn btn-gold btn-sm" onclick="smSaveBlockOrderToSupabase()">💾 บันทึกลำดับคิวและเวลา</button>' +
@@ -1382,7 +1392,6 @@ async createMatchesBulk(list, clrCat) {
       document.body.appendChild(wrap);
     }
 
-    // แทรกปุ่ม "🗂️ จัดลำดับบล็อก" ในแถบปุ่มหน้าตารางแข่งขัน
     const schedPage = document.getElementById('schedulePage');
     if (schedPage && !document.getElementById('btnOpenBlockOrderModal')) {
       const genBtn = schedPage.querySelector('button[onclick*="smOpenGroupGenModal"]');
@@ -1398,106 +1407,6 @@ async createMatchesBulk(list, clrCat) {
       }
     }
   }
-
-  let sboBlocks_ = [];
-  let sboExpanded_ = {};
-  let sboDragIdx_ = -1;
-
-
-  
-  function sboRenderModal_() {
-    const body = document.getElementById('sboModalBody');
-    if (!body) return;
-    if (!sboBlocks_.length) {
-      if (sboStage_ === 'KNOCKOUT') {
-        body.innerHTML =
-          '<div style="text-align:center;padding:28px;color:#475569;font-weight:700;line-height:1.6;">' +
-            '<div style="font-size:1.5rem;margin-bottom:6px;">🏆</div>' +
-            'ยังไม่มีสายการแข่งขันรอบน็อคเอาท์ จึงยังไม่สามารถจัดตารางน็อคเอาท์ได้<br>' +
-            '<span style="font-size:0.8rem;color:#64748b;font-weight:600;">กรุณาสร้างสายการแข่งขัน (Bracket) ให้เรียบร้อยก่อน</span><br>' +
-            '<button type="button" class="btn btn-gold btn-sm" style="margin-top:12px;" onclick="smCloseBlockOrderModal(); if(typeof navigateTo===\'function\') navigateTo(\'bracketPage\');">🏆 ไปหน้าสายการแข่งขัน Bracket →</button>' +
-          '</div>';
-      } else {
-        body.innerHTML = '<div style="text-align:center;padding:28px;color:#64748b;font-weight:700;">ยังไม่มีแมตช์รอบแบ่งกลุ่มที่รอแข่งขัน (กรุณากด "สร้างโปรแกรมรอบกลุ่ม" ก่อน)</div>';
-      }
-      return;
-    }
-const warnings = sboRecalcPreview_();
-    const safeEsc = escHtml_;
-    let html = '';
-
-    if (warnings.length) {
-      html += '<div class="sbo-warn">' + warnings.map(safeEsc).join('<br>') + '</div>';
-    }
-
-    html += sboBlocks_.map(function(b, idx) {
-      const firstM = b.matches[0];
-      const lastM = b.matches[b.matches.length - 1];
-      const qRange = firstM && lastM ? ('คิว ' + firstM._previewQueue + '–' + lastM._previewQueue) : '-';
-      const tRange = firstM && lastM
-        ? (firstM._previewTime === lastM._previewTime ? (firstM._previewTime + ' น.') : (firstM._previewTime + ' – ' + lastM._previewTime + ' น.'))
-        : '-';
-      const isOpen = !!sboExpanded_[b.id];
-
-      const rowsHtml = b.matches.map(function(m) {
-        return '<div class="sbo-mrow">' +
-          '<b style="color:#0f172a;">คิว ' + m._previewQueue + '</b>' +
-          '<span style="color:#1d4ed8;font-weight:700;">' + safeEsc(m._previewTime) + '</span>' +
-          '<span class="sbo-mgrp" style="color:#64748b;">' + (sboStage_ === 'KNOCKOUT' ? safeEsc(b.roundLabel || '-') : ('กลุ่ม ' + safeEsc(String(m.groupCode || '-').replace(/^G/i, '')))) + '</span>' +
-          '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + safeEsc(m.teamA) + ' <b>VS</b> ' + safeEsc(m.teamB) + '</span>' +
-        '</div>';
-      }).join('');
-
-      return '<div class="sbo-card" draggable="true" data-idx="' + idx + '">' +
-        '<div class="sbo-card-top">' +
-          '<div class="sbo-left">' +
-            '<span class="sbo-drag" title="ลากเพื่อย้ายบล็อก">⋮⋮</span>' +
-            '<span class="sbo-badge">' + safeEsc(b.catCode) + ' • ' + safeEsc(b.roundLabel || ('นัด ' + b.roundNo)) + '</span>' +
-            '<div>' +
-              '<div class="sbo-title">' + safeEsc(qRange) + ' &nbsp;|&nbsp; เวลา ' + safeEsc(tRange) + '</div>' +
-              '<div class="sbo-meta">' + b.matches.length + ' คู่ • ' + b.totalTeams + ' ทีม' + (b.isSmallCat ? ' (ทีมน้อย ≤16)' : ' (ทีมมาก >16)') + '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="sbo-btns">' +
-            '<button type="button" class="sbo-btn" onclick="smMoveBlockPreview(' + idx + ', -1)" ' + (idx === 0 ? 'disabled' : '') + '>↑ ขึ้น</button>' +
-            '<button type="button" class="sbo-btn" onclick="smMoveBlockPreview(' + idx + ', 1)" ' + (idx === sboBlocks_.length - 1 ? 'disabled' : '') + '>↓ ลง</button>' +
-                     '<button type="button" class="sbo-btn" data-toggle="' + idx + '">' + (isOpen ? '▲ ซ่อนคู่' : '▼ ดูคู่ (' + b.matches.length + ')') + '</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="sbo-detail' + (isOpen ? ' open' : '') + '">' + rowsHtml + '</div>' +
-      '</div>';
-    }).join('');
-
-    body.innerHTML = html;
-    body.querySelectorAll('[data-toggle]').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        window.smToggleBlockDetail(sboBlocks_[Number(btn.dataset.toggle)].id);
-      });
-    });
-    // ผูก Drag & Drop
-    body.querySelectorAll('.sbo-card').forEach(function(card) {
-      card.addEventListener('dragstart', function() {
-        sboDragIdx_ = Number(card.getAttribute('data-idx'));
-        card.classList.add('dragging');
-      });
-      card.addEventListener('dragend', function() {
-        card.classList.remove('dragging');
-        sboDragIdx_ = -1;
-      });
-      card.addEventListener('dragover', function(e) { e.preventDefault(); });
-      card.addEventListener('drop', function(e) {
-        e.preventDefault();
-        const toIdx = Number(card.getAttribute('data-idx'));
-        if (sboDragIdx_ >= 0 && toIdx >= 0 && sboDragIdx_ !== toIdx) {
-          const moved = sboBlocks_.splice(sboDragIdx_, 1)[0];
-          sboBlocks_.splice(toIdx, 0, moved);
-          sboRenderModal_();
-        }
-      });
-    });
-  }
-
- let sboStage_ = 'GROUP';
 
   function sboRecalcPreview_() {
     const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
@@ -1522,11 +1431,13 @@ const warnings = sboRecalcPreview_();
         });
       });
     });
+
+    const base = queueBase_(sboStage_, function(m) {
+      return m.stage === sboStage_ && m.status === 'Scheduled';
+    });
     const timed = assignEstimatedTimes_(flat, cfg, dayNo);
     timed.forEach(function(t) {
-            t._ref._previewQueue = queueBase_(sboStage_, function(m) {
-        return m.stage === sboStage_ && m.status === 'Scheduled';
-      }) + t.queue_order;
+      t._ref._previewQueue = base + t.queue_order;
       t._ref._previewTime = String(t.scheduled_time || '').slice(0, 5);
     });
 
@@ -1548,6 +1459,116 @@ const warnings = sboRecalcPreview_();
       });
     }
     return warnings;
+  }
+
+  function sboRenderModal_() {
+    const body = document.getElementById('sboModalBody');
+    if (!body) return;
+
+    const switcherHtml =
+      '<div style="display:flex;gap:8px;margin-bottom:4px;">' +
+        '<button type="button" class="sbo-btn" data-sbo-stage="GROUP" style="' + (sboStage_ === 'GROUP' ? 'background:#0f172a;color:#fbbf24;border-color:#0f172a;' : '') + '">📋 รอบแบ่งกลุ่ม</button>' +
+        '<button type="button" class="sbo-btn" data-sbo-stage="KNOCKOUT" style="' + (sboStage_ === 'KNOCKOUT' ? 'background:#0f172a;color:#fbbf24;border-color:#0f172a;' : '') + '">🏆 รอบน็อคเอาท์</button>' +
+      '</div>';
+
+    if (!sboBlocks_.length) {
+      if (sboStage_ === 'KNOCKOUT') {
+        body.innerHTML = switcherHtml +
+          '<div style="text-align:center;padding:28px;color:#475569;font-weight:700;line-height:1.6;">' +
+            '<div style="font-size:1.5rem;margin-bottom:6px;">🏆</div>' +
+            'ยังไม่มีสายการแข่งขันรอบน็อคเอาท์ จึงยังไม่สามารถจัดตารางน็อคเอาท์ได้<br>' +
+            '<span style="font-size:0.8rem;color:#64748b;font-weight:600;">กรุณาสร้างสายการแข่งขัน (Bracket) ให้เรียบร้อยก่อน</span><br>' +
+            '<button type="button" class="btn btn-gold btn-sm" style="margin-top:12px;" onclick="smCloseBlockOrderModal(); if(typeof navigateTo===\'function\') navigateTo(\'bracketPage\');">🏆 ไปหน้าสายการแข่งขัน Bracket →</button>' +
+          '</div>';
+      } else {
+        body.innerHTML = switcherHtml + '<div style="text-align:center;padding:28px;color:#64748b;font-weight:700;">ยังไม่มีแมตช์รอบแบ่งกลุ่มที่รอแข่งขัน (กรุณากด "สร้างโปรแกรมรอบกลุ่ม" ก่อน)</div>';
+      }
+      body.querySelectorAll('[data-sbo-stage]').forEach(function(btn) {
+        btn.addEventListener('click', function() { window.smOpenBlockOrderModal(btn.getAttribute('data-sbo-stage')); });
+      });
+      return;
+    }
+
+    const warnings = sboRecalcPreview_();
+    let html = switcherHtml;
+
+    if (warnings.length) {
+      html += '<div class="sbo-warn">' + warnings.map(escHtml_).join('<br>') + '</div>';
+    }
+
+    html += sboBlocks_.map(function(b, idx) {
+      const firstM = b.matches[0];
+      const lastM = b.matches[b.matches.length - 1];
+      const qRange = firstM && lastM ? ('คิว ' + firstM._previewQueue + '–' + lastM._previewQueue) : '-';
+      const tRange = firstM && lastM
+        ? (firstM._previewTime === lastM._previewTime ? (firstM._previewTime + ' น.') : (firstM._previewTime + ' – ' + lastM._previewTime + ' น.'))
+        : '-';
+      const isOpen = !!sboExpanded_[b.id];
+
+      const rowsHtml = b.matches.map(function(m) {
+        return '<div class="sbo-mrow">' +
+          '<b style="color:#0f172a;">คิว ' + m._previewQueue + '</b>' +
+          '<span style="color:#1d4ed8;font-weight:700;">' + escHtml_(m._previewTime) + '</span>' +
+          '<span class="sbo-mgrp" style="color:#64748b;">' + (sboStage_ === 'KNOCKOUT' ? escHtml_(b.roundLabel || '-') : ('กลุ่ม ' + escHtml_(String(m.groupCode || '-').replace(/^G/i, '')))) + '</span>' +
+          '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml_(m.teamA) + ' <b>VS</b> ' + escHtml_(m.teamB) + '</span>' +
+        '</div>';
+      }).join('');
+
+      return '<div class="sbo-card" draggable="true" data-idx="' + idx + '">' +
+        '<div class="sbo-card-top">' +
+          '<div class="sbo-left">' +
+            '<span class="sbo-drag" title="ลากเพื่อย้ายบล็อก">⋮⋮</span>' +
+            '<span class="sbo-badge">' + escHtml_(b.catCode) + ' • ' + escHtml_(b.roundLabel || ('นัด ' + b.roundNo)) + '</span>' +
+            '<div>' +
+              '<div class="sbo-title">' + escHtml_(qRange) + ' &nbsp;|&nbsp; เวลา ' + escHtml_(tRange) + '</div>' +
+              '<div class="sbo-meta">' + b.matches.length + ' คู่ • ' + b.totalTeams + ' ทีม' + (b.isSmallCat ? ' (ทีมน้อย ≤16)' : ' (ทีมมาก >16)') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sbo-btns">' +
+            '<button type="button" class="sbo-btn" data-move="-1" data-idx="' + idx + '" ' + (idx === 0 ? 'disabled' : '') + '>↑ ขึ้น</button>' +
+            '<button type="button" class="sbo-btn" data-move="1" data-idx="' + idx + '" ' + (idx === sboBlocks_.length - 1 ? 'disabled' : '') + '>↓ ลง</button>' +
+            '<button type="button" class="sbo-btn" data-toggle="' + idx + '">' + (isOpen ? '▲ ซ่อนคู่' : '▼ ดูคู่ (' + b.matches.length + ')') + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sbo-detail' + (isOpen ? ' open' : '') + '">' + rowsHtml + '</div>' +
+      '</div>';
+    }).join('');
+
+    body.innerHTML = html;
+
+    body.querySelectorAll('[data-sbo-stage]').forEach(function(btn) {
+      btn.addEventListener('click', function() { window.smOpenBlockOrderModal(btn.getAttribute('data-sbo-stage')); });
+    });
+    body.querySelectorAll('[data-move]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        window.smMoveBlockPreview(Number(btn.getAttribute('data-idx')), Number(btn.getAttribute('data-move')));
+      });
+    });
+    body.querySelectorAll('[data-toggle]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        window.smToggleBlockDetail(sboBlocks_[Number(btn.dataset.toggle)].id);
+      });
+    });
+    body.querySelectorAll('.sbo-card').forEach(function(card) {
+      card.addEventListener('dragstart', function() {
+        sboDragIdx_ = Number(card.getAttribute('data-idx'));
+        card.classList.add('dragging');
+      });
+      card.addEventListener('dragend', function() {
+        card.classList.remove('dragging');
+        sboDragIdx_ = -1;
+      });
+      card.addEventListener('dragover', function(e) { e.preventDefault(); });
+      card.addEventListener('drop', function(e) {
+        e.preventDefault();
+        const toIdx = Number(card.getAttribute('data-idx'));
+        if (sboDragIdx_ >= 0 && toIdx >= 0 && sboDragIdx_ !== toIdx) {
+          const moved = sboBlocks_.splice(sboDragIdx_, 1)[0];
+          sboBlocks_.splice(toIdx, 0, moved);
+          sboRenderModal_();
+        }
+      });
+    });
   }
 
   window.smOpenBlockOrderModal = function(stageOpt) {
@@ -1585,21 +1606,11 @@ const warnings = sboRecalcPreview_();
     sboExpanded_ = {};
     sboRenderModal_();
 
-    // เพิ่มปุ่มสลับโหมด รอบแบ่งกลุ่ม / รอบน็อคเอาท์ ไว้บนสุดของ modal
-    const body = document.getElementById('sboModalBody');
-    if (body) {
-      const sw = document.createElement('div');
-      sw.style.cssText = 'display:flex;gap:8px;margin-bottom:4px;';
-      sw.innerHTML =
-        '<button type="button" class="sbo-btn" style="' + (sboStage_ === 'GROUP' ? 'background:#0f172a;color:#fbbf24;border-color:#0f172a;' : '') + '" onclick="smOpenBlockOrderModal(\'GROUP\')">📋 รอบแบ่งกลุ่ม</button>' +
-        '<button type="button" class="sbo-btn" style="' + (sboStage_ === 'KNOCKOUT' ? 'background:#0f172a;color:#fbbf24;border-color:#0f172a;' : '') + '" onclick="smOpenBlockOrderModal(\'KNOCKOUT\')">🏆 รอบน็อคเอาท์</button>';
-      body.insertBefore(sw, body.firstChild);
-    }
-
     const modal = document.getElementById('smBlockOrderModal');
     if (modal) modal.classList.add('open');
   };
-window.smCloseBlockOrderModal = function() {
+
+  window.smCloseBlockOrderModal = function() {
     const modal = document.getElementById('smBlockOrderModal');
     if (modal) modal.classList.remove('open');
   };
@@ -1623,7 +1634,7 @@ window.smCloseBlockOrderModal = function() {
     sboRenderModal_();
   };
 
- window.smSaveBlockOrderToSupabase = async function() {
+  window.smSaveBlockOrderToSupabase = async function() {
     const btn = document.getElementById('sboSaveBtn');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...'; }
     try {
@@ -1632,7 +1643,6 @@ window.smCloseBlockOrderModal = function() {
       const avgMins = Math.max(5, Number(cfg.avgMatchMinutes || 20));
       sboRecalcPreview_();
 
-      // เก็บเลขคิวใหม่ของทุก matchId ไว้ใช้อัปเดตชื่อชั่วคราว "ผู้ชนะคิว XX" สำหรับรอบ KO
       const newQueueByCode = {};
       sboBlocks_.forEach(function(b) {
         b.matches.forEach(function(m) {
@@ -1650,8 +1660,7 @@ window.smCloseBlockOrderModal = function() {
           };
 
           if (sboStage_ === 'KNOCKOUT') {
-            let stObj = {};
-            try { stObj = typeof m.liveJson === 'string' ? JSON.parse(m.liveJson || '{}') : (m.liveJson || {}); } catch (e) {}
+            const stObj = safeParseState_(m.liveJson);
             let changedPh = false;
             ['A', 'B'].forEach(function(side) {
               const src = stObj['src' + side] || m['team' + side] || '';
@@ -1669,7 +1678,7 @@ window.smCloseBlockOrderModal = function() {
         });
       });
 
-            const results = await Promise.all(tasks);
+      const results = await Promise.all(tasks);
       const failed = results.find(function(r) { return r.error; });
       if (failed) throw failed.error;
       await refreshAndReturn_();
@@ -1683,22 +1692,22 @@ window.smCloseBlockOrderModal = function() {
       if (btn) { btn.disabled = false; btn.textContent = '💾 บันทึกลำดับคิวและเวลา'; }
     }
   };
-window.addEventListener('DOMContentLoaded', function() {
+
+  window.addEventListener('DOMContentLoaded', function() {
     setTimeout(installBlockOrderModal_, 150);
   });
-/* ---------- 8. Step 3: Rest Countdown Badge, Tight-Schedule Warning & Modern UI ---------- */
+
+  /* ---------- 8. Step 3: Rest Countdown Badge, Tight-Schedule Warning & Modern UI ---------- */
   function installStep3RestAndUi_() {
     if (!document.getElementById('smStep3Styles')) {
       const st = document.createElement('style');
       st.id = 'smStep3Styles';
       st.textContent =
-        /* 1) ปรับโฉมหน้าตาตารางแข่ง (Navy / Gold / Light + iPad Friendly) */
         '#schedulePage{background:#f8fafc;}' +
         '#schedulePage .match-card-tl{border-radius:16px !important;border-width:1.5px !important;box-shadow:0 4px 14px rgba(15,23,42,0.06) !important;transition:transform 0.15s ease,box-shadow 0.15s ease;}' +
         '#schedulePage .match-card-tl:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,0.10) !important;}' +
         '#schedulePage .btn, #schedulePage select{min-height:36px;border-radius:10px;font-size:0.84rem;}' +
         '#schedulePage .btn-gold, #schedulePage .btn-primary{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%) !important;color:#0f172a !important;border:none !important;font-weight:800 !important;}' +
-        /* 2) สีประจำตัวแต่ละประเภท (0=ฟ้า, 1=ม่วง, 2=เขียว, 3=ชมพู) */
         '.match-card-tl[data-cat-color="0"]{border-left:5px solid #2563eb !important;}' +
         '.match-card-tl[data-cat-color="1"]{border-left:5px solid #7c3aed !important;}' +
         '.match-card-tl[data-cat-color="2"]{border-left:5px solid #059669 !important;}' +
@@ -1707,10 +1716,8 @@ window.addEventListener('DOMContentLoaded', function() {
         '.sm-cat-pill-1{background:#ede9fe !important;color:#6d28d9 !important;border:1px solid #c4b5fd !important;}' +
         '.sm-cat-pill-2{background:#d1fae5 !important;color:#047857 !important;border:1px solid #6ee7b7 !important;}' +
         '.sm-cat-pill-3{background:#fce7f3 !important;color:#be185d !important;border:1px solid #f9a8d4 !important;}' +
-        /* 3) ป้ายพัก 10 นาที & ป้ายเตือนอาจพักไม่ครบ */
         '.sm-rest-badge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:0.72rem;font-weight:800;white-space:nowrap;vertical-align:middle;}' +
         '.sm-tight-warn{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff7ed;color:#c2410c;border:1px solid #fb923c;font-size:0.72rem;font-weight:800;white-space:nowrap;}' +
-        /* 4) แก้ช่องวันที่และเวลาในหน้าตั้งค่าไม่ให้ล้นหรือถูกตัด */
         'input[type="date"]{min-width:142px !important;padding:6px 8px !important;font-size:0.84rem !important;}' +
         'input[type="time"]{min-width:128px !important;padding:6px 8px !important;font-size:0.84rem !important;}';
       document.head.appendChild(st);
@@ -1756,11 +1763,10 @@ window.addEventListener('DOMContentLoaded', function() {
   function computePlayerRestAndTightMaps_() {
     recordFinishedMatchesLocal_();
     const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
-    const restMins = Math.max(0, Number(cfg.restMinutes ?? 10));
+    const restMins = Math.max(0, Number(cfg.restMinutes ?? DEFAULT_REST_MINS_));
     const avgMins = Math.max(5, Number(cfg.avgMatchMinutes || 20));
     const now = Date.now();
 
-    // 1) แผนที่เวลาพักที่เหลือของนักกีฬาแต่ละคน (นาที)
     const restLeftByPlayer = {};
     if (restMins > 0) {
       (DB.matches || []).forEach(function(m) {
@@ -1780,7 +1786,6 @@ window.addEventListener('DOMContentLoaded', function() {
       });
     }
 
-    // 2) แผนที่แมตช์ที่ผู้เล่นมีคิวในช่วงเวลาติดกัน (อาจพักไม่ครบ)
     const tightMatchIds = {};
     const sched = (DB.matches || []).filter(function(m) {
       return m.status === 'Scheduled' && m.time && m.time !== '-';
@@ -1822,15 +1827,12 @@ window.addEventListener('DOMContentLoaded', function() {
       const m = findMatchByCode_(mHit[1]);
       if (!m) return;
 
-      // 1) ใส่สีประจำตัวประเภท (0..3)
       const catCode = String(m.category || '').toUpperCase();
       const cIdx = Math.max(0, catOrder.indexOf(catCode)) % 4;
       card.setAttribute('data-cat-color', String(cIdx));
 
-      // ลบป้ายเก่าของ Step 3 ก่อนวาดใหม่กันซ้ำ
       card.querySelectorAll('.sm-rest-badge, .sm-tight-warn').forEach(function(el) { el.remove(); });
 
-      // 2) แสดงป้าย "⚠️ อาจพักไม่ครบ" บนการ์ดที่คิวติดกัน (เฉพาะคู่ที่ยังไม่จบ)
       if (m.status === 'Scheduled' && maps.tightMatchIds[m.matchId]) {
         const headRow = card.querySelector('.mc-top, .mc-head, .match-card-head') || card.firstElementChild;
         if (headRow) {
@@ -1841,7 +1843,6 @@ window.addEventListener('DOMContentLoaded', function() {
         }
       }
 
-      // 3) แสดงป้าย "⏱ พัก เหลือ __ นาที" หลังชื่อนักกีฬา (เฉพาะคู่ที่ยังไม่จบ)
       if (m.status !== 'Finished') {
         const players = normPlayerNames_(m.teamA).concat(normPlayerNames_(m.teamB));
         const resting = players.filter(function(p) { return maps.restLeftByPlayer[p] > 0; });
@@ -1876,22 +1877,22 @@ window.addEventListener('DOMContentLoaded', function() {
         setTimeout(decorateScheduleCardsStep3_, 40);
       }).observe(tlWrap, { childList: true });
     }
-    // อัปเดตเวลานับถอยหลังป้ายพักอัตโนมัติทุก 30 วินาที
     setInterval(decorateScheduleCardsStep3_, 30000);
   });
-/* ---------- 9. Step A: Split Day Settings & Rules Modals + Navy & Gold Toolbar ---------- */
+
+  /* ---------- 9. Step A: Split Day Settings & Rules Modals + Navy & Gold Toolbar ---------- */
+  let smaDraftDays_ = [];
+
   function installStepASplitSettingsUi_() {
     if (!document.getElementById('smStepAStyles')) {
       const st = document.createElement('style');
       st.id = 'smStepAStyles';
       st.textContent =
-        /* ธีมแถบปุ่มหน้าตารางแข่งขัน (Navy & Gold, iPad Friendly) */
         '.sm-nav-bar-styled{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}' +
         '#schedulePage .sm-btn-navy{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%) !important;color:#ffffff !important;border:none !important;font-weight:800 !important;min-height:38px;padding:0 14px;border-radius:10px;box-shadow:0 3px 10px rgba(15,23,42,0.18);}' +
         '#schedulePage .sm-btn-gold{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%) !important;color:#0f172a !important;border:none !important;font-weight:800 !important;min-height:38px;padding:0 14px;border-radius:10px;box-shadow:0 3px 10px rgba(245,158,11,0.22);}' +
         '#schedulePage .sm-btn-outline{background:#ffffff !important;color:#0f172a !important;border:1.5px solid #cbd5e1 !important;font-weight:700 !important;min-height:38px;padding:0 13px;border-radius:10px;}' +
         '#schedulePage .sm-btn-outline:hover{background:#f1f5f9 !important;border-color:#1e3a8a !important;}' +
-        /* หน้าต่างตั้งค่าแบบแยก (Navy & Gold Modal) */
         '.sma-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(4px);z-index:10010;display:none;align-items:center;justify-content:center;padding:14px;}' +
         '.sma-backdrop.open{display:flex;}' +
         '.sma-modal{background:#f8fafc;width:100%;max-width:740px;max-height:90vh;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,0.34);display:flex;flex-direction:column;overflow:hidden;border:1px solid #cbd5e1;}' +
@@ -1909,12 +1910,12 @@ window.addEventListener('DOMContentLoaded', function() {
       document.head.appendChild(st);
     }
 
-    // 1) ปรับปุ่มบนหน้าตารางแข่งขัน: แยก "📅 ตั้งค่าวันแข่ง" และ "🏸 กติกาการแข่ง" + จัดธีม Navy & Gold
     const schedPage = document.getElementById('schedulePage');
     if (schedPage) {
-      const cfgBtn = schedPage.querySelector('button[onclick*="smOpenScheduleConfigModal"], button[onclick*="Config"]');
+      const cfgBtn = schedPage.querySelector('#btnOpenDaySettingsModal, button[onclick*="smOpenScheduleConfigModal"], button[onclick*="Config"]');
       if (cfgBtn && !cfgBtn.dataset.stepAPatched) {
         cfgBtn.dataset.stepAPatched = '1';
+        cfgBtn.id = 'btnOpenDaySettingsModal';
         cfgBtn.textContent = '📅 ตั้งค่าวันแข่ง';
         cfgBtn.className = 'btn btn-sm sm-btn-outline';
         cfgBtn.removeAttribute('onclick');
@@ -1933,7 +1934,6 @@ window.addEventListener('DOMContentLoaded', function() {
         if (cfgBtn.parentNode) cfgBtn.parentNode.classList.add('sm-nav-bar-styled');
       }
 
-      // ปรับสีปุ่มหลักให้เข้าธีม Navy & Gold
       const grpBtn = schedPage.querySelector('button[onclick*="smOpenGroupGenModal"]');
       if (grpBtn) grpBtn.className = 'btn btn-sm sm-btn-navy';
       const koBtn = schedPage.querySelector('button[onclick*="smOpenKnockoutGenModal"], button[onclick*="Knockout"]');
@@ -1942,11 +1942,6 @@ window.addEventListener('DOMContentLoaded', function() {
       if (blkBtn) blkBtn.className = 'btn btn-sm sm-btn-outline';
     }
 
-    // เปลี่ยนข้อความปุ่มจัดอัตโนมัติในหน้าต่างจัดลำดับบล็อกให้กระชับขึ้น
-    const autoBtn = document.querySelector('#smBlockOrderModal button[onclick*="smAutoSortBlocksPreview"]');
-    if (autoBtn) autoBtn.textContent = '⚡ จัดคิวอัตโนมัติ';
-
-    // 2) สร้าง Modal: 📅 ตั้งค่าวันแข่ง
     if (!document.getElementById('smDaySettingsModal')) {
       const m1 = document.createElement('div');
       m1.id = 'smDaySettingsModal';
@@ -1970,7 +1965,6 @@ window.addEventListener('DOMContentLoaded', function() {
       document.body.appendChild(m1);
     }
 
-    // 3) สร้าง Modal: 🏸 กติกาการแข่ง
     if (!document.getElementById('smRulesSettingsModal')) {
       const m2 = document.createElement('div');
       m2.id = 'smRulesSettingsModal';
@@ -1995,16 +1989,13 @@ window.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  let smaDraftDays_ = [];
-
   function renderDayRowsHtml_() {
-    const safeEsc = escHtml_;
     return smaDraftDays_.map(function(d, i) {
       return '<div class="sma-day-row" data-didx="' + i + '">' +
         '<input type="number" min="1" class="sma-d-no" value="' + Number(d.dayNo || (i + 1)) + '">' +
-        '<input type="date" class="sma-d-date" value="' + safeEsc(d.date || '') + '">' +
-        '<input type="time" class="sma-d-time" value="' + safeEsc(d.startTime || '09:00') + '">' +
-        '<input type="text" class="sma-d-label" value="' + safeEsc(d.label || '') + '" placeholder="ชื่อวันแข่งขัน">' +
+        '<input type="date" class="sma-d-date" value="' + escHtml_(d.date || '') + '">' +
+        '<input type="time" class="sma-d-time" value="' + escHtml_(d.startTime || '09:00') + '">' +
+        '<input type="text" class="sma-d-label" value="' + escHtml_(d.label || '') + '" placeholder="ชื่อวันแข่งขัน">' +
         '<select class="sma-d-stage">' +
           '<option value="GROUP"' + (d.stage === 'GROUP' ? ' selected' : '') + '>รอบกลุ่ม</option>' +
           '<option value="KNOCKOUT"' + (d.stage === 'KNOCKOUT' ? ' selected' : '') + '>น็อกเอาต์</option>' +
@@ -2057,7 +2048,7 @@ window.addEventListener('DOMContentLoaded', function() {
           '<div class="sma-grid3">' +
             '<div class="sma-field"><label>จำนวนคอร์ทใช้งาน</label><input type="number" id="smaCourtsCnt" min="1" max="30" value="' + Number(cfg.activeCourtsCount || 6) + '"></div>' +
             '<div class="sma-field"><label>เฉลี่ย/แมตช์ (นาที)</label><input type="number" id="smaAvgMins" min="5" max="90" value="' + Number(cfg.avgMatchMinutes || 20) + '"></div>' +
-            '<div class="sma-field"><label>พักระหว่างแมตช์ (นาที)</label><input type="number" id="smaRestMins" min="0" max="60" value="' + Number(cfg.restMinutes ?? 10) + '"></div>' +
+            '<div class="sma-field"><label>พักระหว่างแมตช์ (นาที)</label><input type="number" id="smaRestMins" min="0" max="60" value="' + Number(cfg.restMinutes ?? DEFAULT_REST_MINS_) + '"></div>' +
           '</div>' +
         '</div>' +
         '<div class="sma-sec">' +
@@ -2087,7 +2078,8 @@ window.addEventListener('DOMContentLoaded', function() {
       const nextCfg = Object.assign({}, prev, {
         activeCourtsCount: Math.max(1, Number((document.getElementById('smaCourtsCnt') || {}).value || prev.activeCourtsCount)),
         avgMatchMinutes: Math.max(5, Number((document.getElementById('smaAvgMins') || {}).value || prev.avgMatchMinutes)),
-        restMinutes: Math.max(0, Number((document.getElementById('smaRestMins') || {}).value || prev.restMinutes)),
+        restMinutes: Math.max(0, Number((document.getElementById('smaRestMins') || {}).value ?? prev.restMinutes)),
+        pauseWindows: [],
         days: smaDraftDays_
       });
       await API.saveScheduleConfig(nextCfg);
@@ -2169,7 +2161,8 @@ window.addEventListener('DOMContentLoaded', function() {
   window.addEventListener('DOMContentLoaded', function() {
     setTimeout(installStepASplitSettingsUi_, 220);
   });
-/* ---------- 10. Step B: Embedded Auto-Order Block Preview inside Group & KO Gen Modals ---------- */
+
+  /* ---------- 10. Step B: Embedded Auto-Order Block Preview inside Group & KO Gen Modals ---------- */
   let smbGroupBlocks_ = [];
   let smbKoBlocks_ = [];
   let smbDragIdx_ = -1;
@@ -2197,8 +2190,16 @@ window.addEventListener('DOMContentLoaded', function() {
     document.head.appendChild(st);
   }
 
-  // หาปุ่มยืนยันที่อยู่ภายในหน้าต่าง Popup (position: fixed) เท่านั้น เพื่อไม่ให้ชนปุ่มบนหน้าหลัก
-  function findPopupBySubmitBtn_(btnKeywords) {
+  function findPopupBySubmitBtn_(btnKeywords, preferModalId) {
+    if (preferModalId) {
+      const m = document.getElementById(preferModalId);
+      if (m && m.offsetWidth > 0 && m.offsetHeight > 0) {
+        const card = m.querySelector('.modal-body, .sm-modal-body, .modal-content') || m;
+        const foot = card.querySelector('.modal-footer, .sm-modal-footer') || null;
+        return { card: card, foot: foot };
+      }
+    }
+
     const btns = Array.from(document.querySelectorAll('button')).filter(function(b) {
       if (b.closest('#smBlockOrderModal, #smDaySettingsModal, #smRulesSettingsModal')) return false;
       if (b.offsetWidth === 0 || b.offsetHeight === 0) return false;
@@ -2219,7 +2220,6 @@ window.addEventListener('DOMContentLoaded', function() {
       }
       if (!fixedOverlay) continue;
 
-      // ไล่ขึ้นจากปุ่มจนถึงกล่องเนื้อหาของหน้าต่าง (ลูกของ fixedOverlay หรือกล่องที่มี input/select)
       let card = btn.parentElement;
       while (card && card.parentElement && card.parentElement !== fixedOverlay) {
         if (card.querySelector('input, select')) break;
@@ -2227,7 +2227,6 @@ window.addEventListener('DOMContentLoaded', function() {
       }
       if (!card) continue;
 
-      // หาแถวปุ่มด้านล่าง (footer) ที่อยู่ใต้ card โดยตรง เพื่อแทรกกล่องจัดลำดับไว้เหนือแถวปุ่ม
       let foot = btn;
       while (foot.parentElement && foot.parentElement !== card) {
         foot = foot.parentElement;
@@ -2290,7 +2289,6 @@ window.addEventListener('DOMContentLoaded', function() {
       warnEl.innerHTML = warns.length ? ('<div class="sbo-warn" style="margin-bottom:8px;">' + warns.map(escHtml_).join('<br>') + '</div>') : '';
     }
 
-    const safeEsc = escHtml_;
     listEl.innerHTML = smbGroupBlocks_.map(function(b, idx) {
       const f = b.matches[0], l = b.matches[b.matches.length - 1];
       const qTxt = f && l ? ('คิว ' + f._q + '–' + l._q) : '-';
@@ -2298,9 +2296,9 @@ window.addEventListener('DOMContentLoaded', function() {
       return '<div class="smb-item" draggable="true" data-bidx="' + idx + '">' +
         '<div class="smb-item-left">' +
           '<span style="color:#94a3b8;font-weight:900;">⋮⋮</span>' +
-          '<span class="smb-badge">' + safeEsc(b.catCode) + ' • นัด ' + b.roundNo + '</span>' +
+          '<span class="smb-badge">' + escHtml_(b.catCode) + ' • นัด ' + b.roundNo + '</span>' +
           '<div style="min-width:0;">' +
-            '<div class="smb-info">' + safeEsc(qTxt) + ' • ' + safeEsc(tTxt) + '</div>' +
+            '<div class="smb-info">' + escHtml_(qTxt) + ' • ' + escHtml_(tTxt) + '</div>' +
             '<div class="smb-meta">' + b.matches.length + ' คู่ (' + b.totalTeams + ' ทีม)</div>' +
           '</div>' +
         '</div>' +
@@ -2338,7 +2336,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
   function injectGroupGenBlockOrder_() {
     installStepBStyles_();
-    const hit = findPopupBySubmitBtn_(['สร้างโปรแกรมรอบแบ่งกลุ่ม']);
+    const hit = findPopupBySubmitBtn_(['สร้างโปรแกรมรอบแบ่งกลุ่ม'], 'smGroupGenModal');
     if (!hit || hit.card.querySelector('#smbGroupOrderBox')) return;
 
     hit.card.style.maxHeight = '90vh';
@@ -2357,7 +2355,8 @@ window.addEventListener('DOMContentLoaded', function() {
       '</div>' +
       '<div class="smb-warn-slot"></div>' +
       '<div class="smb-list"></div>';
-    hit.card.insertBefore(box, hit.foot);
+    if (hit.foot) hit.card.insertBefore(box, hit.foot);
+    else hit.card.appendChild(box);
 
     const refresh = function() {
       const cats = getSelectedGroupCatsFromModal_(hit.card);
@@ -2379,13 +2378,12 @@ window.addEventListener('DOMContentLoaded', function() {
       listEl.innerHTML = '<div style="text-align:center;padding:14px;color:#64748b;font-size:0.8rem;font-weight:700;">เลือกรุ่นเพื่อดูลำดับรอบน็อคเอาท์</div>';
       return;
     }
-    const safeEsc = escHtml_;
     listEl.innerHTML = smbKoBlocks_.map(function(b, idx) {
       return '<div class="smb-item" draggable="true" data-kidx="' + idx + '">' +
         '<div class="smb-item-left">' +
           '<span style="color:#94a3b8;font-weight:900;">⋮⋮</span>' +
-          '<span class="smb-badge">' + safeEsc(b.catCode) + '</span>' +
-          '<div class="smb-info">' + safeEsc(b.roundName) + '</div>' +
+          '<span class="smb-badge">' + escHtml_(b.catCode) + '</span>' +
+          '<div class="smb-info">' + escHtml_(b.roundName) + '</div>' +
         '</div>' +
         '<div class="smb-acts">' +
           '<button type="button" class="smb-btn" data-mv="-1" ' + (idx === 0 ? 'disabled' : '') + '>↑</button>' +
@@ -2430,7 +2428,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
   function injectKoGenBlockOrder_() {
     installStepBStyles_();
-    const hit = findPopupBySubmitBtn_(['ยืนยันสร้างสาย KO', 'สร้างสาย KO', 'สร้างสายการแข่งขัน']);
+    const hit = findPopupBySubmitBtn_(['ยืนยันสร้างสาย KO', 'สร้างสาย KO', 'สร้างสายการแข่งขัน'], 'smKoGenModal');
     if (!hit || hit.card.querySelector('#smbKoOrderBox')) return;
 
     hit.card.style.maxHeight = '90vh';
@@ -2448,7 +2446,8 @@ window.addEventListener('DOMContentLoaded', function() {
         '<button type="button" class="smb-btn" id="smbKoAutoBtn">⚡ จัดคิวอัตโนมัติ</button>' +
       '</div>' +
       '<div class="smb-list"></div>';
-    hit.card.insertBefore(box, hit.foot);
+    if (hit.foot) hit.card.insertBefore(box, hit.foot);
+    else hit.card.appendChild(box);
 
     const refresh = function() {
       smbKoBlocks_ = buildDefaultKoBlocksForModal_(hit.card);
@@ -2485,10 +2484,10 @@ window.addEventListener('DOMContentLoaded', function() {
     return origCreateKoStepB_.apply(this, arguments);
   };
 
-  // จับทั้งจากการเปลี่ยนแปลง DOM และจากการคลิกปุ่มเปิดหน้าต่าง
   window.addEventListener('DOMContentLoaded', function() {
     const runCheck = function() {
       injectGroupGenBlockOrder_();
+      injectKoGenBlockOrder_();
     };
     let smbTimer = null;
     new MutationObserver(function() {
@@ -2501,7 +2500,8 @@ window.addEventListener('DOMContentLoaded', function() {
       setTimeout(runCheck, 400);
     });
   });
-/* ---------- 12. Fallback for legacy handleServerResponse callback ---------- */
+
+  /* ---------- 11. Fallback for legacy handleServerResponse callback ---------- */
   if (typeof window.handleServerResponse !== 'function') {
     window.handleServerResponse = function(res) {
       try {
