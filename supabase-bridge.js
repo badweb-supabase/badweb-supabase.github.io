@@ -1442,4 +1442,197 @@
   window.addEventListener('DOMContentLoaded', function() {
     setTimeout(installBlockOrderModal_, 150);
   });
+/* ---------- 8. Step 3: Rest Countdown Badge, Tight-Schedule Warning & Modern UI ---------- */
+  function installStep3RestAndUi_() {
+    if (!document.getElementById('smStep3Styles')) {
+      const st = document.createElement('style');
+      st.id = 'smStep3Styles';
+      st.textContent =
+        /* 1) ปรับโฉมหน้าตาตารางแข่ง (Navy / Gold / Light + iPad Friendly) */
+        '#schedulePage{background:#f8fafc;}' +
+        '#schedulePage .match-card-tl{border-radius:16px !important;border-width:1.5px !important;box-shadow:0 4px 14px rgba(15,23,42,0.06) !important;transition:transform 0.15s ease,box-shadow 0.15s ease;}' +
+        '#schedulePage .match-card-tl:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,0.10) !important;}' +
+        '#schedulePage .btn, #schedulePage select{min-height:36px;border-radius:10px;font-size:0.84rem;}' +
+        '#schedulePage .btn-gold, #schedulePage .btn-primary{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%) !important;color:#0f172a !important;border:none !important;font-weight:800 !important;}' +
+        /* 2) สีประจำตัวแต่ละประเภท (0=ฟ้า, 1=ม่วง, 2=เขียว, 3=ชมพู) */
+        '.match-card-tl[data-cat-color="0"]{border-left:5px solid #2563eb !important;}' +
+        '.match-card-tl[data-cat-color="1"]{border-left:5px solid #7c3aed !important;}' +
+        '.match-card-tl[data-cat-color="2"]{border-left:5px solid #059669 !important;}' +
+        '.match-card-tl[data-cat-color="3"]{border-left:5px solid #db2777 !important;}' +
+        '.sm-cat-pill-0{background:#dbeafe !important;color:#1d4ed8 !important;border:1px solid #93c5fd !important;}' +
+        '.sm-cat-pill-1{background:#ede9fe !important;color:#6d28d9 !important;border:1px solid #c4b5fd !important;}' +
+        '.sm-cat-pill-2{background:#d1fae5 !important;color:#047857 !important;border:1px solid #6ee7b7 !important;}' +
+        '.sm-cat-pill-3{background:#fce7f3 !important;color:#be185d !important;border:1px solid #f9a8d4 !important;}' +
+        /* 3) ป้ายพัก 10 นาที & ป้ายเตือนอาจพักไม่ครบ */
+        '.sm-rest-badge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-size:0.72rem;font-weight:800;white-space:nowrap;vertical-align:middle;}' +
+        '.sm-tight-warn{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#fff7ed;color:#c2410c;border:1px solid #fb923c;font-size:0.72rem;font-weight:800;white-space:nowrap;}' +
+        /* 4) แก้ช่องวันที่และเวลาในหน้าตั้งค่าไม่ให้ล้นหรือถูกตัด */
+        'input[type="date"]{min-width:142px !important;padding:6px 8px !important;font-size:0.84rem !important;}' +
+        'input[type="time"]{min-width:128px !important;padding:6px 8px !important;font-size:0.84rem !important;}';
+      document.head.appendChild(st);
+    }
+  }
+
+  function normPlayerNames_(teamStr) {
+    const clean = (typeof stripSeedBadge_ === 'function')
+      ? stripSeedBadge_(teamStr)
+      : String(teamStr || '').replace(/^\s*\[[^\]]+\]\s*/, '').trim();
+    return clean.split('/').map(function(s) {
+      return String(s || '').replace(/^\d+\.\s*/, '').trim().toLowerCase();
+    }).filter(function(s) { return s && s !== '-' && s !== 'bye' && s.indexOf('รอผู้ชนะ') === -1; });
+  }
+
+  function getMatchFinishMs_(m) {
+    const raw = m.finishedAt || m.finished_at || m.updatedAt || m.updated_at || m.certifiedAt || m.certified_at;
+    if (raw) {
+      const t = Date.parse(raw);
+      if (!isNaN(t)) return t;
+    }
+    try {
+      const store = JSON.parse(localStorage.getItem('badweb_match_fin_times') || '{}');
+      return store[m.matchId] ? Number(store[m.matchId]) : 0;
+    } catch (e) { return 0; }
+  }
+
+  function recordFinishedMatchesLocal_() {
+    try {
+      const store = JSON.parse(localStorage.getItem('badweb_match_fin_times') || '{}');
+      let changed = false;
+      (DB.matches || []).forEach(function(m) {
+        if (m.status === 'Finished' && m.matchId && !store[m.matchId]) {
+          const t = Date.parse(m.updatedAt || m.updated_at || m.certifiedAt || '') || Date.now();
+          store[m.matchId] = t;
+          changed = true;
+        }
+      });
+      if (changed) localStorage.setItem('badweb_match_fin_times', JSON.stringify(store));
+    } catch (e) {}
+  }
+
+  function computePlayerRestAndTightMaps_() {
+    recordFinishedMatchesLocal_();
+    const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
+    const restMins = Math.max(0, Number(cfg.restMinutes || 10));
+    const avgMins = Math.max(5, Number(cfg.avgMatchMinutes || 20));
+    const now = Date.now();
+
+    // 1) แผนที่เวลาพักที่เหลือของนักกีฬาแต่ละคน (นาที)
+    const restLeftByPlayer = {};
+    if (restMins > 0) {
+      (DB.matches || []).forEach(function(m) {
+        if (m.status !== 'Finished') return;
+        const finMs = getMatchFinishMs_(m);
+        if (!finMs) return;
+        const elapsedMins = (now - finMs) / 60000;
+        const left = Math.ceil(restMins - elapsedMins);
+        if (left > 0 && left <= restMins + 1) {
+          const players = normPlayerNames_(m.teamA).concat(normPlayerNames_(m.teamB));
+          players.forEach(function(p) {
+            if (!restLeftByPlayer[p] || left > restLeftByPlayer[p]) {
+              restLeftByPlayer[p] = left;
+            }
+          });
+        }
+      });
+    }
+
+    // 2) แผนที่แมตช์ที่ผู้เล่นมีคิวในช่วงเวลาติดกัน (อาจพักไม่ครบ)
+    const tightMatchIds = {};
+    const sched = (DB.matches || []).filter(function(m) {
+      return m.status === 'Scheduled' && m.time && m.time !== '-';
+    });
+    const playerSlots = {};
+    sched.forEach(function(m) {
+      const mins = toMins_(m.time);
+      const players = normPlayerNames_(m.teamA).concat(normPlayerNames_(m.teamB));
+      players.forEach(function(p) {
+        if (!playerSlots[p]) playerSlots[p] = [];
+        playerSlots[p].push({ matchId: m.matchId, mins: mins });
+      });
+    });
+    Object.keys(playerSlots).forEach(function(p) {
+      const list = playerSlots[p].sort(function(a, b) { return a.mins - b.mins; });
+      for (let i = 1; i < list.length; i++) {
+        const gap = list[i].mins - list[i - 1].mins;
+        if (gap >= 0 && gap <= avgMins) {
+          tightMatchIds[list[i].matchId] = true;
+        }
+      }
+    });
+
+    return { restLeftByPlayer: restLeftByPlayer, tightMatchIds: tightMatchIds };
+  }
+
+  function decorateScheduleCardsStep3_() {
+    const schedPage = document.getElementById('schedulePage');
+    if (!schedPage || typeof DB === 'undefined' || !DB.matches) return;
+    installStep3RestAndUi_();
+
+    const catOrder = (DB.categories || []).map(function(c) { return String(c.code || '').toUpperCase(); });
+    const maps = computePlayerRestAndTightMaps_();
+
+    schedPage.querySelectorAll('.match-card-tl').forEach(function(card) {
+      const oc = card.getAttribute('onclick') || '';
+      const mHit = oc.match(/openMatchPosterModal\('([^']+)'\)/);
+      if (!mHit) return;
+      const m = findMatchByCode_(mHit[1]);
+      if (!m) return;
+
+      // 1) ใส่สีประจำตัวประเภท (0..3)
+      const catCode = String(m.category || '').toUpperCase();
+      const cIdx = Math.max(0, catOrder.indexOf(catCode)) % 4;
+      card.setAttribute('data-cat-color', String(cIdx));
+
+      // ลบป้ายเก่าของ Step 3 ก่อนวาดใหม่กันซ้ำ
+      card.querySelectorAll('.sm-rest-badge, .sm-tight-warn').forEach(function(el) { el.remove(); });
+
+      // 2) แสดงป้าย "⚠️ อาจพักไม่ครบ" บนการ์ดที่คิวติดกัน (เฉพาะคู่ที่ยังไม่จบ)
+      if (m.status === 'Scheduled' && maps.tightMatchIds[m.matchId]) {
+        const headRow = card.querySelector('.mc-top, .mc-head, .match-card-head') || card.firstElementChild;
+        if (headRow) {
+          const w = document.createElement('span');
+          w.className = 'sm-tight-warn';
+          w.textContent = '⚠️ อาจพักไม่ครบ';
+          headRow.appendChild(w);
+        }
+      }
+
+      // 3) แสดงป้าย "⏱ พัก เหลือ __ นาที" หลังชื่อนักกีฬา (เฉพาะคู่ที่ยังไม่จบ)
+      if (m.status !== 'Finished') {
+        const players = normPlayerNames_(m.teamA).concat(normPlayerNames_(m.teamB));
+        const resting = players.filter(function(p) { return maps.restLeftByPlayer[p] > 0; });
+        if (resting.length) {
+          card.querySelectorAll('.tm-row, .mc-team-score-row, div, span').forEach(function(el) {
+            if (el.children.length > 2) return;
+            const txt = String(el.textContent || '').trim().toLowerCase();
+            if (!txt || txt.length > 60) return;
+            for (let i = 0; i < resting.length; i++) {
+              const pName = resting[i];
+              if (txt.indexOf(pName) !== -1 && !el.querySelector('.sm-rest-badge')) {
+                const b = document.createElement('span');
+                b.className = 'sm-rest-badge';
+                b.textContent = '⏱ พัก เหลือ ' + maps.restLeftByPlayer[pName] + ' นาที';
+                el.appendChild(b);
+                break;
+              }
+            }
+          });
+        }
+      }
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    installStep3RestAndUi_();
+    setTimeout(decorateScheduleCardsStep3_, 300);
+
+    const tlWrap = document.getElementById('scheduleTimelineWrap');
+    if (tlWrap) {
+      new MutationObserver(function() {
+        setTimeout(decorateScheduleCardsStep3_, 40);
+      }).observe(tlWrap, { childList: true });
+    }
+    // อัปเดตเวลานับถอยหลังป้ายพักอัตโนมัติทุก 30 วินาที
+    setInterval(decorateScheduleCardsStep3_, 30000);
+  });
 })();
