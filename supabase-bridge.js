@@ -3564,4 +3564,156 @@
       window.renderAllViews._dashHooked = true;
     }
   });
+/* ---------- 15. Signature Settings Page Redesign + Hide Redundant Rules Box ---------- */
+  function installSignatureSettingsStyles_() {
+    if (document.getElementById('smSigSettingsStyles')) return;
+    const st = document.createElement('style');
+    st.id = 'smSigSettingsStyles';
+    st.textContent =
+      /* ซ่อนกล่องตั้งค่ากติกาขวาล่างที่ซ้ำซ้อน */
+      '#settingsPage .sm-hide-dup-rules{display:none !important;}' +
+
+      /* Signature Hero Header ของหน้าตั้งค่า */
+      '#settingsPage .page-header{background:linear-gradient(135deg,#0b1324 0%,#172554 62%,#0f172a 100%);border:1.5px solid #1e293b;border-radius:18px;padding:18px 22px;margin-bottom:18px;color:#ffffff;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(2,6,23,0.16);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}' +
+      '#settingsPage .page-header::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent 56px,rgba(255,255,255,0.03) 56px,rgba(255,255,255,0.03) 57px),radial-gradient(circle at 88% 20%,rgba(250,204,21,0.16),transparent 42%),radial-gradient(circle at 12% 90%,rgba(16,185,129,0.16),transparent 40%);pointer-events:none;}' +
+      '#settingsPage .page-header > div{position:relative;z-index:1;}' +
+      '#settingsPage .page-title{color:#ffffff !important;font-size:1.22rem !important;font-weight:900 !important;letter-spacing:0.2px;}' +
+      '#settingsPage .page-desc{color:#cbd5e1 !important;font-size:0.82rem !important;margin-top:4px !important;}' +
+      '.sm-sig-pills{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1;}' +
+      '.sm-sig-pill{background:rgba(15,23,42,0.72);border:1px solid rgba(250,204,21,0.38);color:#facc15;padding:6px 12px;border-radius:999px;font-size:0.78rem;font-weight:800;backdrop-filter:blur(6px);white-space:nowrap;}' +
+      '.sm-sig-pill.is-emerald{border-color:rgba(16,185,129,0.45);color:#34d399;}' +
+
+      /* โครงสร้าง 2 คอลัมน์สมดุล */
+      '#settingsPage .bento-settings-grid{display:grid !important;grid-template-columns:minmax(320px,1fr) minmax(420px,1.35fr) !important;gap:18px !important;align-items:start !important;}' +
+      '@media(max-width:1024px){#settingsPage .bento-settings-grid{grid-template-columns:1fr !important;}}' +
+
+      /* การ์ดสไตล์ Signature */
+      '#settingsPage .bento-card{background:#ffffff !important;border:1.5px solid #e2e8f0 !important;border-radius:18px !important;padding:20px !important;box-shadow:0 8px 24px rgba(15,23,42,0.05) !important;position:relative;overflow:hidden;}' +
+      '#settingsPage .bento-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#0b1324 0%,#10b981 55%,#facc15 100%);}' +
+      '#settingsPage .bento-card-header{padding-bottom:12px;margin-bottom:14px !important;border-bottom:1px solid #f1f5f9;}' +
+      '#settingsPage .bento-card-title{font-size:1.02rem !important;font-weight:900 !important;color:#0b1324 !important;}' +
+
+      /* ช่องกรอกข้อมูล + ปุ่มบันทึก */
+      '#settingsPage .field-label{font-size:0.78rem !important;font-weight:800 !important;color:#334155 !important;margin-bottom:5px !important;display:block;}' +
+      '#settingsPage .modern-input,#settingsPage .modern-select{width:100% !important;max-width:none !important;border:1.5px solid #cbd5e1 !important;border-radius:11px !important;padding:9px 12px !important;font-size:0.86rem !important;font-weight:600 !important;color:#0f172a !important;background:#f8fafc !important;transition:border-color 0.15s,box-shadow 0.15s,background 0.15s;}' +
+      '#settingsPage .modern-input:focus,#settingsPage .modern-select:focus{outline:none !important;border-color:#0b1324 !important;background:#ffffff !important;box-shadow:0 0 0 3px rgba(16,185,129,0.18) !important;}' +
+      '#settingsPage button[onclick*="saveSettingsToSheet"]{background:linear-gradient(135deg,#059669 0%,#10b981 100%) !important;border:none !important;border-radius:12px !important;height:46px !important;font-size:0.92rem !important;font-weight:800 !important;box-shadow:0 6px 16px rgba(16,185,129,0.28) !important;}' +
+
+      /* ฟอร์มเพิ่มรุ่นใหม่แบบมี Label ครบ 3x2 */
+      '#settingsPage .cat-composer.sm-sig-composer{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:10px !important;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:16px;}' +
+      '@media(max-width:680px){#settingsPage .cat-composer.sm-sig-composer{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}}' +
+      '.sm-set-field{display:flex;flex-direction:column;gap:4px;min-width:0;}' +
+      '.sm-set-field label{font-size:0.72rem;font-weight:800;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.sm-set-add-wrap{grid-column:1 / -1;display:flex;justify-content:flex-end;margin-top:4px;}' +
+      '.sm-set-add-wrap button{background:linear-gradient(135deg,#0b1324 0%,#1e3a8a 100%) !important;color:#facc15 !important;border:none !important;border-radius:11px !important;padding:10px 22px !important;font-weight:900 !important;font-size:0.86rem !important;box-shadow:0 6px 14px rgba(15,23,42,0.2) !important;cursor:pointer;}' +
+
+      /* การ์ดแสดงรุ่น (#settingsCatList) */
+      '#settingsCatList{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr)) !important;gap:12px !important;}' +
+      '#settingsCatList > div{background:#ffffff !important;border:1.5px solid #e2e8f0 !important;border-left:5px solid #0b1324 !important;border-radius:14px !important;padding:14px !important;transition:transform 0.15s,box-shadow 0.15s,border-color 0.15s;}' +
+      '#settingsCatList > div:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,0.08);border-color:#cbd5e1 !important;}' +
+      '#settingsCatList > div:nth-child(4n+1){border-left-color:#2563eb !important;}' +
+      '#settingsCatList > div:nth-child(4n+2){border-left-color:#7c3aed !important;}' +
+      '#settingsCatList > div:nth-child(4n+3){border-left-color:#059669 !important;}' +
+      '#settingsCatList > div:nth-child(4n+4){border-left-color:#db2777 !important;}' +
+      '#settingsCatList span{white-space:nowrap !important;}';
+    document.head.appendChild(st);
+  }
+
+  function enhanceSettingsPageSignature_() {
+    installSignatureSettingsStyles_();
+    const page = document.getElementById('settingsPage');
+    if (!page) return;
+
+    // 1. ซ่อนกล่องตั้งค่ากติกาขวาล่างที่ซ้ำซ้อน
+    const ruleSelect = document.getElementById('ruleCatCode');
+    if (ruleSelect) {
+      let box = ruleSelect.parentElement;
+      while (box && box !== page) {
+        if (box.style && box.style.borderTop) {
+          box.classList.add('sm-hide-dup-rules');
+          break;
+        }
+        box = box.parentElement;
+      }
+    }
+
+    // 2. ปรับหัวข้อการ์ดขวาให้ตรงกับหน้าที่จริง
+    const rightTitle = Array.from(page.querySelectorAll('.bento-card-title')).find(function(el) {
+      return (el.textContent || '').indexOf('ประเภทการแข่งขัน') !== -1;
+    });
+    if (rightTitle && rightTitle.dataset.smRenamed !== '1') {
+      rightTitle.textContent = '⚡ ประเภทการแข่งขันและโควต้าเข้ารอบ';
+      rightTitle.dataset.smRenamed = '1';
+    }
+
+    // 3. เติมป้ายสรุปบน Signature Hero Header
+    const header = page.querySelector('.page-header');
+    if (header) {
+      let pills = document.getElementById('smSettingsHeroPills');
+      if (!pills) {
+        pills = document.createElement('div');
+        pills.id = 'smSettingsHeroPills';
+        pills.className = 'sm-sig-pills';
+        header.appendChild(pills);
+      }
+      const courtCount = (document.getElementById('setCourts') && document.getElementById('setCourts').value) ||
+        (typeof DB !== 'undefined' && DB.settings && DB.settings.courts) || 6;
+      const catCount = (typeof DB !== 'undefined' && Array.isArray(DB.categories)) ? DB.categories.length : 0;
+      pills.innerHTML =
+        '<span class="sm-sig-pill">🏟️ ' + escHtml_(courtCount) + ' สนาม</span>' +
+        '<span class="sm-sig-pill is-emerald">⚡ ' + escHtml_(catCount) + ' ประเภท</span>';
+    }
+
+    // 4. จัดฟอร์มเพิ่มรุ่นใหม่ให้มี Label ครบทุกช่อง (ทำครั้งเดียว)
+    const composer = page.querySelector('.cat-composer');
+    if (composer && composer.dataset.smEnhanced !== '1') {
+      composer.dataset.smEnhanced = '1';
+      composer.classList.add('sm-sig-composer');
+
+      const fieldDefs = [
+        { id: 'newCatCode', label: 'รหัสรุ่น (เช่น N, P/C)' },
+        { id: 'newCatName', label: 'ชื่อแสดงของรุ่น' },
+        { id: 'newCatMode', label: 'รูปแบบผู้เล่น' },
+        { id: 'newCatMaxTeams', label: 'รับสูงสุด (ทีม, 0=ไม่จำกัด)' },
+        { id: 'newCatQualifyPerGroup', label: 'เข้ารอบอัตโนมัติ / กลุ่ม' },
+        { id: 'newCatBestExtra', label: 'โควต้าอันดับถัดไปดีสุด (ทีม)' }
+      ];
+
+      fieldDefs.forEach(function(def) {
+        const input = document.getElementById(def.id);
+        if (!input || input.parentElement.classList.contains('sm-set-field')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'sm-set-field';
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', def.id);
+        lbl.textContent = def.label;
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(lbl);
+        wrap.appendChild(input);
+      });
+
+      const addBtn = composer.querySelector('button[onclick*="addCategoryFromSettings"]');
+      if (addBtn && !addBtn.parentElement.classList.contains('sm-set-add-wrap')) {
+        const btnWrap = document.createElement('div');
+        btnWrap.className = 'sm-set-add-wrap';
+        addBtn.parentNode.insertBefore(btnWrap, addBtn);
+        btnWrap.appendChild(addBtn);
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(enhanceSettingsPageSignature_, 250);
+    setTimeout(enhanceSettingsPageSignature_, 800);
+
+    if (typeof window.renderAllViews === 'function' && !window.renderAllViews._sm15Hooked) {
+      const orig = window.renderAllViews;
+      window.renderAllViews = function() {
+        const res = orig.apply(this, arguments);
+        enhanceSettingsPageSignature_();
+        return res;
+      };
+      window.renderAllViews._sm15Hooked = true;
+    }
+  });
 })();
