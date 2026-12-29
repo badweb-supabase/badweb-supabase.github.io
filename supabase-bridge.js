@@ -1848,4 +1848,295 @@ window.addEventListener('DOMContentLoaded', function() {
     // อัปเดตเวลานับถอยหลังป้ายพักอัตโนมัติทุก 30 วินาที
     setInterval(decorateScheduleCardsStep3_, 30000);
   });
+/* ---------- 9. Step A: Split Day Settings & Rules Modals + Navy & Gold Toolbar ---------- */
+  function installStepASplitSettingsUi_() {
+    if (!document.getElementById('smStepAStyles')) {
+      const st = document.createElement('style');
+      st.id = 'smStepAStyles';
+      st.textContent =
+        /* ธีมแถบปุ่มหน้าตารางแข่งขัน (Navy & Gold, iPad Friendly) */
+        '.sm-nav-bar-styled{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}' +
+        '#schedulePage .sm-btn-navy{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%) !important;color:#ffffff !important;border:none !important;font-weight:800 !important;min-height:38px;padding:0 14px;border-radius:10px;box-shadow:0 3px 10px rgba(15,23,42,0.18);}' +
+        '#schedulePage .sm-btn-gold{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%) !important;color:#0f172a !important;border:none !important;font-weight:800 !important;min-height:38px;padding:0 14px;border-radius:10px;box-shadow:0 3px 10px rgba(245,158,11,0.22);}' +
+        '#schedulePage .sm-btn-outline{background:#ffffff !important;color:#0f172a !important;border:1.5px solid #cbd5e1 !important;font-weight:700 !important;min-height:38px;padding:0 13px;border-radius:10px;}' +
+        '#schedulePage .sm-btn-outline:hover{background:#f1f5f9 !important;border-color:#1e3a8a !important;}' +
+        /* หน้าต่างตั้งค่าแบบแยก (Navy & Gold Modal) */
+        '.sma-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(4px);z-index:10010;display:none;align-items:center;justify-content:center;padding:14px;}' +
+        '.sma-backdrop.open{display:flex;}' +
+        '.sma-modal{background:#f8fafc;width:100%;max-width:740px;max-height:90vh;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,0.34);display:flex;flex-direction:column;overflow:hidden;border:1px solid #cbd5e1;}' +
+        '.sma-head{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#ffffff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;}' +
+        '.sma-body{padding:16px 18px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:14px;}' +
+        '.sma-foot{padding:12px 18px;background:#ffffff;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;}' +
+        '.sma-sec{background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px;box-shadow:0 2px 6px rgba(15,23,42,0.03);}' +
+        '.sma-sec-title{font-size:0.92rem;font-weight:800;color:#0f172a;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}' +
+        '.sma-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}' +
+        '.sma-grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;}' +
+        '.sma-field label{display:block;font-size:0.75rem;font-weight:700;color:#475569;margin-bottom:4px;}' +
+        '.sma-field input,.sma-field select{width:100%;min-height:38px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:0.86rem;font-weight:600;color:#0f172a;background:#ffffff;box-sizing:border-box;}' +
+        '.sma-day-row{display:grid;grid-template-columns:56px 146px 132px minmax(0,1fr) 124px 56px;gap:8px;align-items:center;margin-bottom:8px;}' +
+        '@media(max-width:720px){.sma-grid3,.sma-grid5{grid-template-columns:1fr 1fr;}.sma-day-row{grid-template-columns:1fr 1fr;}}';
+      document.head.appendChild(st);
+    }
+
+    // 1) ปรับปุ่มบนหน้าตารางแข่งขัน: แยก "📅 ตั้งค่าวันแข่ง" และ "🏸 กติกาการแข่ง" + จัดธีม Navy & Gold
+    const schedPage = document.getElementById('schedulePage');
+    if (schedPage) {
+      const cfgBtn = schedPage.querySelector('button[onclick*="smOpenScheduleConfigModal"], button[onclick*="Config"]');
+      if (cfgBtn && !cfgBtn.dataset.stepAPatched) {
+        cfgBtn.dataset.stepAPatched = '1';
+        cfgBtn.textContent = '📅 ตั้งค่าวันแข่ง';
+        cfgBtn.className = 'btn btn-sm sm-btn-outline';
+        cfgBtn.removeAttribute('onclick');
+        cfgBtn.addEventListener('click', function() { window.smOpenDaySettingsModal(); });
+
+        if (!document.getElementById('btnOpenRulesSettingsModal')) {
+          const rBtn = document.createElement('button');
+          rBtn.id = 'btnOpenRulesSettingsModal';
+          rBtn.type = 'button';
+          rBtn.className = 'btn btn-sm sm-btn-outline';
+          rBtn.setAttribute('data-role', 'manager-only');
+          rBtn.textContent = '🏸 กติกาการแข่ง';
+          rBtn.addEventListener('click', function() { window.smOpenRulesSettingsModal(); });
+          cfgBtn.parentNode.insertBefore(rBtn, cfgBtn.nextSibling);
+        }
+        if (cfgBtn.parentNode) cfgBtn.parentNode.classList.add('sm-nav-bar-styled');
+      }
+
+      // ปรับสีปุ่มหลักให้เข้าธีม Navy & Gold
+      const grpBtn = schedPage.querySelector('button[onclick*="smOpenGroupGenModal"]');
+      if (grpBtn) grpBtn.className = 'btn btn-sm sm-btn-navy';
+      const koBtn = schedPage.querySelector('button[onclick*="smOpenKnockoutGenModal"], button[onclick*="Knockout"]');
+      if (koBtn) koBtn.className = 'btn btn-sm sm-btn-gold';
+      const blkBtn = document.getElementById('btnOpenBlockOrderModal');
+      if (blkBtn) blkBtn.className = 'btn btn-sm sm-btn-outline';
+    }
+
+    // เปลี่ยนข้อความปุ่มจัดอัตโนมัติในหน้าต่างจัดลำดับบล็อกให้กระชับขึ้น
+    const autoBtn = document.querySelector('#smBlockOrderModal button[onclick*="smAutoSortBlocksPreview"]');
+    if (autoBtn) autoBtn.textContent = '⚡ จัดคิวอัตโนมัติ';
+
+    // 2) สร้าง Modal: 📅 ตั้งค่าวันแข่ง
+    if (!document.getElementById('smDaySettingsModal')) {
+      const m1 = document.createElement('div');
+      m1.id = 'smDaySettingsModal';
+      m1.className = 'sma-backdrop';
+      m1.innerHTML =
+        '<div class="sma-modal">' +
+          '<div class="sma-head">' +
+            '<div>' +
+              '<div style="font-size:1rem;font-weight:800;">📅 ตั้งค่าวันแข่ง สนาม และเวลา</div>' +
+              '<div style="font-size:0.75rem;color:#cbd5e1;">กำหนดจำนวนคอร์ท เวลาเฉลี่ย เวลาพักนักกีฬา และวันแข่งขันแยกตามรอบ</div>' +
+            '</div>' +
+            '<button type="button" class="sbo-btn" onclick="smCloseDaySettingsModal()">✕ ปิด</button>' +
+          '</div>' +
+          '<div class="sma-body" id="smDaySettingsBody"></div>' +
+          '<div class="sma-foot">' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="smCloseDaySettingsModal()">ยกเลิก</button>' +
+            '<button type="button" id="smSaveDaySettingsBtn" class="btn btn-sm sm-btn-gold" onclick="smSaveDaySettingsModal()">💾 บันทึกการตั้งค่าวันแข่ง</button>' +
+          '</div>' +
+        '</div>';
+      m1.addEventListener('click', function(e) { if (e.target === m1) window.smCloseDaySettingsModal(); });
+      document.body.appendChild(m1);
+    }
+
+    // 3) สร้าง Modal: 🏸 กติกาการแข่ง
+    if (!document.getElementById('smRulesSettingsModal')) {
+      const m2 = document.createElement('div');
+      m2.id = 'smRulesSettingsModal';
+      m2.className = 'sma-backdrop';
+      m2.innerHTML =
+        '<div class="sma-modal">' +
+          '<div class="sma-head">' +
+            '<div>' +
+              '<div style="font-size:1rem;font-weight:800;">🏸 กติกาการแข่งขัน (ส่งผลต่อหน้ากรรมการ)</div>' +
+              '<div style="font-size:0.75rem;color:#cbd5e1;">ตั้งค่าจำนวนเกม แต้มชนะ ดิวซ์ แต้มสูงสุด และแต้มเปลี่ยนแดนแยกรอบ</div>' +
+            '</div>' +
+            '<button type="button" class="sbo-btn" onclick="smCloseRulesSettingsModal()">✕ ปิด</button>' +
+          '</div>' +
+          '<div class="sma-body" id="smRulesSettingsBody"></div>' +
+          '<div class="sma-foot">' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="smCloseRulesSettingsModal()">ยกเลิก</button>' +
+            '<button type="button" id="smSaveRulesSettingsBtn" class="btn btn-sm sm-btn-gold" onclick="smSaveRulesSettingsModal()">💾 บันทึกกติกาการแข่ง</button>' +
+          '</div>' +
+        '</div>';
+      m2.addEventListener('click', function(e) { if (e.target === m2) window.smCloseRulesSettingsModal(); });
+      document.body.appendChild(m2);
+    }
+  }
+
+  let smaDraftDays_ = [];
+
+  function renderDayRowsHtml_() {
+    const safeEsc = (typeof esc === 'function') ? esc : function(s) { return String(s || ''); };
+    return smaDraftDays_.map(function(d, i) {
+      return '<div class="sma-day-row" data-didx="' + i + '">' +
+        '<input type="number" min="1" class="sma-d-no" value="' + Number(d.dayNo || (i + 1)) + '">' +
+        '<input type="date" class="sma-d-date" value="' + safeEsc(d.date || '') + '">' +
+        '<input type="time" class="sma-d-time" value="' + safeEsc(d.startTime || '09:00') + '">' +
+        '<input type="text" class="sma-d-label" value="' + safeEsc(d.label || '') + '" placeholder="ชื่อวันแข่งขัน">' +
+        '<select class="sma-d-stage">' +
+          '<option value="GROUP"' + (d.stage === 'GROUP' ? ' selected' : '') + '>รอบกลุ่ม</option>' +
+          '<option value="KNOCKOUT"' + (d.stage === 'KNOCKOUT' ? ' selected' : '') + '>น็อกเอาต์</option>' +
+        '</select>' +
+        '<button type="button" class="btn btn-sm" style="background:#dc2626;color:#fff;border:none;border-radius:8px;min-height:36px;font-weight:700;" onclick="smRemoveDraftDay(' + i + ')">ลบ</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function syncDraftDaysFromDom_() {
+    const wrap = document.getElementById('smaDaysListWrap');
+    if (!wrap) return;
+    smaDraftDays_ = Array.from(wrap.querySelectorAll('.sma-day-row')).map(function(row, idx) {
+      return {
+        dayNo: Number((row.querySelector('.sma-d-no') || {}).value || (idx + 1)),
+        date: (row.querySelector('.sma-d-date') || {}).value || '',
+        startTime: (row.querySelector('.sma-d-time') || {}).value || '09:00',
+        label: (row.querySelector('.sma-d-label') || {}).value || ('วันที่ ' + (idx + 1)),
+        stage: (row.querySelector('.sma-d-stage') || {}).value || 'GROUP'
+      };
+    });
+  }
+
+  window.smAddDraftDay = function() {
+    syncDraftDaysFromDom_();
+    const nextNo = smaDraftDays_.length + 1;
+    smaDraftDays_.push({ dayNo: nextNo, date: '', startTime: '09:00', label: 'วันที่ ' + nextNo, stage: 'KNOCKOUT' });
+    const wrap = document.getElementById('smaDaysListWrap');
+    if (wrap) wrap.innerHTML = renderDayRowsHtml_();
+  };
+
+  window.smRemoveDraftDay = function(idx) {
+    syncDraftDaysFromDom_();
+    if (smaDraftDays_.length <= 1) return;
+    smaDraftDays_.splice(idx, 1);
+    const wrap = document.getElementById('smaDaysListWrap');
+    if (wrap) wrap.innerHTML = renderDayRowsHtml_();
+  };
+
+  window.smOpenDaySettingsModal = function() {
+    installStepASplitSettingsUi_();
+    const cfg = Object.assign(defaultScheduleConfig_(), (DB.appSettings && DB.appSettings.schedule_config) || {});
+    smaDraftDays_ = Array.isArray(cfg.days) && cfg.days.length ? cfg.days.map(function(d) { return Object.assign({}, d); }) : defaultScheduleConfig_().days;
+
+    const body = document.getElementById('smDaySettingsBody');
+    if (body) {
+      body.innerHTML =
+        '<div class="sma-sec">' +
+          '<div class="sma-sec-title"><span>🏟️ สนามและเวลาเฉลี่ย</span></div>' +
+          '<div class="sma-grid3">' +
+            '<div class="sma-field"><label>จำนวนคอร์ทใช้งาน</label><input type="number" id="smaCourtsCnt" min="1" max="30" value="' + Number(cfg.activeCourtsCount || 6) + '"></div>' +
+            '<div class="sma-field"><label>เฉลี่ย/แมตช์ (นาที)</label><input type="number" id="smaAvgMins" min="5" max="90" value="' + Number(cfg.avgMatchMinutes || 20) + '"></div>' +
+            '<div class="sma-field"><label>พักระหว่างแมตช์ (นาที)</label><input type="number" id="smaRestMins" min="0" max="60" value="' + Number(cfg.restMinutes || 10) + '"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sma-sec">' +
+          '<div class="sma-sec-title">' +
+            '<span>📅 วันแข่งขันแยกตามรอบ (เพิ่มวันได้)</span>' +
+            '<button type="button" class="btn btn-sm sm-btn-outline" onclick="smAddDraftDay()">+ เพิ่มวันแข่งขัน</button>' +
+          '</div>' +
+          '<div style="font-size:0.74rem;color:#64748b;margin-bottom:8px;">ลำดับวัน • วันที่ • เวลาเริ่ม • ชื่อวัน • ประเภทรอบ</div>' +
+          '<div id="smaDaysListWrap">' + renderDayRowsHtml_() + '</div>' +
+        '</div>';
+    }
+    const modal = document.getElementById('smDaySettingsModal');
+    if (modal) modal.classList.add('open');
+  };
+
+  window.smCloseDaySettingsModal = function() {
+    const modal = document.getElementById('smDaySettingsModal');
+    if (modal) modal.classList.remove('open');
+  };
+
+  window.smSaveDaySettingsModal = async function() {
+    const btn = document.getElementById('smSaveDaySettingsBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...'; }
+    try {
+      syncDraftDaysFromDom_();
+      const prev = Object.assign(defaultScheduleConfig_(), (DB.appSettings && DB.appSettings.schedule_config) || {});
+      const nextCfg = Object.assign({}, prev, {
+        activeCourtsCount: Math.max(1, Number((document.getElementById('smaCourtsCnt') || {}).value || prev.activeCourtsCount)),
+        avgMatchMinutes: Math.max(5, Number((document.getElementById('smaAvgMins') || {}).value || prev.avgMatchMinutes)),
+        restMinutes: Math.max(0, Number((document.getElementById('smaRestMins') || {}).value || prev.restMinutes)),
+        pauseWindows: [],
+        days: smaDraftDays_
+      });
+      await API.saveScheduleConfig(nextCfg);
+      if (typeof showToast === 'function') showToast('บันทึกการตั้งค่าวันแข่งเรียบร้อยแล้ว', 'success');
+      window.smCloseDaySettingsModal();
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('บันทึกไม่สำเร็จ: ' + (err.message || err), 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '💾 บันทึกการตั้งค่าวันแข่ง'; }
+    }
+  };
+
+  function renderRuleBlockHtml_(prefix, title, rule) {
+    const r = rule || {};
+    return '<div class="sma-sec">' +
+      '<div class="sma-sec-title"><span>' + title + '</span></div>' +
+      '<div class="sma-grid5">' +
+        '<div class="sma-field"><label>รูปแบบการแข่ง</label><select id="' + prefix + '_games">' +
+          '<option value="1"' + (Number(r.gamesCount) === 1 ? ' selected' : '') + '>1 เกม (เกมเดียวจบ)</option>' +
+          '<option value="3"' + (Number(r.gamesCount) === 3 ? ' selected' : '') + '>3 เกม (ชนะ 2 ใน 3)</option>' +
+        '</select></div>' +
+        '<div class="sma-field"><label>แต้มชนะ</label><input type="number" id="' + prefix + '_win" min="5" max="50" value="' + Number(r.winPoints || 21) + '"></div>' +
+        '<div class="sma-field"><label>กติกาการดิวซ์</label><select id="' + prefix + '_deuce">' +
+          '<option value="0"' + (!r.deuce ? ' selected' : '') + '>ไม่มีดิวซ์ (แต้มเดียวจบ)</option>' +
+          '<option value="1"' + (r.deuce ? ' selected' : '') + '>มีดิวซ์ (ห่าง 2 แต้ม)</option>' +
+        '</select></div>' +
+        '<div class="sma-field"><label>แต้มสูงสุด</label><input type="number" id="' + prefix + '_max" min="5" max="50" value="' + Number(r.maxPoints || 30) + '"></div>' +
+        '<div class="sma-field"><label>เปลี่ยนแดน</label><input type="number" id="' + prefix + '_sw" min="1" max="30" value="' + Number(r.switchPoint || 11) + '"></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  window.smOpenRulesSettingsModal = function() {
+    installStepASplitSettingsUi_();
+    const cfg = Object.assign(defaultScheduleConfig_(), (DB.appSettings && DB.appSettings.schedule_config) || {});
+    const body = document.getElementById('smRulesSettingsBody');
+    if (body) {
+      body.innerHTML =
+        renderRuleBlockHtml_('smrGrp', '🏸 กติการอบแบ่งกลุ่ม (Group Stage)', cfg.groupRule) +
+        renderRuleBlockHtml_('smrKo', '🏆 กติการอบน็อกเอาต์ (Knockout Stage)', cfg.knockoutRule);
+    }
+    const modal = document.getElementById('smRulesSettingsModal');
+    if (modal) modal.classList.add('open');
+  };
+
+  window.smCloseRulesSettingsModal = function() {
+    const modal = document.getElementById('smRulesSettingsModal');
+    if (modal) modal.classList.remove('open');
+  };
+
+  window.smSaveRulesSettingsModal = async function() {
+    const btn = document.getElementById('smSaveRulesSettingsBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...'; }
+    try {
+      const readRule = function(p) {
+        return {
+          gamesCount: Number((document.getElementById(p + '_games') || {}).value || 1),
+          winPoints: Number((document.getElementById(p + '_win') || {}).value || 21),
+          deuce: (document.getElementById(p + '_deuce') || {}).value === '1',
+          maxPoints: Number((document.getElementById(p + '_max') || {}).value || 30),
+          switchPoint: Number((document.getElementById(p + '_sw') || {}).value || 11)
+        };
+      };
+      const prev = Object.assign(defaultScheduleConfig_(), (DB.appSettings && DB.appSettings.schedule_config) || {});
+      const nextCfg = Object.assign({}, prev, {
+        groupRule: readRule('smrGrp'),
+        knockoutRule: readRule('smrKo')
+      });
+      await API.saveScheduleConfig(nextCfg);
+      if (typeof showToast === 'function') showToast('บันทึกกติกาการแข่งเรียบร้อยแล้ว (ซิงก์กับหน้ากรรมการทันที)', 'success');
+      window.smCloseRulesSettingsModal();
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('บันทึกไม่สำเร็จ: ' + (err.message || err), 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '💾 บันทึกกติกาการแข่ง'; }
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(installStepASplitSettingsUi_, 220);
+  });
 })();
