@@ -3264,4 +3264,95 @@
   } else {
     initLiveCourtEnhancements_();
   }
+/* ---------- 13. เชื่อมหน้าต่างเลือกกรรมการ (กันซ้อน) เข้ากับหน้าตารางแข่งขัน ---------- */
+  function installScheduleUmpireStyles_() {
+    if (document.getElementById('smSchedUmpStyles')) return;
+    const st = document.createElement('style');
+    st.id = 'smSchedUmpStyles';
+    st.textContent =
+      '.sm-sched-ump-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:6px 10px;border-radius:10px;background:#f8fafc;border:1.5px solid #cbd5e1;cursor:pointer;transition:border-color 0.15s,background 0.15s;}' +
+      '.sm-sched-ump-bar:hover{border-color:#1e3a8a;background:#eff6ff;}' +
+      '.sm-sched-ump-bar.is-missing{background:#fffbeb;border-color:#f59e0b;}' +
+      '.sm-sched-ump-bar.is-missing:hover{background:#fef3c7;}' +
+      '.sm-sched-ump-txt{font-size:0.78rem;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}' +
+      '.sm-sched-ump-bar.is-missing .sm-sched-ump-txt{color:#92400e;}' +
+      '.sm-sched-ump-act{font-size:0.74rem;font-weight:800;color:#1d4ed8;white-space:nowrap;flex-shrink:0;}' +
+      '.sm-sched-ump-bar.is-readonly{cursor:default;}' +
+      '.sm-sched-ump-bar.is-readonly:hover{border-color:#cbd5e1;background:#f8fafc;}';
+    document.head.appendChild(st);
+  }
+
+  function decorateScheduleUmpirePickers_() {
+    installScheduleUmpireStyles_();
+    const schedPage = document.getElementById('schedulePage');
+    if (!schedPage || typeof DB === 'undefined' || !Array.isArray(DB.matches)) return;
+    const isPublic = typeof isPublicMode_ === 'function' ? isPublicMode_() : !!window.BADWEB_PUBLIC_MODE;
+
+    schedPage.querySelectorAll('.match-card-tl').forEach(function(card) {
+      const oc = card.getAttribute('onclick') || '';
+      const mHit = oc.match(/openMatchPosterModal\('([^']+)'\)/);
+      if (!mHit) return;
+      const m = findMatchByCode_(mHit[1]);
+      if (!m || m.status === 'Finished') return;
+
+      const umpName = m.umpireName || m.assignedUmpireName || '';
+      const courtLbl = (m.court && m.court !== '-') ? m.court : '';
+      const sig = umpName + '|' + courtLbl + '|' + (isPublic ? 'P' : 'A');
+
+      let bar = card.querySelector('.sm-sched-ump-bar');
+      if (bar && bar.dataset.sig === sig) return;
+
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'sm-sched-ump-bar';
+        card.appendChild(bar);
+      }
+
+      bar.dataset.sig = sig;
+      bar.classList.toggle('is-missing', !umpName);
+      bar.classList.toggle('is-readonly', isPublic);
+
+      if (isPublic) {
+        bar.innerHTML =
+          '<span class="sm-sched-ump-txt">' +
+            (umpName ? ('👤 กรรมการ: ' + escHtml_(umpName)) : '👤 รอกำหนดกรรมการ') +
+          '</span>';
+        bar.onclick = null;
+      } else {
+        bar.innerHTML =
+          '<span class="sm-sched-ump-txt">' +
+            (umpName ? ('👤 กรรมการ: ' + escHtml_(umpName)) : '⚠️ ยังไม่ระบุกรรมการ') +
+          '</span>' +
+          '<span class="sm-sched-ump-act">' + (umpName ? 'เปลี่ยน' : '+ เลือกกรรมการ') + '</span>';
+
+        bar.onclick = function(e) {
+          e.stopPropagation(); // กันไม่ให้คลิกแล้วไปเปิดหน้าโปสเตอร์แมตช์ซ้อน
+          if (typeof window.smOpenUmpirePickerModal === 'function') {
+            window.smOpenUmpirePickerModal(m.matchId, courtLbl);
+          }
+        };
+      }
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(decorateScheduleUmpirePickers_, 350);
+
+    const tlWrap = document.getElementById('scheduleTimelineWrap');
+    if (tlWrap) {
+      new MutationObserver(function() {
+        setTimeout(decorateScheduleUmpirePickers_, 40);
+      }).observe(tlWrap, { childList: true });
+    }
+
+    if (typeof window.renderScheduleAndOverview === 'function' && !window.renderScheduleAndOverview._umpHooked) {
+      const origSchedRender = window.renderScheduleAndOverview;
+      window.renderScheduleAndOverview = function() {
+        const res = origSchedRender.apply(this, arguments);
+        setTimeout(decorateScheduleUmpirePickers_, 40);
+        return res;
+      };
+      window.renderScheduleAndOverview._umpHooked = true;
+    }
+  });
 })();
