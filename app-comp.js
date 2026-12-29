@@ -4685,9 +4685,9 @@ function ensureScheduleStatusStyles_() {
     '.mc-score-box{min-width:36px;height:38px;padding:0 9px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:900;line-height:1;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#ffffff 0%,#e2e8f0 100%);color:#334155;border:1.5px solid #cbd5e1;box-shadow:0 2px 5px rgba(15,23,42,0.07);}' +
     '.mc-score-box.is-lead{background:linear-gradient(135deg,#1e3a8a 0%,#0f172a 100%);color:#ffffff;border-color:#0f172a;box-shadow:0 4px 10px rgba(30,58,138,0.28);}' +
     '.match-card-tl.is-live-card .mc-score-box.is-lead{background:linear-gradient(135deg,#047857 0%,#10b981 100%);color:#ffffff;border-color:#047857;box-shadow:0 4px 12px rgba(16,185,129,0.36);}' +
-    '.mc-foot-actions-only{display:flex;justify-content:flex-end;align-items:center;gap:5px;flex-wrap:wrap;padding-top:8px;margin-top:2px;border-top:1px solid #e2e8f0;}''.sm-cat-block-divider{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;margin-top:4px;border-radius:10px;background:linear-gradient(90deg,#0f172a 0%,#1e3a8a 100%);color:#ffffff;font-size:0.84rem;font-weight:800;box-shadow:0 2px 8px rgba(15,23,42,0.12);}' +
-    '.sm-cat-block-divider span.sm-cbd-sub{font-size:0.74rem;font-weight:700;background:rgba(255,255,255,0.16);padding:2px 10px;border-radius:999px;color:#fde047;}' +;
-
+    '.mc-foot-actions-only{display:flex;justify-content:flex-end;align-items:center;gap:5px;flex-wrap:wrap;padding-top:8px;margin-top:2px;border-top:1px solid #e2e8f0;}' +
+    '.sm-cat-block-divider{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;margin-top:4px;border-radius:10px;background:linear-gradient(90deg,#0f172a 0%,#1e3a8a 100%);color:#ffffff;font-size:0.84rem;font-weight:800;box-shadow:0 2px 8px rgba(15,23,42,0.12);}' +
+    '.sm-cat-block-divider span.sm-cbd-sub{font-size:0.74rem;font-weight:700;background:rgba(255,255,255,0.16);padding:2px 10px;border-radius:999px;color:#fde047;}';
   document.head.appendChild(st);
 }
 
