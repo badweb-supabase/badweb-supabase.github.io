@@ -2527,8 +2527,16 @@
       '.lcc-pro-card.is-playing{border-color:#10b981 !important;box-shadow:0 0 0 1px rgba(16,185,129,0.28),0 12px 28px rgba(2,6,23,0.34);}' +
       '.lcc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}' +
       '.lcc-court-title{font-size:1.02rem;font-weight:900;letter-spacing:0.4px;color:#ffffff;line-height:1.2;}' +
-      '.lcc-court-sub{font-size:0.75rem;font-weight:700;color:#94a3b8;margin-top:3px;}' +
-      '.lcc-status-pill{padding:3px 10px;border-radius:999px;font-size:0.72rem;font-weight:800;white-space:nowrap;border:1px solid rgba(16,185,129,0.5);background:rgba(6,78,59,0.65);color:#34d399;}' +
+      /* แถบป้ายเด่น: คิว + ประเภท + รอบ */
+      '.lcc-badge-strip{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px;}' +
+      '.lcc-q-badge{background:#facc15;color:#0b1324;padding:2px 8px;border-radius:6px;font-size:0.78rem;font-weight:900;line-height:1.25;white-space:nowrap;box-shadow:0 1px 4px rgba(250,204,21,0.28);}' +
+      '.lcc-cat-badge{padding:2px 9px;border-radius:6px;font-size:0.78rem;font-weight:900;line-height:1.25;color:#ffffff;white-space:nowrap;letter-spacing:0.3px;}' +
+      '.lcc-cat-0{background:#2563eb !important;border:1px solid #60a5fa !important;color:#ffffff !important;}' +
+      '.lcc-cat-1{background:#7c3aed !important;border:1px solid #a78bfa !important;color:#ffffff !important;}' +
+      '.lcc-cat-2{background:#059669 !important;border:1px solid #34d399 !important;color:#ffffff !important;}' +
+      '.lcc-cat-3{background:#db2777 !important;border:1px solid #f472b6 !important;color:#ffffff !important;}' +
+      '.lcc-round-badge{background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.55);color:#e0f2fe;padding:2px 8px;border-radius:6px;font-size:0.73rem;font-weight:800;line-height:1.25;white-space:nowrap;}' +
+      '.lcc-status-pill{padding:3px 10px;border-radius:999px;font-size:0.72rem;font-weight:800;white-space:nowrap;border:1px solid rgba(16,185,129,0.5);background:rgba(6,78,59,0.65);color:#34d399;flex-shrink:0;}' +
       '.lcc-status-pill.is-wait{border-color:rgba(245,158,11,0.5);background:rgba(120,53,15,0.5);color:#fbbf24;}' +
       '.lcc-divider{height:1px;background:#1e293b;width:100%;}' +
       '.lcc-teams{display:flex;flex-direction:column;gap:10px;padding:2px 0;}' +
@@ -2570,12 +2578,12 @@
       '.ump-name{font-size:0.94rem;font-weight:800;color:#0f172a;}' +
       '.ump-st-free{font-size:0.8rem;font-weight:700;color:#047857;margin-left:8px;}' +
       '.ump-st-busy{font-size:0.8rem;font-weight:700;color:#b45309;margin-left:8px;}' +
-      /* ป้องกันแถบ NEXT MATCH สีเพี้ยน/ชื่อทีมหาย */
+      /* แถบ NEXT MATCH */
       '.rq-next-banner{background:linear-gradient(135deg,#0b1324 0%,#172554 100%) !important;border:1.5px solid #10b981 !important;color:#ffffff !important;border-radius:12px !important;padding:10px 14px !important;}' +
       '.rq-next-banner .rq-nm-vs{color:#facc15 !important;font-weight:900 !important;margin:0 6px !important;}' +
       '.rq-next-banner .rq-nm-team{color:#ffffff !important;font-weight:900 !important;}' +
       '.rq-next-banner .rq-nm-nick{color:#cbd5e1 !important;font-weight:600 !important;font-size:0.84em !important;}' +
-      /* ตารางคิวรอแข่ง (Ready Queue): แยกสีชัดเข้มขึ้น + ขนาดกะทัดรัด */
+      /* ตารางคิวรอแข่ง (Ready Queue) */
       '.rq-row-pro{border-radius:12px !important;padding:6px 8px !important;margin-bottom:6px !important;gap:6px !important;align-items:center !important;box-shadow:0 2px 6px rgba(15,23,42,0.06) !important;}' +
       '.rq-row-pro.is-ready{background:#f8fafc !important;border:2px solid #475569 !important;}' +
       '.rq-row-pro.is-waiting{background:#fef9e7 !important;border:2px solid #d97706 !important;}' +
@@ -2584,6 +2592,8 @@
       '.rq-row-pro button{padding:4px 7px !important;font-size:0.68rem !important;line-height:1.1 !important;min-height:28px !important;border-radius:7px !important;white-space:nowrap !important;}' +
       '.rq-row-pro.is-waiting button{background:#fef3c7 !important;border:1.5px solid #d97706 !important;color:#92400e !important;font-weight:800 !important;}' +
       '.rq-btn-group-compact{gap:4px !important;flex-wrap:wrap !important;justify-content:flex-end !important;}' +
+      '.rq-q-pill-boost{background:#facc15 !important;color:#0b1324 !important;font-weight:900 !important;padding:3px 8px !important;border-radius:6px !important;font-size:0.78rem !important;border:1px solid #eab308 !important;white-space:nowrap !important;}' +
+      '.rq-cat-pill-boost{font-weight:900 !important;padding:3px 8px !important;border-radius:6px !important;font-size:0.76rem !important;white-space:nowrap !important;}' +
       /* กล่องทีมภายในแถวคิว */
       '.rq-team-box{border-radius:10px !important;padding:4px 8px !important;gap:6px !important;flex:1 1 0% !important;min-width:0 !important;max-width:none !important;align-items:center !important;}' +
       '.rq-team-box-ready{background:#e2e8f0 !important;border:1.5px solid #475569 !important;}' +
@@ -2594,11 +2604,9 @@
       '.rq-team-box-c4{background:#99f6e4 !important;border:1.5px solid #0f766e !important;}' +
       '.rq-team-box-c5{background:#fed7aa !important;border:1.5px solid #c2410c !important;}' +
       '.rq-team-box-c6{background:#fbcfe8 !important;border:1.5px solid #be185d !important;}' +
-      /* ข้อความชื่อทีมและชื่อเล่นไม่ให้โดนตัด ... */
       '.rq-text-wrap{min-width:0 !important;flex:1 1 auto !important;max-width:none !important;overflow:visible !important;}' +
       '.rq-team-title-fix{font-size:0.78rem !important;font-weight:800 !important;color:#0f172a !important;line-height:1.15 !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important;}' +
       '.rq-team-nick-fix{font-size:0.70rem !important;font-weight:600 !important;color:#1e293b !important;line-height:1.15 !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important;}' +
-      /* ป้ายสถานะในแถวคิว */
       '.rq-st-pill-hide{display:none !important;}' +
       '.rq-st-pill-base{font-size:0.65rem !important;font-weight:800 !important;padding:2px 7px !important;border-radius:999px !important;white-space:nowrap !important;flex-shrink:0 !important;line-height:1.25 !important;}' +
       '.rq-st-pill-free{background:#15803d !important;color:#ffffff !important;border:1px solid #14532d !important;}' +
@@ -2610,6 +2618,29 @@
       '.rq-st-pill-c6{background:#be185d !important;color:#ffffff !important;border:1px solid #9d174d !important;}' +
       '@media(max-width:1100px){.rq-row-pro{flex-wrap:wrap !important;}}';
     document.head.appendChild(st);
+  }
+
+  function formatRoundLabel_(m) {
+    const raw = String(m.round || '').trim();
+    if (raw) {
+      const gMatch = raw.match(/Group\s*([A-Za-z0-9]+)(?:.*นัดที่\s*(\d+))?/i);
+      if (gMatch) {
+        return 'แบ่งกลุ่ม ' + gMatch[1].toUpperCase() + (gMatch[2] ? (' · นัด ' + gMatch[2]) : '');
+      }
+      return raw;
+    }
+    if (m.groupCode) {
+      return 'แบ่งกลุ่ม ' + String(m.groupCode).replace(/^G/i, '').toUpperCase();
+    }
+    return m.stage === 'KNOCKOUT' ? 'รอบน็อกเอาต์' : 'รอบแบ่งกลุ่ม';
+  }
+
+  function getCategoryColorIdx_(catCode) {
+    const code = String(catCode || '').toUpperCase();
+    const catOrder = ((typeof DB !== 'undefined' && DB.categories) || []).map(function(c) {
+      return String(c.code || '').toUpperCase();
+    });
+    return Math.max(0, catOrder.indexOf(code)) % 4;
   }
 
   function isPlayerJoinName_(val, p) {
@@ -2647,7 +2678,6 @@
     const p = findPlayerRecord_(teamId, fallbackName, catCode);
     let realTeamTitle = '';
 
-    // 1) ค้นหาช่องชื่อทีม/สโมสรจริงที่ไม่ใช่การนำชื่อนักกีฬามาต่อกัน
     if (p) {
       const keys = ['club', 'team', 'team_name', 'teamLabel', 'teamTitle', 'clubName', 'club_name', 'team_label', 'rawTeamName', 'org', 'organization', 'affiliation', 'sponsor', 'teamDisplay', 'shortTeam', 'teamName'];
       for (let i = 0; i < keys.length; i++) {
@@ -2666,7 +2696,6 @@
       }
     }
 
-    // 2) ถ้าใน DB ยังเป็นชื่อนักกีฬา ให้ยึดชื่อทีมจากหน้าจอเดิม (ถ้าไม่ใช่คำโดนตัด ...)
     const hint = String(domTitleHint || '').trim();
     if (!realTeamTitle && hint && hint.indexOf('...') === -1 && hint.indexOf('..') === -1 && !isPlayerJoinName_(hint, p)) {
       realTeamTitle = hint;
@@ -2761,6 +2790,7 @@
   };
 
   window.smOpenUmpirePickerModal = async function(matchId, courtLabel) {
+    if (window.BADWEB_PUBLIC_MODE) return;
     ensureUmpirePickerModal_();
     umpModalMatchId_ = matchId;
     umpModalCourt_ = courtLabel || '';
@@ -2844,51 +2874,62 @@
     installLiveCourtRedesignStyles_();
     if (typeof DB === 'undefined' || !Array.isArray(DB.matches)) return;
 
+    const seenCards = new Set();
+    const candidateCards = [];
+
     const decideBtns = Array.from(document.querySelectorAll('button')).filter(function(b) {
       if (b.closest('#smUmpirePickerModal, #smBlockOrderModal, #smDaySettingsModal, #smRulesSettingsModal')) return false;
       const txt = (b.textContent || '').trim();
       return txt.indexOf('ตัดสิน') !== -1;
     });
 
-    const candidateCards = [];
     decideBtns.forEach(function(decBtn) {
       let card = decBtn.parentElement;
       let courtLabel = '';
       while (card && card !== document.body) {
         const txt = card.textContent || '';
         const cHit = txt.match(/Court\s*\d+/i);
-        if (cHit && card.offsetWidth > 220 && card.offsetWidth < 680) {
+        if (cHit && card.offsetWidth > 200 && card.offsetWidth < 760) {
           courtLabel = cHit[0].replace(/\s+/g, ' ').trim();
           break;
         }
         card = card.parentElement;
       }
-      if (card && courtLabel) candidateCards.push({ card: card, decBtn: decBtn, courtLabel: courtLabel });
+      if (card && courtLabel && !seenCards.has(card)) {
+        seenCards.add(card);
+        candidateCards.push({ card: card, decBtn: decBtn, courtLabel: courtLabel });
+      }
     });
 
-    // อัปเดตการ์ดที่ยังไม่ถูกเรนเดอร์ใหม่ หรือข้อมูลคะแนน/กรรมการเปลี่ยน
     document.querySelectorAll('.lcc-pro-card[data-lcc-match-id]').forEach(function(card) {
-      const m = findMatchByCode_(card.dataset.lccMatchId);
-      if (!m) return;
-      const sig = m.matchId + '|' + m.status + '|' + (m.scoreSummary || '') + '|' + (m.umpireName || m.assignedUmpireName || '');
-      if (card.dataset.lccSig === sig) return;
+      if (seenCards.has(card)) return;
+      seenCards.add(card);
       candidateCards.push({ card: card, decBtn: null, courtLabel: card.dataset.lccCourtLabel || '' });
     });
 
     candidateCards.forEach(function(item) {
       const card = item.card;
       const courtLabel = item.courtLabel;
+      if (!courtLabel) return;
+
       const m = DB.matches.find(function(x) {
         return x.status !== 'Finished' && String(x.court || '').trim().toLowerCase() === courtLabel.toLowerCase();
       });
       if (!m) return;
 
-      const sig = m.matchId + '|' + m.status + '|' + (m.scoreSummary || '') + '|' + (m.umpireName || m.assignedUmpireName || '');
-      if (card.dataset.lccEnhanced === '1' && card.dataset.lccSig === sig) return;
+      const sig = [
+        m.matchId, m.status, m.queueOrder || '', m.category || '',
+        m.round || '', m.groupCode || '', m.time || '',
+        m.scoreSummary || '', m.liveJson || '',
+        m.umpireName || m.assignedUmpireName || ''
+      ].join('|');
+
+      const isIntact = card.dataset.lccEnhanced === '1' && !!card.querySelector('.lcc-top');
+      if (isIntact && card.dataset.lccSig === sig) return;
 
       let hintA = card.dataset.lccTitleA || '';
       let hintB = card.dataset.lccTitleB || '';
-      if (!card.dataset.lccEnhanced) {
+      if (!isIntact || card.dataset.lccMatchId !== m.matchId) {
         const domHints = extractDomTeamTitles_(card, m);
         hintA = domHints[0] || '';
         hintB = domHints[1] || '';
@@ -2914,7 +2955,9 @@
 
       const courtNum = courtLabel.replace(/[^0-9]/g, '').padStart(2, '0');
       const titleTxt = 'COURT ' + (courtNum || courtLabel);
-      const subTxt = 'คิว ' + (m.queueOrder || '-') + ' · ' + (m.category || '');
+      const catCode = String(m.category || '').toUpperCase();
+      const catColorIdx = getCategoryColorIdx_(catCode);
+      const roundTxt = formatRoundLabel_(m);
       const timeTxt = m.time && m.time !== '-' ? ('เริ่มแข่งขัน ' + m.time) : 'พร้อมลงสนาม';
 
       const buildSetBoxes = function(side) {
@@ -2940,9 +2983,13 @@
 
       card.innerHTML =
         '<div class="lcc-top">' +
-          '<div>' +
+          '<div style="min-width:0;flex:1;">' +
             '<div class="lcc-court-title">' + escHtml_(titleTxt) + '</div>' +
-            '<div class="lcc-court-sub">' + escHtml_(subTxt) + '</div>' +
+            '<div class="lcc-badge-strip">' +
+              '<span class="lcc-q-badge">คิว ' + escHtml_(m.queueOrder || '-') + '</span>' +
+              (catCode ? '<span class="lcc-cat-badge lcc-cat-' + catColorIdx + '">' + escHtml_(catCode) + '</span>' : '') +
+              '<span class="lcc-round-badge">' + escHtml_(roundTxt) + '</span>' +
+            '</div>' +
           '</div>' +
           '<span class="lcc-status-pill' + (isPlaying ? '' : ' is-wait') + '">' + (isPlaying ? '• กำลังแข่งขัน' : '• รอเริ่มแข่ง') + '</span>' +
         '</div>' +
@@ -3008,7 +3055,6 @@
       if (banner.dataset.nmSig === sig) return;
       banner.dataset.nmSig = sig;
 
-      // แก้สีและเปลี่ยนเป็นชื่อทีม + ชื่อเล่น เฉพาะแถว VS ที่ไม่มีปุ่มอยู่ข้างใน
       const vsEl = Array.from(banner.querySelectorAll('div, span')).find(function(el) {
         return !el.querySelector('button') && (el.textContent || '').toUpperCase().indexOf('VS') !== -1 && el.children.length <= 3;
       });
@@ -3051,7 +3097,8 @@
       const m = qNum ? DB.matches.find(function(x) { return Number(x.queueOrder) === qNum && x.status === 'Scheduled'; }) : null;
 
       const sig = qNum + '|' + (isWaiting ? 'W' : 'R') + '|' + (m ? m.matchId : '');
-      if (row.dataset.rqEnhanced === '1' && row.dataset.rqSig === sig) return;
+      const isRowIntact = row.dataset.rqEnhanced === '1' && !!row.querySelector('.rq-team-box');
+      if (isRowIntact && row.dataset.rqSig === sig) return;
       row.dataset.rqEnhanced = '1';
       row.dataset.rqSig = sig;
 
@@ -3059,7 +3106,18 @@
       row.classList.toggle('is-waiting', isWaiting);
       row.classList.toggle('is-ready', !isWaiting);
 
-      // กระชับระยะห่างแถวปุ่ม "ลง Court X" ฝั่งขวา
+      // เน้นป้ายคิวและป้ายประเภทในแถวคิวให้เด่นเข้าชุดกับการ์ดสนามสด
+      Array.from(row.querySelectorAll('span, div')).forEach(function(el) {
+        if (el.children.length > 0 || el.closest('button')) return;
+        const t = (el.textContent || '').trim();
+        if (/^คิว\s*\d+$/.test(t)) {
+          el.classList.add('rq-q-pill-boost');
+        } else if (m && t.toUpperCase() === String(m.category || '').toUpperCase()) {
+          const ci = getCategoryColorIdx_(m.category);
+          el.classList.add('rq-cat-pill-boost', 'lcc-cat-' + ci);
+        }
+      });
+
       const courtBtns = Array.from(row.querySelectorAll('button')).filter(function(b) {
         return (b.textContent || '').indexOf('ลง Court') !== -1;
       });
@@ -3067,7 +3125,6 @@
         courtBtns[0].parentElement.classList.add('rq-btn-group-compact');
       }
 
-      // ปรับสีกล่องทีมซ้าย-ขวาตามสถานะ (ว่าง / ติด Court X แยกสีตามหมายเลขสนาม)
       const teamBoxes = Array.from(row.querySelectorAll('div')).filter(function(d) {
         const t = d.textContent || '';
         return d.querySelector('img') && (t.indexOf('ว่าง') !== -1 || t.indexOf('ติด Court') !== -1) && d.offsetWidth < 460;
@@ -3087,7 +3144,6 @@
         const bTxt = box.textContent || '';
         const courtHit = bTxt.match(/ติด\s*Court\s*(\d+)/i);
 
-        // หา element ป้ายสถานะ "ว่าง" หรือ "ติด Court X" ชั้นในสุด
         const badgeCandidates = Array.from(box.querySelectorAll('span, div')).filter(function(el) {
           const t = (el.textContent || '').trim();
           return t.length > 0 && t.length <= 24 && (t.indexOf('ว่าง') !== -1 || t.indexOf('ติด Court') !== -1);
@@ -3105,21 +3161,17 @@
         }
 
         if (!isWaiting) {
-          // แถวพร้อมลงสนามทั้งคู่: กรอบเทาฟ้าเข้มชัดเจน + ซ่อนป้าย "ว่าง" ซ้ำซ้อนแบบรูปตัวอย่าง
           box.classList.add('rq-team-box-ready');
           if (badgeEl) badgeEl.classList.add('rq-st-pill-hide');
         } else if (courtHit) {
-          // ทีมติดคอร์ท: แยกสีเข้มตามหมายเลขสนาม
           const cKey = ((Math.max(1, Number(courtHit[1])) - 1) % 6) + 1;
           box.classList.add('rq-team-box-c' + cKey);
           if (badgeEl) badgeEl.classList.add('rq-st-pill-base', 'rq-st-pill-c' + cKey);
         } else {
-          // ทีมว่างในแถวที่รอนักกีฬาอีกฝั่ง: สีเขียวเข้มชัด
           box.classList.add('rq-team-box-free');
           if (badgeEl) badgeEl.classList.add('rq-st-pill-base', 'rq-st-pill-free');
         }
 
-        // ปลดล็อก truncation และอัปเดตชื่อทีม + ชื่อเล่น
         const textBlocks = Array.from(box.querySelectorAll('div, span')).filter(function(el) {
           if (el.children.length > 0) return false;
           const t = (el.textContent || '').trim();
@@ -3140,7 +3192,6 @@
             ? resolveTeamDisplayForCard_(m.teamAId, m.teamA, m.category, '')
             : resolveTeamDisplayForCard_(m.teamBId, m.teamB, m.category, '');
           if (textBlocks.length >= 2) {
-            // เขียนทับชื่อทีมเฉพาะเมื่อหาช่องชื่อทีมจริงเจอ มิฉะนั้นคงชื่อทีมเดิมของระบบไว้ไม่ให้โดนชื่อเต็มทับ
             if (teamInfo.hasRealTeamName) textBlocks[0].textContent = teamInfo.title;
             if (teamInfo.players) textBlocks[1].textContent = teamInfo.players;
           } else if (textBlocks.length === 1 && teamInfo.players) {
@@ -3151,20 +3202,66 @@
     });
   }
 
-  window.addEventListener('DOMContentLoaded', function() {
-    let lccTimer = null;
-    new MutationObserver(function() {
-      clearTimeout(lccTimer);
-      lccTimer = setTimeout(function() {
-        enhanceLiveCourtCards_();
-        enhanceNextMatchBanner_();
-        enhanceReadyQueueRows_();
-      }, 80);
-    }).observe(document.body, { childList: true, subtree: true });
-    setTimeout(function() {
+  /* รันแบบ Synchronous ก่อนวาดเฟรม ลดอาการกระพริบสลับเก่า-ใหม่ */
+  let lccObserver_ = null;
+  let lccRunning_ = false;
+
+  function runCourtUiSync_() {
+    if (lccRunning_ || window.BADWEB_PUBLIC_MODE) return;
+    lccRunning_ = true;
+    if (lccObserver_) lccObserver_.disconnect();
+    try {
       enhanceLiveCourtCards_();
       enhanceNextMatchBanner_();
       enhanceReadyQueueRows_();
-    }, 350);
-  });
+    } catch (e) {
+      console.warn('Court UI enhancement error:', e);
+    } finally {
+      lccRunning_ = false;
+      if (lccObserver_ && document.body) {
+        lccObserver_.observe(document.body, { childList: true, subtree: true });
+      }
+    }
+  }
+
+  function hookCourtRenderers_() {
+    ['renderAllViews', 'renderScheduleAndOverview'].forEach(function(fnName) {
+      if (typeof window[fnName] === 'function' && !window[fnName]._lccHooked) {
+        const orig = window[fnName];
+        window[fnName] = function() {
+          const res = orig.apply(this, arguments);
+          runCourtUiSync_();
+          return res;
+        };
+        window[fnName]._lccHooked = true;
+      }
+    });
+  }
+
+  function initLiveCourtEnhancements_() {
+    hookCourtRenderers_();
+    if (!lccObserver_ && document.body) {
+      lccObserver_ = new MutationObserver(function(mutations) {
+        if (lccRunning_ || window.BADWEB_PUBLIC_MODE) return;
+        const relevant = mutations.some(function(mut) {
+          const t = mut.target;
+          if (!t || !t.closest) return mut.addedNodes && mut.addedNodes.length > 0;
+          if (t.closest('#smUmpirePickerModal, #smBlockOrderModal, #smDaySettingsModal, #smRulesSettingsModal')) return false;
+          return mut.addedNodes && mut.addedNodes.length > 0;
+        });
+        if (!relevant) return;
+        runCourtUiSync_();
+      });
+      lccObserver_.observe(document.body, { childList: true, subtree: true });
+    }
+    runCourtUiSync_();
+    setTimeout(function() { hookCourtRenderers_(); runCourtUiSync_(); }, 250);
+    setTimeout(runCourtUiSync_, 800);
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initLiveCourtEnhancements_);
+  } else {
+    initLiveCourtEnhancements_();
+  }
 })();
