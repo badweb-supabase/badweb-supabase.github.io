@@ -2149,11 +2149,11 @@ window.addEventListener('DOMContentLoaded', function() {
     const st = document.createElement('style');
     st.id = 'smStepBStyles';
     st.textContent =
-      '.smb-box{margin-top:14px;padding:12px 14px;border-radius:14px;background:#f8fafc;border:1.5px solid #cbd5e1;}' +
+      '.smb-box{margin:12px 0;padding:12px 14px;border-radius:14px;background:#f8fafc;border:1.5px solid #cbd5e1;text-align:left;}' +
       '.smb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;}' +
       '.smb-title{font-size:0.88rem;font-weight:800;color:#0f172a;}' +
       '.smb-sub{font-size:0.74rem;color:#64748b;font-weight:600;}' +
-      '.smb-list{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow-y:auto;padding-right:2px;}' +
+      '.smb-list{display:flex;flex-direction:column;gap:7px;max-height:220px;overflow-y:auto;padding-right:2px;}' +
       '.smb-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:10px;background:#ffffff;border:1.5px solid #e2e8f0;cursor:grab;transition:border-color 0.15s,box-shadow 0.15s;}' +
       '.smb-item.dragging{opacity:0.55;border-color:#f59e0b;box-shadow:0 6px 16px rgba(245,158,11,0.22);}' +
       '.smb-item-left{display:flex;align-items:center;gap:8px;min-width:0;}' +
@@ -2167,25 +2167,37 @@ window.addEventListener('DOMContentLoaded', function() {
     document.head.appendChild(st);
   }
 
-  function findOpenModalBody_(preferId) {
-    if (preferId) {
-      const m = document.getElementById(preferId);
-      if (m) return m.querySelector('.modal-body, .sm-modal-body, .modal-content') || m;
-    }
-    const modals = Array.from(document.querySelectorAll('.modal, .modal-backdrop, [id*="Modal"]')).filter(function(el) {
+  function findModalBoxByText_(keywords) {
+    const candidates = Array.from(document.querySelectorAll('div, section')).filter(function(el) {
+      if (el.id === 'smBlockOrderModal' || el.id === 'smDaySettingsModal' || el.id === 'smRulesSettingsModal') return false;
       const cs = window.getComputedStyle(el);
-      return cs.display !== 'none' && cs.visibility !== 'hidden' && el.offsetWidth > 0;
+      if (cs.display === 'none' || cs.visibility === 'hidden' || el.offsetWidth < 300 || el.offsetHeight < 150) return false;
+      if (el.querySelectorAll('button').length < 2) return false;
+      const txt = el.textContent || '';
+      return keywords.some(function(k) { return txt.indexOf(k) !== -1; });
     });
-    const last = modals[modals.length - 1];
-    return last ? (last.querySelector('.modal-body, .sm-modal-body') || last) : null;
+    // เลือกกล่องที่เล็กที่สุด (ชั้นในสุดของหน้าต่าง Modal)
+    candidates.sort(function(a, b) { return (a.textContent || '').length - (b.textContent || '').length; });
+    return candidates[0] || null;
   }
 
   function getSelectedGroupCatsFromModal_(container) {
+    const catCodes = (DB.categories || []).map(function(c) { return String(c.code || '').toUpperCase(); });
     const checked = container ? Array.from(container.querySelectorAll('input[type="checkbox"]:checked')) : [];
-    const cats = checked.map(function(cb) { return String(cb.value || cb.getAttribute('data-cat') || '').trim().toUpperCase(); })
-      .filter(function(c) { return c && DB._catByCode && DB._catByCode[c]; });
+    const cats = [];
+    checked.forEach(function(cb) {
+      const val = String(cb.value || cb.getAttribute('data-cat') || '').trim().toUpperCase();
+      if (val && DB._catByCode && DB._catByCode[val]) {
+        if (cats.indexOf(val) === -1) cats.push(val);
+        return;
+      }
+      const rowTxt = ((cb.closest('label, div') || {}).textContent || '').toUpperCase();
+      catCodes.forEach(function(code) {
+        if (rowTxt.indexOf(code) !== -1 && cats.indexOf(code) === -1) cats.push(code);
+      });
+    });
     if (cats.length) return cats;
-    return (DB.categories || []).map(function(c) { return String(c.code || '').toUpperCase(); }).filter(function(code) {
+    return catCodes.filter(function(code) {
       return DB.appSettings && DB.appSettings['group_lock_' + code] && DB.appSettings['group_lock_' + code].groups;
     });
   }
@@ -2203,9 +2215,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
     const flat = [];
     smbGroupBlocks_.forEach(function(b) {
-      b.matches.forEach(function(m) {
-        flat.push(Object.assign({ _ref: m }, m));
-      });
+      b.matches.forEach(function(m) { flat.push(Object.assign({ _ref: m }, m)); });
     });
     const timed = assignEstimatedTimes_(flat, cfg, 1);
     timed.forEach(function(t) {
@@ -2270,49 +2280,49 @@ window.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+  function insertBeforeModalFooter_(modalEl, box) {
+    const cancelBtn = Array.from(modalEl.querySelectorAll('button')).find(function(b) {
+      return (b.textContent || '').trim() === 'ยกเลิก';
+    });
+    const footRow = cancelBtn ? cancelBtn.parentElement : null;
+    if (footRow && footRow.parentElement && footRow.parentElement !== modalEl.parentElement) {
+      footRow.parentElement.insertBefore(box, footRow);
+    } else {
+      modalEl.appendChild(box);
+    }
+  }
+
   function injectGroupGenBlockOrder_() {
     installStepBStyles_();
-    const modalBody = findOpenModalBody_('smGroupGenModal');
-    if (!modalBody) return;
+    const modalEl = findModalBoxByText_(['สร้างโปรแกรมรอบแบ่งกลุ่ม']);
+    if (!modalEl || modalEl.querySelector('#smbGroupOrderBox')) return;
 
-    let box = modalBody.querySelector('#smbGroupOrderBox');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'smbGroupOrderBox';
-      box.className = 'smb-box';
-      box.innerHTML =
-        '<div class="smb-head">' +
-          '<div>' +
-            '<div class="smb-title">📋 ลำดับบล็อกรอบแบ่งกลุ่ม (จัดอัตโนมัติ)</div>' +
-            '<div class="smb-sub">ลากวางหรือกด ↑ ↓ เพื่อปรับลำดับก่อนกดสร้างโปรแกรม</div>' +
-          '</div>' +
-          '<button type="button" class="smb-btn" id="smbGroupAutoBtn">⚡ จัดคิวอัตโนมัติ</button>' +
+    const box = document.createElement('div');
+    box.id = 'smbGroupOrderBox';
+    box.className = 'smb-box';
+    box.innerHTML =
+      '<div class="smb-head">' +
+        '<div>' +
+          '<div class="smb-title">📋 ลำดับบล็อกรอบแบ่งกลุ่ม (จัดอัตโนมัติ)</div>' +
+          '<div class="smb-sub">ลากวางหรือกด ↑ ↓ เพื่อปรับลำดับก่อนกดสร้างโปรแกรม</div>' +
         '</div>' +
-        '<div class="smb-warn-slot"></div>' +
-        '<div class="smb-list"></div>';
-      modalBody.appendChild(box);
+        '<button type="button" class="smb-btn" id="smbGroupAutoBtn">⚡ จัดคิวอัตโนมัติ</button>' +
+      '</div>' +
+      '<div class="smb-warn-slot"></div>' +
+      '<div class="smb-list"></div>';
+    insertBeforeModalFooter_(modalEl, box);
 
-      box.querySelector('#smbGroupAutoBtn').addEventListener('click', function() {
-        const cats = getSelectedGroupCatsFromModal_(modalBody);
-        const raw = buildGroupBlocks_(cats, {});
-        smbGroupBlocks_ = autoOrderGroupBlocks_(raw, {}).orderedBlocks;
-        renderSmbGroupList_(box);
-      });
-
-      modalBody.addEventListener('change', function(e) {
-        if (e.target && e.target.type === 'checkbox') {
-          const cats = getSelectedGroupCatsFromModal_(modalBody);
-          const raw = buildGroupBlocks_(cats, {});
-          smbGroupBlocks_ = autoOrderGroupBlocks_(raw, {}).orderedBlocks;
-          renderSmbGroupList_(box);
-        }
-      });
-    }
-
-    const cats = getSelectedGroupCatsFromModal_(modalBody);
-    const raw = buildGroupBlocks_(cats, {});
-    smbGroupBlocks_ = autoOrderGroupBlocks_(raw, {}).orderedBlocks;
-    renderSmbGroupList_(box);
+    const refresh = function() {
+      const cats = getSelectedGroupCatsFromModal_(modalEl);
+      const raw = buildGroupBlocks_(cats, {});
+      smbGroupBlocks_ = autoOrderGroupBlocks_(raw, {}).orderedBlocks;
+      renderSmbGroupList_(box);
+    };
+    box.querySelector('#smbGroupAutoBtn').addEventListener('click', refresh);
+    modalEl.addEventListener('change', function(e) {
+      if (e.target && e.target.type === 'checkbox') refresh();
+    });
+    refresh();
   }
 
   function renderSmbKoList_(box) {
@@ -2362,51 +2372,45 @@ window.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  function buildDefaultKoBlocksForModal_(modalBody) {
-    const sel = modalBody ? modalBody.querySelector('select') : null;
+  function buildDefaultKoBlocksForModal_(modalEl) {
+    const sel = modalEl ? modalEl.querySelector('select') : null;
     const cat = sel && sel.value ? String(sel.value).toUpperCase() : ((DB.categories && DB.categories[0] && DB.categories[0].code) || '');
     if (!cat) return [];
-    const rounds = ['รอบ 16 ทีม', 'รอบ 8 ทีม (ก่อนรองฯ)', 'รอบรองชนะเลิศ', 'รอบชิงชนะเลิศ'];
-    return rounds.map(function(r) { return { catCode: cat, roundName: r }; });
+    return ['รอบ 16 ทีม', 'รอบ 8 ทีม (ก่อนรองฯ)', 'รอบรองชนะเลิศ', 'รอบชิงชนะเลิศ'].map(function(r) {
+      return { catCode: cat, roundName: r };
+    });
   }
 
   function injectKoGenBlockOrder_() {
     installStepBStyles_();
-    const modalBody = findOpenModalBody_('smKoGenModal');
-    if (!modalBody) return;
+    const modalEl = findModalBoxByText_(['สร้างสาย KO', 'สร้างสายการแข่งขันรอบน็อคเอาท์', 'สร้างสายรอบน็อกเอาต์']);
+    if (!modalEl || modalEl.querySelector('#smbKoOrderBox')) return;
 
-    let box = modalBody.querySelector('#smbKoOrderBox');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'smbKoOrderBox';
-      box.className = 'smb-box';
-      box.innerHTML =
-        '<div class="smb-head">' +
-          '<div>' +
-            '<div class="smb-title">🏆 ลำดับรอบน็อคเอาท์ (จัดอัตโนมัติ)</div>' +
-            '<div class="smb-sub">ลากวางหรือกด ↑ ↓ เพื่อปรับลำดับก่อนกดสร้างสาย KO</div>' +
-          '</div>' +
-          '<button type="button" class="smb-btn" id="smbKoAutoBtn">⚡ จัดคิวอัตโนมัติ</button>' +
+    const box = document.createElement('div');
+    box.id = 'smbKoOrderBox';
+    box.className = 'smb-box';
+    box.innerHTML =
+      '<div class="smb-head">' +
+        '<div>' +
+          '<div class="smb-title">🏆 ลำดับรอบน็อคเอาท์ (จัดอัตโนมัติ)</div>' +
+          '<div class="smb-sub">ลากวางหรือกด ↑ ↓ เพื่อปรับลำดับก่อนกดสร้างสาย KO</div>' +
         '</div>' +
-        '<div class="smb-list"></div>';
-      modalBody.appendChild(box);
+        '<button type="button" class="smb-btn" id="smbKoAutoBtn">⚡ จัดคิวอัตโนมัติ</button>' +
+      '</div>' +
+      '<div class="smb-list"></div>';
+    insertBeforeModalFooter_(modalEl, box);
 
-      box.querySelector('#smbKoAutoBtn').addEventListener('click', function() {
-        smbKoBlocks_ = buildDefaultKoBlocksForModal_(modalBody);
-        renderSmbKoList_(box);
-      });
-      modalBody.addEventListener('change', function(e) {
-        if (e.target && e.target.tagName === 'SELECT') {
-          smbKoBlocks_ = buildDefaultKoBlocksForModal_(modalBody);
-          renderSmbKoList_(box);
-        }
-      });
-    }
-    smbKoBlocks_ = buildDefaultKoBlocksForModal_(modalBody);
-    renderSmbKoList_(box);
+    const refresh = function() {
+      smbKoBlocks_ = buildDefaultKoBlocksForModal_(modalEl);
+      renderSmbKoList_(box);
+    };
+    box.querySelector('#smbKoAutoBtn').addEventListener('click', refresh);
+    modalEl.addEventListener('change', function(e) {
+      if (e.target && e.target.tagName === 'SELECT') refresh();
+    });
+    refresh();
   }
 
-  // เชื่อมลำดับที่จัดไว้ในหน้าต่างสร้างโปรแกรมเข้ากับ API สร้างแมตช์จริง
   const origGenGroupStepB_ = API.generateGroupMatchesFromDraw;
   API.generateGroupMatchesFromDraw = async function(opts) {
     if (Array.isArray(smbGroupBlocks_) && smbGroupBlocks_.length) {
@@ -2431,26 +2435,15 @@ window.addEventListener('DOMContentLoaded', function() {
     return origCreateKoStepB_.apply(this, arguments);
   };
 
+  // ใช้ MutationObserver จับทุกครั้งที่มีการเปิดหน้าต่างสร้างโปรแกรมรอบกลุ่มหรือสร้างสาย KO
   window.addEventListener('DOMContentLoaded', function() {
-    setTimeout(function() {
-      if (typeof window.smOpenGroupGenModal === 'function' && !window.smOpenGroupGenModal._stepB) {
-        const origG = window.smOpenGroupGenModal;
-        window.smOpenGroupGenModal = function() {
-          const r = origG.apply(this, arguments);
-          setTimeout(injectGroupGenBlockOrder_, 90);
-          return r;
-        };
-        window.smOpenGroupGenModal._stepB = true;
-      }
-      if (typeof window.smOpenKnockoutGenModal === 'function' && !window.smOpenKnockoutGenModal._stepB) {
-        const origK = window.smOpenKnockoutGenModal;
-        window.smOpenKnockoutGenModal = function() {
-          const r = origK.apply(this, arguments);
-          setTimeout(injectKoGenBlockOrder_, 90);
-          return r;
-        };
-        window.smOpenKnockoutGenModal._stepB = true;
-      }
-    }, 300);
+    let smbTimer = null;
+    new MutationObserver(function() {
+      clearTimeout(smbTimer);
+      smbTimer = setTimeout(function() {
+        injectGroupGenBlockOrder_();
+        injectKoGenBlockOrder_();
+      }, 60);
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   });
 })();
