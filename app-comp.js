@@ -4685,7 +4685,9 @@ function ensureScheduleStatusStyles_() {
     '.mc-score-box{min-width:36px;height:38px;padding:0 9px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:900;line-height:1;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#ffffff 0%,#e2e8f0 100%);color:#334155;border:1.5px solid #cbd5e1;box-shadow:0 2px 5px rgba(15,23,42,0.07);}' +
     '.mc-score-box.is-lead{background:linear-gradient(135deg,#1e3a8a 0%,#0f172a 100%);color:#ffffff;border-color:#0f172a;box-shadow:0 4px 10px rgba(30,58,138,0.28);}' +
     '.match-card-tl.is-live-card .mc-score-box.is-lead{background:linear-gradient(135deg,#047857 0%,#10b981 100%);color:#ffffff;border-color:#047857;box-shadow:0 4px 12px rgba(16,185,129,0.36);}' +
-    '.mc-foot-actions-only{display:flex;justify-content:flex-end;align-items:center;gap:5px;flex-wrap:wrap;padding-top:8px;margin-top:2px;border-top:1px solid #e2e8f0;}';
+    '.mc-foot-actions-only{display:flex;justify-content:flex-end;align-items:center;gap:5px;flex-wrap:wrap;padding-top:8px;margin-top:2px;border-top:1px solid #e2e8f0;}''.sm-cat-block-divider{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;margin-top:4px;border-radius:10px;background:linear-gradient(90deg,#0f172a 0%,#1e3a8a 100%);color:#ffffff;font-size:0.84rem;font-weight:800;box-shadow:0 2px 8px rgba(15,23,42,0.12);}' +
+    '.sm-cat-block-divider span.sm-cbd-sub{font-size:0.74rem;font-weight:700;background:rgba(255,255,255,0.16);padding:2px 10px;border-radius:999px;color:#fde047;}' +;
+
   document.head.appendChild(st);
 }
 
@@ -4938,7 +4940,12 @@ function renderScheduleAndOverview(skipFetch) {
     }
 
     const stageTitle = stageF === 'KO' ? 'รอบน็อคเอาท์' : 'รอบแบ่งกลุ่ม';
-    const gKey = 'วันที่ ' + dNo + (m.matchDate ? (' (' + m.matchDate + ')') : '') + ' - ' + stageTitle;
+    const rawTime = String(m.time || '').trim();
+    const hMatch = rawTime.match(/^(\d{1,2}):/);
+    const hourLabel = hMatch
+      ? (hMatch[1].padStart(2, '0') + ':00 น.')
+      : 'รอระบุเวลา';
+    const gKey = 'วันที่ ' + dNo + ' • ช่วงเวลา ' + hourLabel + ' (' + stageTitle + ')';
 
     if (!groups[gKey]) groups[gKey] = [];
     groups[gKey].push({
@@ -4999,7 +5006,23 @@ function renderScheduleAndOverview(skipFetch) {
 
   const courtList = smGetCourtNamesClient_();
   tlWrap.innerHTML = quickBarHtml + keys.map(function(k) {
+    let lastBlockKey = '';
     const cards = groups[k].map(function(item) {
+      const mItem = item.m;
+      const rdNum = Number(mItem.roundOrder || 0);
+      const rdLabel = rdNum > 0
+        ? (stageF === 'KO' ? (mItem.round || ('รอบที่ ' + rdNum)) : ('นัดที่ ' + rdNum))
+        : (mItem.round || 'รอบแข่งขัน');
+      const curBlockKey = String(mItem.category || '') + '|' + rdLabel;
+      let blockHeaderHtml = '';
+      if (curBlockKey !== lastBlockKey) {
+        lastBlockKey = curBlockKey;
+        blockHeaderHtml =
+          '<div class="sm-cat-block-divider">' +
+            '<span>🏷️ ประเภท ' + esc(mItem.category || '-') + ' • ' + esc(rdLabel) + '</span>' +
+            '<span class="sm-cbd-sub">เริ่มคิวที่ ' + item.no + '</span>' +
+          '</div>';
+      }
       const m = item.m;
       const isFinished = m.status === 'Finished';
       const isLive = m.status === 'Live';
@@ -5152,7 +5175,7 @@ function renderScheduleAndOverview(skipFetch) {
             (canManage ? '<button type="button" class="btn btn-danger btn-sm" onclick="deleteMatch(\'' + smJsStr_(m.matchId) + '\')">ลบ</button>' : '')
           );
 
-      return '<div class="match-card-tl ' + cardStateCls + (hasConf ? ' has-conflict' : '') + '" style="cursor:pointer;" onclick="if(!event.target.closest(\'button,select,input\')) openMatchPosterModal(\'' + smJsStr_(m.matchId) + '\')">' +
+      return blockHeaderHtml + '<div class="match-card-tl ' + cardStateCls + (hasConf ? ' has-conflict' : '') + '" style="cursor:pointer;" onclick="if(!event.target.closest(\'button,select,input\')) openMatchPosterModal(\'' + smJsStr_(m.matchId) + '\')">' +
         statusBannerHtml +
         '<div class="mc-card-inner">' +
           '<div class="mc-head">' +

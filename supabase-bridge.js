@@ -533,7 +533,7 @@
           scheduled_time: timed[i].scheduled_time,
           scheduled_duration: timed[i].scheduled_duration
         }).eq('id', timed[i].uuid);
-      }
+      }ห
       return refreshAndReturn_({ updatedCount: timed.length });
     },
 
