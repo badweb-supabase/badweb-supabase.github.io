@@ -128,7 +128,216 @@
     const cs = buildCourtStatesObj_();
     return Object.assign({ ok: true, courtStates: cs.courtStates }, extra || {});
   }
+/* ---------- 2.5 Schedule Queue & Time-Slot Engine (Step 1) ---------- */
+  function toMins_(tStr) {
+    const p = String(tStr || '09:00').split(':');
+    return (parseInt(p[0], 10) || 9) * 60 + (parseInt(p[1], 10) || 0);
+  }
+  function fmtMins_(m) {
+    const hh = String(Math.floor(m / 60) % 24).padStart(2, '0');
+    const mm = String(m % 60).padStart(2, '0');
+    return hh + ':' + mm;
+  }
+  function skipPauseWindows_(mins, avgMins, pauseWindows) {
+    let cur = mins;
+    const wins = Array.isArray(pauseWindows) ? pauseWindows : [];
+    for (let guard = 0; guard < 20; guard++) {
+      let shifted = false;
+      for (let i = 0; i < wins.length; i++) {
+        const w = wins[i];
+        if (!w || !w.start || !w.end) continue;
+        const ws = toMins_(w.start), we = toMins_(w.end);
+        if (we > ws && cur < we && (cur + avgMins) > ws) {
+          cur = we;
+          shifted = true;
+        }
+      }
+      if (!shifted) break;
+    }
+    return cur;
+  }
 
+  function buildGroupBlocks_(cats, cfg) {
+    const blocks = [];
+    (cats || []).forEach(function(rawCat) {
+      const catCode = String(rawCat || '').trim().toUpperCase();
+      const catObj = DB._catByCode && DB._catByCode[catCode];
+      const lk = DB.appSettings && DB.appSettings['group_lock_' + catCode];
+      if (!catObj || !lk || !lk.groups) return;
+
+      const groupKeys = Object.keys(lk.groups).sort();
+      let totalTeams = 0;
+      const groupRounds = {};
+      let maxRounds = 0;
+
+      groupKeys.forEach(function(gk) {
+        const members = (lk.groups[gk] || []).slice();
+        totalTeams += members.length;
+        if (members.length < 2) { groupRounds[gk] = []; return; }
+        if (members.length % 2 === 1) members.push(null); // กลุ่มคี่: 1 ทีมว่างในนัดนั้น
+        const n = members.length;
+        const rounds = [];
+        for (let r = 0; r < n - 1; r++) {
+          const pairs = [];
+          for (let i = 0; i < n / 2; i++) {
+            const a = members[i], b = members[n - 1 - i];
+            if (a && b) pairs.push([a, b]);
+          }
+          rounds.push(pairs);
+          members.splice(1, 0, members.pop());
+        }
+        groupRounds[gk] = rounds;
+        if (rounds.length > maxRounds) maxRounds = rounds.length;
+      });
+
+      const gCounter = {};
+      for (let r = 0; r < maxRounds; r++) {
+        const blockMatches = [];
+        // ภายในบล็อกให้จบทีละกลุ่ม: กลุ่ม A ครบ แล้วต่อ B, C
+        groupKeys.forEach(function(gk) {
+          const pairs = (groupRounds[gk] && groupRounds[gk][r]) || [];
+          const ch = gk.replace(/^G/i, '');
+          pairs.forEach(function(pair) {
+            gCounter[gk] = (gCounter[gk] || 0) + 1;
+            blockMatches.push({
+              category_id: catObj.id,
+              catCode: catCode,
+              match_code: catCode + '-G' + ch + String(gCounter[gk]).padStart(2, '0'),
+              stage: 'GROUP',
+              group_code: gk,
+              round_name: 'รอบแบ่งกลุ่ม Group ' + ch + ' (นัดที่ ' + (r + 1) + ')',
+              round_order: r + 1,
+              team_a_id: pair[0].id || findTeamUuid_(pair[0].teamId, catCode),
+              team_b_id: pair[1].id || findTeamUuid_(pair[1].teamId, catCode),
+              teamAName: pair[0].playersText || pair[0].teamLabel || '',
+              teamBName: pair[1].playersText || pair[1].teamLabel || ''
+            });
+          });
+        });
+        if (blockMatches.length) {
+          blocks.push({
+            id: catCode + '|R' + (r + 1),
+            catCode: catCode,
+            roundNo: r + 1,
+            totalTeams: totalTeams,
+            isSmallCat: totalTeams <= 16,
+            matches: blockMatches
+          });
+        }
+      }
+    });
+    return blocks;
+  }
+
+  function autoOrderGroupBlocks_(blocks, cfg) {
+    const warnings = [];
+    const byKey = {};
+    blocks.forEach(function(b) { byKey[b.id] = b; });
+
+    // 1) ถ้ามีการตั้ง groupSequence ในหน้าตั้งค่า ให้ยึดลำดับนั้นก่อน
+    const seq = (cfg && Array.isArray(cfg.groupSequence)) ? cfg.groupSequence : [];
+    const ordered = [];
+    const used = {};
+    if (seq.length) {
+      seq.forEach(function(item) {
+        const c = String(item.cat || '').trim().toUpperCase();
+        const rd = String(item.round || 'ALL').trim().toUpperCase();
+        if (rd === 'ALL') {
+          blocks.filter(function(b) { return b.catCode === c && !used[b.id]; })
+            .sort(function(a, b) { return a.roundNo - b.roundNo; })
+            .forEach(function(b) { used[b.id] = true; ordered.push(b); });
+        } else {
+          const k = c + '|' + rd;
+          if (byKey[k] && !used[k]) { used[k] = true; ordered.push(byKey[k]); }
+        }
+      });
+    }
+
+    // 2) บล็อกที่เหลือ: จัดอัตโนมัติ (<=16 ทีมสลับคั่น, >16 ทีมแข่งต่อเป็นรอบได้)
+    const rem = blocks.filter(function(b) { return !used[b.id]; });
+    const largeByCat = {};
+    const smallQueues = {};
+    rem.forEach(function(b) {
+      if (!b.isSmallCat) {
+        if (!largeByCat[b.catCode]) largeByCat[b.catCode] = [];
+        largeByCat[b.catCode].push(b);
+      } else {
+        if (!smallQueues[b.catCode]) smallQueues[b.catCode] = [];
+        smallQueues[b.catCode].push(b);
+      }
+    });
+    Object.keys(largeByCat).forEach(function(c) {
+      largeByCat[c].sort(function(a, b) { return a.roundNo - b.roundNo; });
+      largeByCat[c].forEach(function(b) { ordered.push(b); });
+    });
+    Object.keys(smallQueues).forEach(function(c) {
+      smallQueues[c].sort(function(a, b) { return a.roundNo - b.roundNo; });
+    });
+
+    // สลับคั่นประเภททีมน้อย โดยหยิบประเภทที่เหลือนัดเยอะสุดก่อนและไม่ซ้ำประเภทก่อนหน้า
+    while (true) {
+      const avail = Object.keys(smallQueues).filter(function(c) { return smallQueues[c].length > 0; });
+      if (!avail.length) break;
+      const lastCat = ordered.length ? ordered[ordered.length - 1].catCode : '';
+      avail.sort(function(a, b) { return smallQueues[b].length - smallQueues[a].length; });
+      let pickCat = avail.find(function(c) { return c !== lastCat; }) || avail[0];
+      ordered.push(smallQueues[pickCat].shift());
+    }
+
+    // ตรวจแจ้งเตือนกรณีประเภททีมน้อย (<=16) ต้องแข่งติดกัน 2 นัด
+    for (let i = 1; i < ordered.length; i++) {
+      const prev = ordered[i - 1], cur = ordered[i];
+      if (cur.isSmallCat && prev.catCode === cur.catCode) {
+        warnings.push('ประเภท ' + cur.catCode + ' (' + cur.totalTeams + ' ทีม) มีนัดที่ ' + prev.roundNo + ' และนัดที่ ' + cur.roundNo + ' ต่อกัน เนื่องจากไม่มีประเภทอื่นคั่น');
+      }
+    }
+    return { orderedBlocks: ordered, warnings: warnings };
+  }
+
+  function assignEstimatedTimes_(matches, cfg, dayNo) {
+    const courtsCount = Math.max(1, Number((cfg && cfg.activeCourtsCount) || (DB.courts && DB.courts.length) || 6));
+    const avgMins = Math.max(5, Number((cfg && cfg.avgMatchMinutes) || 20));
+    const dayCfg = ((cfg && cfg.days) || []).find(function(d) { return Number(d.dayNo) === Number(dayNo); }) || {};
+    const startMins = toMins_(dayCfg.startTime || '09:00');
+    const pauseWins = (cfg && cfg.pauseWindows) || [];
+
+    let slotTime = skipPauseWindows_(startMins, avgMins, pauseWins);
+    let slotCount = 0;
+    let slotTeams = {};
+    let slotStageByCat = {};
+
+    return (matches || []).map(function(m, idx) {
+      const tA = String(m.team_a_id || m.teamAId || '');
+      const tB = String(m.team_b_id || m.teamBId || '');
+      const cat = String(m.catCode || m.category || '').toUpperCase();
+      const rdOrd = Number(m.round_order || m.roundOrder || 0);
+
+      const teamConflict = (tA && slotTeams[tA]) || (tB && slotTeams[tB]);
+      const koRoundConflict = (m.stage === 'KNOCKOUT' && cat && slotStageByCat[cat] !== undefined && slotStageByCat[cat] < rdOrd);
+
+      if (slotCount >= courtsCount || teamConflict || koRoundConflict) {
+        slotTime = skipPauseWindows_(slotTime + avgMins, avgMins, pauseWins);
+        slotCount = 0;
+        slotTeams = {};
+        slotStageByCat = {};
+      }
+      if (tA) slotTeams[tA] = true;
+      if (tB) slotTeams[tB] = true;
+      if (m.stage === 'KNOCKOUT' && cat) slotStageByCat[cat] = rdOrd;
+      slotCount++;
+
+      m.queue_order = idx + 1;
+      m.scheduled_time = fmtMins_(slotTime) + ':00';
+      m.scheduled_duration = avgMins;
+      return m;
+    });
+  }
+
+  window.BADWEB_SCHED_ENGINE = {
+    buildGroupBlocks: buildGroupBlocks_,
+    autoOrderGroupBlocks: autoOrderGroupBlocks_,
+    assignEstimatedTimes: assignEstimatedTimes_
+  };
   /* ---------- 3. Supabase Implementations for all 28 Methods ---------- */
   const API = {
     async createMatchesBulk(list, clrCat) {
@@ -303,23 +512,29 @@
       return refreshAndReturn_({ allocated: allocated, skippedConflicts: skippedConflicts });
     },
 
-    async recalculateScheduleTimes() {
+   async recalculateScheduleTimes() {
       const sb = getSb_();
       const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
-      const avg = Number(cfg.avgMatchMinutes || 30);
-      const courtsCount = Math.max(1, (DB.courts && DB.courts.length) || 4);
       const sched = (DB.matches || []).filter(function(m) { return m.status === 'Scheduled'; })
         .sort(function(a, b) { return (a.queueOrder || 9999) - (b.queueOrder || 9999); });
-      let updated = 0;
-      for (let i = 0; i < sched.length; i++) {
-        const wave = Math.floor(i / courtsCount);
-        const mins = 9 * 60 + wave * avg;
-        const hh = String(Math.floor(mins / 60) % 24).padStart(2, '0');
-        const mm = String(mins % 60).padStart(2, '0');
-        await sb.from('matches').update({ scheduled_time: hh + ':' + mm + ':00' }).eq('id', sched[i].uuid);
-        updated++;
+      const timed = assignEstimatedTimes_(sched.map(function(m) {
+        return {
+          uuid: m.uuid,
+          catCode: m.category,
+          stage: m.stage,
+          round_order: m.roundOrder || 0,
+          team_a_id: m.teamAId || '',
+          team_b_id: m.teamBId || ''
+        };
+      }), cfg, 1);
+
+      for (let i = 0; i < timed.length; i++) {
+        await sb.from('matches').update({
+          scheduled_time: timed[i].scheduled_time,
+          scheduled_duration: timed[i].scheduled_duration
+        }).eq('id', timed[i].uuid);
       }
-      return refreshAndReturn_({ updatedCount: updated });
+      return refreshAndReturn_({ updatedCount: timed.length });
     },
 
     async moveMatchCourt(matchId, courtName) {
@@ -364,90 +579,55 @@
       const sb = getSb_();
       const tid = await ensureActiveTournamentId_();
       const cats = (opts && opts.categories) || [];
-      let total = 0;
-      let qOrder = 1;
+      const dayNo = Number((opts && opts.dayNo) || 1);
+      const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
 
-      for (let ci = 0; ci < cats.length; ci++) {
-        const catCode = String(cats[ci]).toUpperCase();
-        const catObj = DB._catByCode[catCode];
-        const lk = DB.appSettings && DB.appSettings['group_lock_' + catCode];
-        if (!catObj || !lk || !lk.groups) continue;
-
-        if (opts && opts.replaceExisting) {
-          await sb.from('matches').delete().eq('tournament_id', tid).eq('category_id', catObj.id).eq('stage', 'GROUP');
-        } else {
-          const existingInCat = (DB.matches || []).filter(function(m) {
-            return m.categoryId === catObj.id && m.stage === 'GROUP';
-          });
-          const maxExistingQ = existingInCat.reduce(function(mx, m) {
-            const q = Number(m.queueOrder || 0);
-            return q > mx ? q : mx;
-          }, 0);
-          if (maxExistingQ >= qOrder) qOrder = maxExistingQ + 1;
-        }
-        const groupKeys = Object.keys(lk.groups).sort();
-        const groupRoundsMap = {};
-        let maxRounds = 0;
-
-        groupKeys.forEach(function(gk) {
-          const members = (lk.groups[gk] || []).slice();
-          if (members.length < 2) { groupRoundsMap[gk] = []; return; }
-          if (members.length % 2 === 1) members.push(null);
-          const n = members.length;
-          const rounds = [];
-          for (let r = 0; r < n - 1; r++) {
-            const pairs = [];
-            for (let i = 0; i < n / 2; i++) {
-              const a = members[i];
-              const b = members[n - 1 - i];
-              if (a && b) pairs.push([a, b]);
-            }
-            rounds.push(pairs);
-            members.splice(1, 0, members.pop());
+      if (opts && opts.replaceExisting) {
+        for (let ci = 0; ci < cats.length; ci++) {
+          const catObj = DB._catByCode[String(cats[ci]).toUpperCase()];
+          if (catObj) {
+            await sb.from('matches').delete().eq('tournament_id', tid).eq('category_id', catObj.id).eq('stage', 'GROUP');
           }
-          groupRoundsMap[gk] = rounds;
-          if (rounds.length > maxRounds) maxRounds = rounds.length;
-        });
-
-        const rows = [];
-        const groupMatchCounter = {};
-        for (let r = 0; r < maxRounds; r++) {
-          let maxPairsInRound = 0;
-          groupKeys.forEach(function(gk) {
-            const len = ((groupRoundsMap[gk] && groupRoundsMap[gk][r]) || []).length;
-            if (len > maxPairsInRound) maxPairsInRound = len;
-          });
-          for (let pIdx = 0; pIdx < maxPairsInRound; pIdx++) {
-            groupKeys.forEach(function(gk) {
-              const pair = groupRoundsMap[gk] && groupRoundsMap[gk][r] && groupRoundsMap[gk][r][pIdx];
-              if (!pair) return;
-              const ch = gk.replace(/^G/i, '');
-              groupMatchCounter[gk] = (groupMatchCounter[gk] || 0) + 1;
-              rows.push({
-                tournament_id: tid,
-                category_id: catObj.id,
-                match_code: catCode + '-G' + ch + String(groupMatchCounter[gk]).padStart(2, '0'),
-                stage: 'GROUP',
-                group_code: gk,
-                round_name: 'รอบแบ่งกลุ่ม Group ' + ch,
-                round_order: r + 1,
-                queue_order: qOrder++,
-                team_a_id: pair[0].id || findTeamUuid_(pair[0].teamId, catCode),
-                team_b_id: pair[1].id || findTeamUuid_(pair[1].teamId, catCode),
-                status: 'Scheduled',
-                score_summary: '0-0'
-              });
-            });
-          }
-        }
-        if (rows.length) {
-          const { error } = await sb.from('matches').insert(rows);
-          if (error) throw error;
-          total += rows.length;
         }
       }
-      return refreshAndReturn_({ totalMatches: total });
+
+      const blocks = buildGroupBlocks_(cats, cfg);
+      const plan = autoOrderGroupBlocks_(blocks, cfg);
+      const flat = [];
+      plan.orderedBlocks.forEach(function(b) {
+        b.matches.forEach(function(m) {
+          flat.push({
+            tournament_id: tid,
+            category_id: m.category_id,
+            catCode: m.catCode,
+            match_code: m.match_code,
+            stage: 'GROUP',
+            group_code: m.group_code,
+            round_name: m.round_name,
+            round_order: m.round_order,
+            court_id: null, // ไม่ผูกคอร์ทตายตัว
+            team_a_id: m.team_a_id,
+            team_b_id: m.team_b_id,
+            status: 'Scheduled',
+            score_summary: '0-0'
+          });
+        });
+      });
+
+      const timed = assignEstimatedTimes_(flat, cfg, dayNo);
+      const rows = timed.map(function(m) {
+        const r = Object.assign({}, m);
+        delete r.catCode;
+        return r;
+      });
+
+      if (rows.length) {
+        const { error } = await sb.from('matches').insert(rows);
+        if (error) throw error;
+      }
+      return refreshAndReturn_({ totalMatches: rows.length, warnings: plan.warnings });
     },
+
 
     async previewKnockoutFromStandings(cat, opts) {
       const catCode = String(cat || '').toUpperCase();
