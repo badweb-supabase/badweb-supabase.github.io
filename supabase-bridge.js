@@ -1871,7 +1871,7 @@
     installStep3RestAndUi_();
     setTimeout(decorateScheduleCardsStep3_, 300);
 
-    const tlWrap = document.getElementById('scheduleTimelineWrap');
+    const tlWrap = document.getElementById('scheduleTimelineContainer');
     if (tlWrap) {
       new MutationObserver(function() {
         setTimeout(decorateScheduleCardsStep3_, 40);
@@ -2492,14 +2492,13 @@
       injectKoGenBlockOrder_();
     };
     let smbTimer = null;
-    new MutationObserver(function() {
+    const obs = new MutationObserver(function() {
       clearTimeout(smbTimer);
       smbTimer = setTimeout(runCheck, 80);
-    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
-
-    document.addEventListener('click', function() {
-      setTimeout(runCheck, 150);
-      setTimeout(runCheck, 400);
+    });
+    ['smGroupGenModal', 'smKoPreviewModal'].forEach(function(mid) {
+      const el = document.getElementById(mid);
+      if (el) obs.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
     });
   });
 
@@ -3218,8 +3217,9 @@
       console.warn('Court UI enhancement error:', e);
     } finally {
       lccRunning_ = false;
-      if (lccObserver_ && document.body) {
-        lccObserver_.observe(document.body, { childList: true, subtree: true });
+      const ccTarget = document.getElementById('courtControlPage');
+      if (lccObserver_ && ccTarget) {
+        lccObserver_.observe(ccTarget, { childList: true, subtree: true });
       }
     }
   }
@@ -3240,19 +3240,17 @@
 
   function initLiveCourtEnhancements_() {
     hookCourtRenderers_();
-    if (!lccObserver_ && document.body) {
+    const ccTarget = document.getElementById('courtControlPage');
+    if (!lccObserver_ && ccTarget) {
       lccObserver_ = new MutationObserver(function(mutations) {
         if (lccRunning_ || window.BADWEB_PUBLIC_MODE) return;
         const relevant = mutations.some(function(mut) {
-          const t = mut.target;
-          if (!t || !t.closest) return mut.addedNodes && mut.addedNodes.length > 0;
-          if (t.closest('#smUmpirePickerModal, #smBlockOrderModal, #smDaySettingsModal, #smRulesSettingsModal')) return false;
           return mut.addedNodes && mut.addedNodes.length > 0;
         });
         if (!relevant) return;
         runCourtUiSync_();
       });
-      lccObserver_.observe(document.body, { childList: true, subtree: true });
+      lccObserver_.observe(ccTarget, { childList: true, subtree: true });
     }
     runCourtUiSync_();
     setTimeout(function() { hookCourtRenderers_(); runCourtUiSync_(); }, 250);
@@ -3338,7 +3336,7 @@
   window.addEventListener('DOMContentLoaded', function() {
     setTimeout(decorateScheduleUmpirePickers_, 350);
 
-    const tlWrap = document.getElementById('scheduleTimelineWrap');
+    const tlWrap = document.getElementById('scheduleTimelineContainer');
     if (tlWrap) {
       new MutationObserver(function() {
         setTimeout(decorateScheduleUmpirePickers_, 40);
@@ -3663,7 +3661,7 @@
         header.appendChild(pills);
       }
       const courtCount = (document.getElementById('setCourts') && document.getElementById('setCourts').value) ||
-        (typeof DB !== 'undefined' && DB.settings && DB.settings.courts) || 6;
+  (typeof DB !== 'undefined' && ((DB.settings && DB.settings.courtsCount) || (DB.courts && DB.courts.length))) || 6;
       const catCount = (typeof DB !== 'undefined' && Array.isArray(DB.categories)) ? DB.categories.length : 0;
       pills.innerHTML =
         '<span class="sm-sig-pill">🏟️ ' + escHtml_(courtCount) + ' สนาม</span>' +
