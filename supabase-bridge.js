@@ -2472,4 +2472,17 @@ window.addEventListener('DOMContentLoaded', function() {
       setTimeout(runCheck, 400);
     });
   });
+/* ---------- 12. Fallback for legacy handleServerResponse callback ---------- */
+  if (typeof window.handleServerResponse !== 'function') {
+    window.handleServerResponse = function(res) {
+      try {
+        if (typeof syncCompAliases_ === 'function') syncCompAliases_();
+        if (res && res.ok === false && typeof showToast === 'function') {
+          showToast(res.message || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์', 'error');
+        }
+      } catch (e) {
+        console.warn('handleServerResponse fallback:', e);
+      }
+    };
+  }
 })();
