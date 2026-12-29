@@ -1151,4 +1151,295 @@
       window.renderAllViews._luxCatPatched = true;
     }
   });
+/* ---------- 7. Step 2: Schedule Block Reorder & Live Preview Modal ---------- */
+  function installBlockOrderModal_() {
+    if (!document.getElementById('smBlockOrderStyles')) {
+      const st = document.createElement('style');
+      st.id = 'smBlockOrderStyles';
+      st.textContent =
+        '.sbo-backdrop{position:fixed;inset:0;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);z-index:9999;display:none;align-items:center;justify-content:center;padding:14px;}' +
+        '.sbo-backdrop.open{display:flex;}' +
+        '.sbo-modal{background:#f8fafc;width:100%;max-width:780px;max-height:90vh;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,0.32);display:flex;flex-direction:column;overflow:hidden;border:1px solid #cbd5e1;}' +
+        '.sbo-head{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#ffffff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;}' +
+        '.sbo-body{padding:14px 18px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;}' +
+        '.sbo-foot{padding:12px 18px;background:#ffffff;border-top:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}' +
+        '.sbo-warn{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;padding:9px 12px;border-radius:10px;font-size:0.8rem;font-weight:700;line-height:1.45;}' +
+        '.sbo-card{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:14px;padding:11px 14px;box-shadow:0 2px 6px rgba(15,23,42,0.04);transition:border-color 0.15s,box-shadow 0.15s;}' +
+        '.sbo-card.dragging{opacity:0.55;border-color:#f59e0b;box-shadow:0 8px 20px rgba(245,158,11,0.22);}' +
+        '.sbo-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}' +
+        '.sbo-left{display:flex;align-items:center;gap:10px;min-width:0;cursor:grab;}' +
+        '.sbo-drag{font-size:1.1rem;color:#94a3b8;user-select:none;}' +
+        '.sbo-badge{background:#0f172a;color:#fbbf24;font-size:0.78rem;font-weight:900;padding:4px 10px;border-radius:8px;white-space:nowrap;}' +
+        '.sbo-title{font-size:0.9rem;font-weight:800;color:#0f172a;}' +
+        '.sbo-meta{font-size:0.76rem;color:#475569;font-weight:600;margin-top:2px;}' +
+        '.sbo-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}' +
+        '.sbo-btn{border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;border-radius:8px;padding:5px 10px;font-size:0.78rem;font-weight:700;cursor:pointer;}' +
+        '.sbo-btn:hover{background:#f1f5f9;border-color:#94a3b8;}' +
+        '.sbo-btn:disabled{opacity:0.4;cursor:not-allowed;}' +
+        '.sbo-detail{margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;display:none;flex-direction:column;gap:5px;}' +
+        '.sbo-detail.open{display:flex;}' +
+        '.sbo-mrow{display:grid;grid-template-columns:64px 62px 72px minmax(0,1fr);gap:8px;align-items:center;padding:6px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;font-size:0.78rem;}' +
+        '@media(max-width:640px){.sbo-mrow{grid-template-columns:56px 56px 1fr;}.sbo-mrow .sbo-mgrp{display:none;}}';
+      document.head.appendChild(st);
+    }
+
+    if (!document.getElementById('smBlockOrderModal')) {
+      const wrap = document.createElement('div');
+      wrap.id = 'smBlockOrderModal';
+      wrap.className = 'sbo-backdrop';
+      wrap.innerHTML =
+        '<div class="sbo-modal">' +
+          '<div class="sbo-head">' +
+            '<div>' +
+              '<div style="font-size:1rem;font-weight:800;">🗂️ จัดลำดับบล็อกคิวแข่งขัน & ดูตัวอย่างเวลา</div>' +
+              '<div style="font-size:0.75rem;color:#cbd5e1;">ลากวางหรือกดลูกศร ↑↓ เพื่อย้ายทั้งบล็อก — เลขคิวและเวลาคำนวณใหม่ทันที</div>' +
+            '</div>' +
+            '<button type="button" class="sbo-btn" onclick="smCloseBlockOrderModal()">✕ ปิด</button>' +
+          '</div>' +
+          '<div class="sbo-body" id="sboModalBody"></div>' +
+          '<div class="sbo-foot">' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="smAutoSortBlocksPreview()">⚡ จัดสลับอัตโนมัติ (ตามกฎ 16 ทีม)</button>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button type="button" class="btn btn-outline btn-sm" onclick="smCloseBlockOrderModal()">ยกเลิก</button>' +
+              '<button type="button" id="sboSaveBtn" class="btn btn-gold btn-sm" onclick="smSaveBlockOrderToSupabase()">💾 บันทึกลำดับคิวและเวลา</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      wrap.addEventListener('click', function(e) {
+        if (e.target === wrap) window.smCloseBlockOrderModal();
+      });
+      document.body.appendChild(wrap);
+    }
+
+    // แทรกปุ่ม "🗂️ จัดลำดับบล็อก" ในแถบปุ่มหน้าตารางแข่งขัน
+    const schedPage = document.getElementById('schedulePage');
+    if (schedPage && !document.getElementById('btnOpenBlockOrderModal')) {
+      const genBtn = schedPage.querySelector('button[onclick*="smOpenGroupGenModal"]');
+      if (genBtn && genBtn.parentNode) {
+        const b = document.createElement('button');
+        b.id = 'btnOpenBlockOrderModal';
+        b.type = 'button';
+        b.className = 'btn btn-outline btn-sm';
+        b.setAttribute('data-role', 'manager-only');
+        b.textContent = '🗂️ จัดลำดับบล็อก';
+        b.onclick = function() { window.smOpenBlockOrderModal(); };
+        genBtn.parentNode.insertBefore(b, genBtn.nextSibling);
+      }
+    }
+  }
+
+  let sboBlocks_ = [];
+  let sboExpanded_ = {};
+  let sboDragIdx_ = -1;
+
+  function sboRecalcPreview_() {
+    const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
+    const flat = [];
+    sboBlocks_.forEach(function(b) {
+      b.matches.forEach(function(m) {
+        flat.push({
+          uuid: m.uuid,
+          matchId: m.matchId,
+          catCode: b.catCode,
+          stage: m.stage || 'GROUP',
+          groupCode: m.groupCode || '',
+          round_order: b.roundNo,
+          team_a_id: m.teamAId || '',
+          team_b_id: m.teamBId || '',
+          teamA: m.teamA || '-',
+          teamB: m.teamB || '-',
+          _ref: m
+        });
+      });
+    });
+    const timed = assignEstimatedTimes_(flat, cfg, 1);
+    timed.forEach(function(t) {
+      t._ref._previewQueue = t.queue_order;
+      t._ref._previewTime = String(t.scheduled_time || '').slice(0, 5);
+    });
+
+    const warnings = [];
+    for (let i = 1; i < sboBlocks_.length; i++) {
+      const prev = sboBlocks_[i - 1], cur = sboBlocks_[i];
+      if (cur.isSmallCat && prev.catCode === cur.catCode) {
+        warnings.push('⚠️ ประเภท ' + cur.catCode + ' (' + cur.totalTeams + ' ทีม) มีนัดที่ ' + prev.roundNo + ' และนัดที่ ' + cur.roundNo + ' ต่อกัน');
+      }
+    }
+    return warnings;
+  }
+
+  function sboRenderModal_() {
+    const body = document.getElementById('sboModalBody');
+    if (!body) return;
+    if (!sboBlocks_.length) {
+      body.innerHTML = '<div style="text-align:center;padding:28px;color:#64748b;font-weight:700;">ยังไม่มีแมตช์รอบแบ่งกลุ่มที่รอแข่งขัน (กรุณากด "สร้างโปรแกรมรอบกลุ่ม" ก่อน)</div>';
+      return;
+    }
+
+    const warnings = sboRecalcPreview_();
+    const safeEsc = (typeof esc === 'function') ? esc : function(s) { return String(s || ''); };
+    let html = '';
+
+    if (warnings.length) {
+      html += '<div class="sbo-warn">' + warnings.map(safeEsc).join('<br>') + '</div>';
+    }
+
+    html += sboBlocks_.map(function(b, idx) {
+      const firstM = b.matches[0];
+      const lastM = b.matches[b.matches.length - 1];
+      const qRange = firstM && lastM ? ('คิว ' + firstM._previewQueue + '–' + lastM._previewQueue) : '-';
+      const tRange = firstM && lastM
+        ? (firstM._previewTime === lastM._previewTime ? (firstM._previewTime + ' น.') : (firstM._previewTime + ' – ' + lastM._previewTime + ' น.'))
+        : '-';
+      const isOpen = !!sboExpanded_[b.id];
+
+      const rowsHtml = b.matches.map(function(m) {
+        return '<div class="sbo-mrow">' +
+          '<b style="color:#0f172a;">คิว ' + m._previewQueue + '</b>' +
+          '<span style="color:#1d4ed8;font-weight:700;">' + safeEsc(m._previewTime) + '</span>' +
+          '<span class="sbo-mgrp" style="color:#64748b;">กลุ่ม ' + safeEsc(String(m.groupCode || '-').replace(/^G/i, '')) + '</span>' +
+          '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + safeEsc(m.teamA) + ' <b>VS</b> ' + safeEsc(m.teamB) + '</span>' +
+        '</div>';
+      }).join('');
+
+      return '<div class="sbo-card" draggable="true" data-idx="' + idx + '">' +
+        '<div class="sbo-card-top">' +
+          '<div class="sbo-left">' +
+            '<span class="sbo-drag" title="ลากเพื่อย้ายบล็อก">⋮⋮</span>' +
+            '<span class="sbo-badge">' + safeEsc(b.catCode) + ' • นัด ' + b.roundNo + '</span>' +
+            '<div>' +
+              '<div class="sbo-title">' + safeEsc(qRange) + ' &nbsp;|&nbsp; เวลา ' + safeEsc(tRange) + '</div>' +
+              '<div class="sbo-meta">' + b.matches.length + ' คู่ • ' + b.totalTeams + ' ทีม' + (b.isSmallCat ? ' (ทีมน้อย ≤16)' : ' (ทีมมาก >16)') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sbo-btns">' +
+            '<button type="button" class="sbo-btn" onclick="smMoveBlockPreview(' + idx + ', -1)" ' + (idx === 0 ? 'disabled' : '') + '>↑ ขึ้น</button>' +
+            '<button type="button" class="sbo-btn" onclick="smMoveBlockPreview(' + idx + ', 1)" ' + (idx === sboBlocks_.length - 1 ? 'disabled' : '') + '>↓ ลง</button>' +
+            '<button type="button" class="sbo-btn" onclick="smToggleBlockDetail(\'' + safeEsc(b.id) + '\')">' + (isOpen ? '▲ ซ่อนคู่' : '▼ ดูคู่ (' + b.matches.length + ')') + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sbo-detail' + (isOpen ? ' open' : '') + '">' + rowsHtml + '</div>' +
+      '</div>';
+    }).join('');
+
+    body.innerHTML = html;
+
+    // ผูก Drag & Drop
+    body.querySelectorAll('.sbo-card').forEach(function(card) {
+      card.addEventListener('dragstart', function() {
+        sboDragIdx_ = Number(card.getAttribute('data-idx'));
+        card.classList.add('dragging');
+      });
+      card.addEventListener('dragend', function() {
+        card.classList.remove('dragging');
+        sboDragIdx_ = -1;
+      });
+      card.addEventListener('dragover', function(e) { e.preventDefault(); });
+      card.addEventListener('drop', function(e) {
+        e.preventDefault();
+        const toIdx = Number(card.getAttribute('data-idx'));
+        if (sboDragIdx_ >= 0 && toIdx >= 0 && sboDragIdx_ !== toIdx) {
+          const moved = sboBlocks_.splice(sboDragIdx_, 1)[0];
+          sboBlocks_.splice(toIdx, 0, moved);
+          sboRenderModal_();
+        }
+      });
+    });
+  }
+
+  window.smOpenBlockOrderModal = function() {
+    installBlockOrderModal_();
+    const sched = (DB.matches || []).filter(function(m) {
+      return m.stage === 'GROUP' && m.status === 'Scheduled';
+    }).sort(function(a, b) { return (a.queueOrder || 9999) - (b.queueOrder || 9999); });
+
+    const blockMap = {};
+    const orderKeys = [];
+    sched.forEach(function(m) {
+      const cat = String(m.category || '').toUpperCase();
+      const rd = Number(m.roundOrder || 1);
+      const key = cat + '|R' + rd;
+      if (!blockMap[key]) {
+        const teamCnt = (DB.players || []).filter(function(p) { return String(p.category || '').toUpperCase() === cat; }).length;
+        blockMap[key] = {
+          id: key,
+          catCode: cat,
+          roundNo: rd,
+          totalTeams: teamCnt,
+          isSmallCat: teamCnt <= 16,
+          matches: []
+        };
+        orderKeys.push(key);
+      }
+      blockMap[key].matches.push(m);
+    });
+
+    sboBlocks_ = orderKeys.map(function(k) { return blockMap[k]; });
+    sboExpanded_ = {};
+    sboRenderModal_();
+    const modal = document.getElementById('smBlockOrderModal');
+    if (modal) modal.classList.add('open');
+  };
+
+  window.smCloseBlockOrderModal = function() {
+    const modal = document.getElementById('smBlockOrderModal');
+    if (modal) modal.classList.remove('open');
+  };
+
+  window.smMoveBlockPreview = function(idx, delta) {
+    const to = idx + delta;
+    if (to < 0 || to >= sboBlocks_.length) return;
+    const item = sboBlocks_.splice(idx, 1)[0];
+    sboBlocks_.splice(to, 0, item);
+    sboRenderModal_();
+  };
+
+  window.smToggleBlockDetail = function(id) {
+    sboExpanded_[id] = !sboExpanded_[id];
+    sboRenderModal_();
+  };
+
+  window.smAutoSortBlocksPreview = function() {
+    const plan = autoOrderGroupBlocks_(sboBlocks_, {});
+    sboBlocks_ = plan.orderedBlocks;
+    sboRenderModal_();
+  };
+
+  window.smSaveBlockOrderToSupabase = async function() {
+    const btn = document.getElementById('sboSaveBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...'; }
+    try {
+      const sb = getSb_();
+      const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
+      const avgMins = Math.max(5, Number(cfg.avgMatchMinutes || 20));
+      sboRecalcPreview_();
+
+      const tasks = [];
+      sboBlocks_.forEach(function(b) {
+        b.matches.forEach(function(m) {
+          tasks.push(
+            sb.from('matches').update({
+              queue_order: m._previewQueue,
+              scheduled_time: m._previewTime + ':00',
+              scheduled_duration: avgMins
+            }).eq('id', m.uuid)
+          );
+        });
+      });
+      await Promise.all(tasks);
+      await refreshAndReturn_();
+      if (typeof renderScheduleAndOverview === 'function') renderScheduleAndOverview();
+      if (typeof showToast === 'function') showToast('บันทึกลำดับบล็อกและเวลาใหม่เรียบร้อยแล้ว', 'success');
+      window.smCloseBlockOrderModal();
+    } catch (err) {
+      console.error('Save block order error:', err);
+      if (typeof showToast === 'function') showToast('บันทึกไม่สำเร็จ: ' + (err.message || err), 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '💾 บันทึกลำดับคิวและเวลา'; }
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(installBlockOrderModal_, 150);
+  });
 })();
