@@ -367,29 +367,42 @@
     autoOrderGroupBlocks: autoOrderGroupBlocks_,
     assignEstimatedTimes: assignEstimatedTimes_
   };
+  async function must_(query) {
+    const { data, error } = await query;
+    if (error) throw error;
+    return data;
+  }
+  function escHtml_(s) {
+    return String(s ?? '').replace(/[&<>"']/g, function(c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  const NO_AVATAR_ = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23cbd5e1'/%3E%3C/svg%3E";
+  function queueBase_(stage, skip) {
+    return (DB.matches || []).reduce(function(max, m) {
+      if ((stage !== 'KNOCKOUT' && m.stage !== 'GROUP') || skip(m)) return max;
+      return Math.max(max, Number(m.queueOrder) || 0);
+    }, 0);
+  }
   /* ---------- 3. Supabase Implementations for all 28 Methods ---------- */
   const API = {
 async createMatchesBulk(list, clrCat) {
       const sb = getSb_();
       const tid = await ensureActiveTournamentId_();
-      if (clrCat) {
-        const catObj = DB._catByCode[String(clrCat).toUpperCase()];
-        if (catObj) {
-          const isKoOnly = (list || []).length > 0 && (list || []).every(function(m) { return m.stage !== 'GROUP'; });
-          let delQ = sb.from('matches').delete().eq('tournament_id', tid).eq('category_id', catObj.id);
-          if (isKoOnly) delQ = delQ.eq('stage', 'KNOCKOUT');
-          await delQ;
-        }
-      }
-
+            const clrCode = String(clrCat || '').toUpperCase();
+      const clrObj = clrCat ? DB._catByCode[clrCode] : null;
+      const koOnly = (list || []).length > 0 && list.every(function(m) { return m.stage !== 'GROUP'; });
       const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
       const koDay = ((cfg.days || []).find(function(d) { return d.stage === 'KNOCKOUT'; }) || { dayNo: 2 }).dayNo;
       const isKoBatch = (list || []).some(function(m) { return m.stage !== 'GROUP'; });
+      const base = queueBase_(isKoBatch ? 'KNOCKOUT' : 'GROUP', function(m) {
+        return clrObj && m.category === clrCode && (!koOnly || m.stage === 'KNOCKOUT');
+      });
 
       // สร้างแผนที่เลขคิวชั่วคราวสำหรับอ้างอิง "ผู้ชนะคิว XX"
       const queueByCode = {};
       (list || []).forEach(function(m, idx) {
-        if (m.matchId) queueByCode[m.matchId] = idx + 1;
+               if (m.matchId) queueByCode[m.matchId] = base + idx + 1;
       });
 
       const draftRows = (list || []).map(function(m, idx) {
@@ -433,17 +446,22 @@ async createMatchesBulk(list, clrCat) {
       });
 
       const timed = isKoBatch ? assignEstimatedTimes_(draftRows, cfg, koDay) : assignEstimatedTimes_(draftRows, cfg, 1);
-      const rows = timed.map(function(r) {
+            const rows = timed.map(function(r) {
         const clean = Object.assign({}, r);
         delete clean.catCode;
         delete clean.teamAName;
         delete clean.teamBName;
+        clean.queue_order += base;
         return clean;
       });
 
-      if (rows.length) {
-        const { error } = await sb.from('matches').insert(rows);
-        if (error) throw error;
+      if (clrObj) {
+        await must_(sb.rpc('replace_matches', {
+          p_tournament: tid, p_category: clrObj.id,
+          p_stage: koOnly ? 'KNOCKOUT' : null, p_rows: rows
+        }));
+      } else if (rows.length) {
+        await must_(sb.from('matches').insert(rows));
       }
       return refreshAndReturn_();
     },
@@ -458,7 +476,7 @@ async createMatchesBulk(list, clrCat) {
         if (!groups[a.groupCode]) groups[a.groupCode] = [];
         groups[a.groupCode].push(a);
         if (a.id) {
-          await sb.from('teams').update({ group_code: a.groupCode }).eq('id', a.id);
+          await must_(sb.from('teams').update({ group_code: a.groupCode }).eq('id', a.id));
         }
       }
       const prev = (DB.appSettings && DB.appSettings['group_lock_' + catCode]) || {};
@@ -574,37 +592,34 @@ async createMatchesBulk(list, clrCat) {
         });
         if (pickIdx === -1) break;
         const m = readyMatches.splice(pickIdx, 1)[0];
-        await sb.from('matches').update({ court_id: c.id, called_at: new Date().toISOString() }).eq('id', m.uuid);
+               await must_(sb.from('matches').update({ court_id: c.id, called_at: new Date().toISOString() }).eq('id', m.uuid));
         allocated.push({ matchId: m.matchId, court: lbl });
       }
       return refreshAndReturn_({ allocated: allocated, skippedConflicts: skippedConflicts });
     },
 
-   async recalculateScheduleTimes() {
+       async recalculateScheduleTimes() {
       const sb = getSb_();
       const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
-      const sched = (DB.matches || []).filter(function(m) { return m.status === 'Scheduled'; })
-        .sort(function(a, b) { return (a.queueOrder || 9999) - (b.queueOrder || 9999); });
-      const timed = assignEstimatedTimes_(sched.map(function(m) {
-        return {
-          uuid: m.uuid,
-          catCode: m.category,
-          stage: m.stage,
-          round_order: m.roundOrder || 0,
-          team_a_id: m.teamAId || '',
-          team_b_id: m.teamBId || ''
-        };
-      }), cfg, 1);
-
-      for (let i = 0; i < timed.length; i++) {
-        await sb.from('matches').update({
-          scheduled_time: timed[i].scheduled_time,
-          scheduled_duration: timed[i].scheduled_duration
-        }).eq('id', timed[i].uuid);
+      const koDay = ((cfg.days || []).find(function(d) { return d.stage === 'KNOCKOUT'; }) || { dayNo: 2 }).dayNo;
+      let count = 0;
+      for (const stage of ['GROUP', 'KNOCKOUT']) {
+        const list = (DB.matches || [])
+          .filter(function(m) { return m.status === 'Scheduled' && m.stage === stage; })
+          .sort(function(a, b) { return (a.queueOrder || 9999) - (b.queueOrder || 9999); })
+          .map(function(m) {
+            return { uuid: m.uuid, catCode: m.category, stage: m.stage,
+              round_order: m.roundOrder || 0, team_a_id: m.teamAId || '', team_b_id: m.teamBId || '' };
+          });
+        for (const t of assignEstimatedTimes_(list, cfg, stage === 'KNOCKOUT' ? koDay : 1)) {
+          await must_(sb.from('matches').update({
+            scheduled_time: t.scheduled_time, scheduled_duration: t.scheduled_duration
+          }).eq('id', t.uuid));
+          count++;
+        }
       }
-      return refreshAndReturn_({ updatedCount: timed.length });
+      return refreshAndReturn_({ updatedCount: count });
     },
-
     async moveMatchCourt(matchId, courtName) {
       const sb = getSb_();
       const m = findMatchByCode_(matchId);
@@ -634,7 +649,7 @@ async createMatchesBulk(list, clrCat) {
       const sb = getSb_();
       for (let i = 0; i < (updates || []).length; i++) {
         const m = findMatchByCode_(updates[i].matchId);
-        if (m) await sb.from('matches').update({ queue_order: updates[i].queueOrder }).eq('id', m.uuid);
+        if (m) await must_(sb.from('matches').update({ queue_order: updates[i].queueOrder }).eq('id', m.uuid));
       }
       return refreshAndReturn_();
     },
@@ -649,16 +664,6 @@ async createMatchesBulk(list, clrCat) {
       const cats = (opts && opts.categories) || [];
       const dayNo = Number((opts && opts.dayNo) || 1);
       const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
-
-      if (opts && opts.replaceExisting) {
-        for (let ci = 0; ci < cats.length; ci++) {
-          const catObj = DB._catByCode[String(cats[ci]).toUpperCase()];
-          if (catObj) {
-            await sb.from('matches').delete().eq('tournament_id', tid).eq('category_id', catObj.id).eq('stage', 'GROUP');
-          }
-        }
-      }
-
       const blocks = buildGroupBlocks_(cats, cfg);
       const plan = autoOrderGroupBlocks_(blocks, cfg);
       const flat = [];
@@ -682,16 +687,28 @@ async createMatchesBulk(list, clrCat) {
         });
       });
 
-      const timed = assignEstimatedTimes_(flat, cfg, dayNo);
-      const rows = timed.map(function(m) {
+            const replace = !!(opts && opts.replaceExisting);
+      const catIds = flat.map(function(m) { return m.category_id; });
+      const base = queueBase_('GROUP', function(m) {
+        const c = DB._catByCode[m.category];
+        return replace && c && catIds.indexOf(c.id) !== -1;
+      });
+      const rows = assignEstimatedTimes_(flat, cfg, dayNo).map(function(m) {
         const r = Object.assign({}, m);
         delete r.catCode;
+        r.queue_order += base;
         return r;
       });
 
-      if (rows.length) {
-        const { error } = await sb.from('matches').insert(rows);
-        if (error) throw error;
+      if (replace) {
+        for (const catId of new Set(catIds)) {
+          await must_(sb.rpc('replace_matches', {
+            p_tournament: tid, p_category: catId, p_stage: 'GROUP',
+            p_rows: rows.filter(function(r) { return r.category_id === catId; })
+          }));
+        }
+      } else if (rows.length) {
+        await must_(sb.from('matches').insert(rows));
       }
       return refreshAndReturn_({ totalMatches: rows.length, warnings: plan.warnings });
     },
@@ -761,6 +778,8 @@ async createMatchesBulk(list, clrCat) {
       const catObj = DB._catByCode && DB._catByCode[catCode];
       const pv = await API.previewKnockoutFromStandings(catCode, opts);
       if (!pv.ok || !pv.previewMatches.length) throw new Error(pv.message || 'ไม่สามารถสร้างสาย KO ได้');
+      if (!pv.allGroupsComplete) throw new Error('รอบกลุ่มยังรับรองผลไม่ครบ');
+      if (!catObj) throw new Error('ไม่พบประเภท ' + catCode);
 
       const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
       const koDay = ((cfg.days || []).find(function(d) { return d.stage === 'KNOCKOUT'; }) || { dayNo: 2 }).dayNo;
@@ -783,8 +802,10 @@ async createMatchesBulk(list, clrCat) {
 
       // สร้างเลขคิวชั่วคราวเพื่อใช้อ้างอิงชื่อ "ผู้ชนะคิว XX"
       const queueByMatchCode = {};
-      sortedPv.forEach(function(m, idx) { queueByMatchCode[m.matchId] = idx + 1; });
-
+      sortedPv.forEach(function(m, idx) { queueByMatchCode[m.matchId] = idx + 1; });      const base = queueBase_('KNOCKOUT', function(m) {
+        return m.category === catCode && m.stage === 'KNOCKOUT';
+      });
+      sortedPv.forEach(function(m, idx) { queueByMatchCode[m.matchId] = base + idx + 1; });
       const draftRows = sortedPv.map(function(m, idx) {
         const isBye = m.teamA === 'BYE' || m.teamB === 'BYE';
         const tAId = findTeamUuid_(m.teamAId || m.teamA, catCode);
@@ -821,26 +842,22 @@ async createMatchesBulk(list, clrCat) {
           winner_team_id: winId,
           status: isBye ? 'Finished' : 'Scheduled',
           score_summary: isBye ? 'ชนะบาย (BYE)' : '0-0',
-          score_json: (phA || phB) ? { placeholderA: phA, placeholderB: phB } : {}
+                    score_json: (phA || phB) ? { placeholderA: phA, placeholderB: phB, srcA: m.teamA || '', srcB: m.teamB || '' } : {}
         };
       });
 
       const timed = assignEstimatedTimes_(draftRows, cfg, koDay);
-      const insertRows = timed.map(function(r) {
+            const insertRows = timed.map(function(r) {
         const clean = Object.assign({}, r);
         delete clean.catCode;
         delete clean.teamAName;
         delete clean.teamBName;
+        clean.queue_order += base;
         return clean;
       });
-
-      if (catObj) {
-        await sb.from('matches').delete().eq('tournament_id', tid).eq('category_id', catObj.id).eq('stage', 'KNOCKOUT');
-      }
-      if (insertRows.length) {
-        const { error } = await sb.from('matches').insert(insertRows);
-        if (error) throw error;
-      }
+      await must_(sb.rpc('replace_matches', {
+        p_tournament: tid, p_category: catObj.id, p_stage: 'KNOCKOUT', p_rows: insertRows
+      }));
       return refreshAndReturn_({ count: insertRows.length });
     },
       async swapMatchCourts(matchIdA, matchIdB) {
@@ -848,9 +865,9 @@ async createMatchesBulk(list, clrCat) {
       const mA = findMatchByCode_(matchIdA);
       const mB = findMatchByCode_(matchIdB);
       if (!mA || !mB) throw new Error('ไม่พบแมตช์ที่จะสลับสนาม');
-      await sb.from('matches').update({ court_id: null }).eq('id', mA.uuid);
-      await sb.from('matches').update({ court_id: mA.courtId || null }).eq('id', mB.uuid);
-      await sb.from('matches').update({ court_id: mB.courtId || null }).eq('id', mA.uuid);
+            await must_(sb.from('matches').update({ court_id: null }).eq('id', mA.uuid));
+      await must_(sb.from('matches').update({ court_id: mA.courtId || null }).eq('id', mB.uuid));
+      await must_(sb.from('matches').update({ court_id: mB.courtId || null }).eq('id', mA.uuid));
       return refreshAndReturn_();
     },
 
@@ -866,9 +883,6 @@ async createMatchesBulk(list, clrCat) {
       const sb = getSb_();
       const cId = findCourtUuid_(courtName);
       if (!cId) throw new Error('ไม่พบสนาม ' + courtName);
-      if (opts && opts.returnMatchIfCalled) {
-        await sb.from('matches').update({ court_id: null }).eq('court_id', cId).eq('status', 'Scheduled');
-      }
       const { error } = await sb.from('courts').update({
         status: String(newState || 'IDLE').toUpperCase(),
         reason: reason || '',
@@ -926,6 +940,8 @@ async createMatchesBulk(list, clrCat) {
       games.forEach(function(g) { if (g.a > g.b) sA++; else if (g.b > g.a) sB++; });
       const winSide = payload.winnerSide || (sA > sB ? 'A' : (sB > sA ? 'B' : ''));
       const winUuid = winSide === 'A' ? m.teamAId : (winSide === 'B' ? m.teamBId : null);
+      if (m.certified === 'Yes') throw new Error('รับรองผลแล้ว ต้องปลดล็อกก่อน');
+      if (!winUuid) throw new Error('คะแนนนี้ยังหาผู้ชนะไม่ได้');
       const summary = games.map(function(g) { return g.a + '-' + g.b; }).join(', ');
       const stateObj = Object.assign(safeParseState(m.liveJson), {
         games: games, setsA: sA, setsB: sB, isOver: true, winnerSide: winSide
@@ -958,6 +974,12 @@ async createMatchesBulk(list, clrCat) {
         p_seq: Number(clientSeq || Date.now())
       });
       if (error) throw error;
+      if (status !== 'Finished') {
+        m.status = 'Live';
+        m.scoreSummary = scoreSummary || '0-0';
+        m.scoreStateJson = m.liveJson = JSON.stringify(stateObj);
+        return { ok: true, courtStates: buildCourtStatesObj_().courtStates };
+      }
       return refreshAndReturn_();
     },
 
@@ -1110,8 +1132,8 @@ async createMatchesBulk(list, clrCat) {
       const bodyRows = insp.rows.length
         ? insp.rows.map(function(r) {
             const p = r.player || {};
-            const av1 = p.avatar1 || ('https://api.dicebear.com/7.x/avataaars/svg?seed=' + encodeURIComponent(p.name1 || 'p1'));
-            const av2 = (isD && p.name2) ? (p.avatar2 || ('https://api.dicebear.com/7.x/avataaars/svg?seed=' + encodeURIComponent(p.name2))) : '';
+                        const av1 = p.avatar1 || NO_AVATAR_;
+            const av2 = (isD && p.name2) ? (p.avatar2 || NO_AVATAR_) : '';
             const avHtml = '<span class="gd-step1-avs"><img src="' + esc(av1) + '" alt="">' + (av2 ? '<img src="' + esc(av2) + '" alt="">' : '') + '</span>';
             const regTxt = 'ตรวจ: ' + r.verifyStatus + ' • ชำระ: ' + r.payStatus;
             const readyBadge = r.ready
@@ -1200,7 +1222,7 @@ async createMatchesBulk(list, clrCat) {
   /* ---------- 6. Luxury Category Picker Cards (Standings + Bracket) ---------- */
   function patchCategoryPickerCards_() {
     const wrapIds = ['standingsOverviewWrap', 'bracketOverviewWrap'];
-    const safeEsc = (typeof esc === 'function') ? esc : function(s) { return String(s || ''); };
+    const safeEsc = escHtml_;
     const accents = [
       'linear-gradient(180deg,#0f172a,#fbbf24)',
       'linear-gradient(180deg,#059669,#34d399)',
@@ -1247,7 +1269,7 @@ async createMatchesBulk(list, clrCat) {
           ? (isDoneAll ? '✅ ครบทุกคู่แล้ว' : '⏳ รับรองผล ' + certCount + '/' + total)
           : (isDoneAll ? '🏆 จบสายแล้ว' : '⚡ แข่งแล้ว ' + doneCount + '/' + total);
 
-        return '<div class="lux-cat-card" style="--cat-accent:' + accents[i % accents.length] + ';" onclick="' + onclickAttr + '">' +
+        return '<div class="lux-cat-card" style="--cat-accent:' + accents[i % accents.length] + ';" onclick="' + safeEsc(onclickAttr) + '">' +
           '<div>' +
             '<div class="lux-cat-top">' +
               '<span class="lux-cat-code">' + safeEsc(code) + '</span>' +
@@ -1401,7 +1423,7 @@ async createMatchesBulk(list, clrCat) {
       return;
     }
 const warnings = sboRecalcPreview_();
-    const safeEsc = (typeof esc === 'function') ? esc : function(s) { return String(s || ''); };
+    const safeEsc = escHtml_;
     let html = '';
 
     if (warnings.length) {
@@ -1439,7 +1461,7 @@ const warnings = sboRecalcPreview_();
           '<div class="sbo-btns">' +
             '<button type="button" class="sbo-btn" onclick="smMoveBlockPreview(' + idx + ', -1)" ' + (idx === 0 ? 'disabled' : '') + '>↑ ขึ้น</button>' +
             '<button type="button" class="sbo-btn" onclick="smMoveBlockPreview(' + idx + ', 1)" ' + (idx === sboBlocks_.length - 1 ? 'disabled' : '') + '>↓ ลง</button>' +
-            '<button type="button" class="sbo-btn" onclick="smToggleBlockDetail(\'' + safeEsc(b.id) + '\')">' + (isOpen ? '▲ ซ่อนคู่' : '▼ ดูคู่ (' + b.matches.length + ')') + '</button>' +
+                     '<button type="button" class="sbo-btn" data-toggle="' + idx + '">' + (isOpen ? '▲ ซ่อนคู่' : '▼ ดูคู่ (' + b.matches.length + ')') + '</button>' +
           '</div>' +
         '</div>' +
         '<div class="sbo-detail' + (isOpen ? ' open' : '') + '">' + rowsHtml + '</div>' +
@@ -1447,6 +1469,11 @@ const warnings = sboRecalcPreview_();
     }).join('');
 
     body.innerHTML = html;
+    body.querySelectorAll('[data-toggle]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        window.smToggleBlockDetail(sboBlocks_[Number(btn.dataset.toggle)].id);
+      });
+    });
     // ผูก Drag & Drop
     body.querySelectorAll('.sbo-card').forEach(function(card) {
       card.addEventListener('dragstart', function() {
@@ -1497,7 +1524,9 @@ const warnings = sboRecalcPreview_();
     });
     const timed = assignEstimatedTimes_(flat, cfg, dayNo);
     timed.forEach(function(t) {
-      t._ref._previewQueue = t.queue_order;
+            t._ref._previewQueue = queueBase_(sboStage_, function(m) {
+        return m.stage === sboStage_ && m.status === 'Scheduled';
+      }) + t.queue_order;
       t._ref._previewTime = String(t.scheduled_time || '').slice(0, 5);
     });
 
@@ -1640,7 +1669,9 @@ window.smCloseBlockOrderModal = function() {
         });
       });
 
-      await Promise.all(tasks);
+            const results = await Promise.all(tasks);
+      const failed = results.find(function(r) { return r.error; });
+      if (failed) throw failed.error;
       await refreshAndReturn_();
       if (typeof renderScheduleAndOverview === 'function') renderScheduleAndOverview();
       if (typeof showToast === 'function') showToast('บันทึกลำดับบล็อกและเวลาใหม่เรียบร้อยแล้ว', 'success');
@@ -1725,7 +1756,7 @@ window.addEventListener('DOMContentLoaded', function() {
   function computePlayerRestAndTightMaps_() {
     recordFinishedMatchesLocal_();
     const cfg = (DB.appSettings && DB.appSettings.schedule_config) || defaultScheduleConfig_();
-    const restMins = Math.max(0, Number(cfg.restMinutes || 10));
+    const restMins = Math.max(0, Number(cfg.restMinutes ?? 10));
     const avgMins = Math.max(5, Number(cfg.avgMatchMinutes || 20));
     const now = Date.now();
 
@@ -1967,7 +1998,7 @@ window.addEventListener('DOMContentLoaded', function() {
   let smaDraftDays_ = [];
 
   function renderDayRowsHtml_() {
-    const safeEsc = (typeof esc === 'function') ? esc : function(s) { return String(s || ''); };
+    const safeEsc = escHtml_;
     return smaDraftDays_.map(function(d, i) {
       return '<div class="sma-day-row" data-didx="' + i + '">' +
         '<input type="number" min="1" class="sma-d-no" value="' + Number(d.dayNo || (i + 1)) + '">' +
@@ -2026,7 +2057,7 @@ window.addEventListener('DOMContentLoaded', function() {
           '<div class="sma-grid3">' +
             '<div class="sma-field"><label>จำนวนคอร์ทใช้งาน</label><input type="number" id="smaCourtsCnt" min="1" max="30" value="' + Number(cfg.activeCourtsCount || 6) + '"></div>' +
             '<div class="sma-field"><label>เฉลี่ย/แมตช์ (นาที)</label><input type="number" id="smaAvgMins" min="5" max="90" value="' + Number(cfg.avgMatchMinutes || 20) + '"></div>' +
-            '<div class="sma-field"><label>พักระหว่างแมตช์ (นาที)</label><input type="number" id="smaRestMins" min="0" max="60" value="' + Number(cfg.restMinutes || 10) + '"></div>' +
+            '<div class="sma-field"><label>พักระหว่างแมตช์ (นาที)</label><input type="number" id="smaRestMins" min="0" max="60" value="' + Number(cfg.restMinutes ?? 10) + '"></div>' +
           '</div>' +
         '</div>' +
         '<div class="sma-sec">' +
@@ -2057,7 +2088,6 @@ window.addEventListener('DOMContentLoaded', function() {
         activeCourtsCount: Math.max(1, Number((document.getElementById('smaCourtsCnt') || {}).value || prev.activeCourtsCount)),
         avgMatchMinutes: Math.max(5, Number((document.getElementById('smaAvgMins') || {}).value || prev.avgMatchMinutes)),
         restMinutes: Math.max(0, Number((document.getElementById('smaRestMins') || {}).value || prev.restMinutes)),
-        pauseWindows: [],
         days: smaDraftDays_
       });
       await API.saveScheduleConfig(nextCfg);
@@ -2257,10 +2287,10 @@ window.addEventListener('DOMContentLoaded', function() {
       }
     }
     if (warnEl) {
-      warnEl.innerHTML = warns.length ? ('<div class="sbo-warn" style="margin-bottom:8px;">' + warns.join('<br>') + '</div>') : '';
+      warnEl.innerHTML = warns.length ? ('<div class="sbo-warn" style="margin-bottom:8px;">' + warns.map(escHtml_).join('<br>') + '</div>') : '';
     }
 
-    const safeEsc = (typeof esc === 'function') ? esc : function(s) { return String(s || ''); };
+    const safeEsc = escHtml_;
     listEl.innerHTML = smbGroupBlocks_.map(function(b, idx) {
       const f = b.matches[0], l = b.matches[b.matches.length - 1];
       const qTxt = f && l ? ('คิว ' + f._q + '–' + l._q) : '-';
@@ -2349,7 +2379,7 @@ window.addEventListener('DOMContentLoaded', function() {
       listEl.innerHTML = '<div style="text-align:center;padding:14px;color:#64748b;font-size:0.8rem;font-weight:700;">เลือกรุ่นเพื่อดูลำดับรอบน็อคเอาท์</div>';
       return;
     }
-    const safeEsc = (typeof esc === 'function') ? esc : function(s) { return String(s || ''); };
+    const safeEsc = escHtml_;
     listEl.innerHTML = smbKoBlocks_.map(function(b, idx) {
       return '<div class="smb-item" draggable="true" data-kidx="' + idx + '">' +
         '<div class="smb-item-left">' +
@@ -2459,7 +2489,6 @@ window.addEventListener('DOMContentLoaded', function() {
   window.addEventListener('DOMContentLoaded', function() {
     const runCheck = function() {
       injectGroupGenBlockOrder_();
-      injectKoGenBlockOrder_();
     };
     let smbTimer = null;
     new MutationObserver(function() {
