@@ -1890,6 +1890,8 @@
       st.textContent =
         '.sm-nav-bar-styled{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}' +
         '#schedulePage .sm-btn-navy{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%) !important;color:#ffffff !important;border:none !important;font-weight:800 !important;min-height:38px;padding:0 14px;border-radius:10px;box-shadow:0 3px 10px rgba(15,23,42,0.18);}' +
+'.sma-modal .sm-btn-navy{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%) !important;color:#ffffff !important;border:none !important;font-weight:800 !important;min-height:38px;padding:0 16px;border-radius:10px;box-shadow:0 3px 10px rgba(15,23,42,0.18);cursor:pointer;}' +
+        '.sma-modal .sm-btn-navy:hover{filter:brightness(1.1);}' +
         '#schedulePage .sm-btn-gold{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%) !important;color:#0f172a !important;border:none !important;font-weight:800 !important;min-height:38px;padding:0 14px;border-radius:10px;box-shadow:0 3px 10px rgba(245,158,11,0.22);}' +
         '#schedulePage .sm-btn-outline{background:#ffffff !important;color:#0f172a !important;border:1.5px solid #cbd5e1 !important;font-weight:700 !important;min-height:38px;padding:0 13px;border-radius:10px;}' +
         '#schedulePage .sm-btn-outline:hover{background:#f1f5f9 !important;border-color:#1e3a8a !important;}' +
@@ -1958,7 +1960,7 @@
           '<div class="sma-body" id="smDaySettingsBody"></div>' +
           '<div class="sma-foot">' +
             '<button type="button" class="btn btn-outline btn-sm" onclick="smCloseDaySettingsModal()">ยกเลิก</button>' +
-            '<button type="button" id="smSaveDaySettingsBtn" class="btn btn-sm sm-btn-gold" onclick="smSaveDaySettingsModal()">💾 บันทึกการตั้งค่าวันแข่ง</button>' +
+            '<button type="button" id="smSaveDaySettingsBtn" class="btn btn-sm sm-btn-navy" onclick="smSaveDaySettingsModal()">💾 บันทึกการตั้งค่าวันแข่ง</button>' +
           '</div>' +
         '</div>';
       m1.addEventListener('click', function(e) { if (e.target === m1) window.smCloseDaySettingsModal(); });
@@ -1981,7 +1983,7 @@
           '<div class="sma-body" id="smRulesSettingsBody"></div>' +
           '<div class="sma-foot">' +
             '<button type="button" class="btn btn-outline btn-sm" onclick="smCloseRulesSettingsModal()">ยกเลิก</button>' +
-            '<button type="button" id="smSaveRulesSettingsBtn" class="btn btn-sm sm-btn-gold" onclick="smSaveRulesSettingsModal()">💾 บันทึกกติกาการแข่ง</button>' +
+            '<button type="button" id="smSaveRulesSettingsBtn" class="btn btn-sm sm-btn-navy" onclick="smSaveRulesSettingsModal()">💾 บันทึกกติกาการแข่ง</button>' +
           '</div>' +
         '</div>';
       m2.addEventListener('click', function(e) { if (e.target === m2) window.smCloseRulesSettingsModal(); });
