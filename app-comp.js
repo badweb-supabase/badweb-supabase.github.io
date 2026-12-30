@@ -7715,11 +7715,12 @@ function scorePoint(side, delta) {
   activeTimerAlert = null;
   const dbl = isDoubleCategory(m.category), wasSrv = st.serverSide === side;
   const rule = getEffectiveUmpireRule_(m);
+  const prevMax = Math.max(st.scoreA, st.scoreB);
 
   if (delta > 0) {
     if (side === 'A') { if (dbl && wasSrv) { const t = st.posA.R; st.posA.R = st.posA.L; st.posA.L = t; } st.scoreA++; st.serverSide = 'A'; }
     else { if (dbl && wasSrv) { const t = st.posB.R; st.posB.R = st.posB.L; st.posB.L = t; } st.scoreB++; st.serverSide = 'B'; }
-    evaluateBwfRules(st, rule);
+    evaluateBwfRules(st, rule, prevMax);
   } else {
     if (side === 'A') st.scoreA = Math.max(0, st.scoreA - 1); else st.scoreB = Math.max(0, st.scoreB - 1);
     st.isOver = false; st.winnerSide = '';
@@ -7727,7 +7728,7 @@ function scorePoint(side, delta) {
   syncStateToMatchAndSheet(m, st);
 }
 
-function evaluateBwfRules(st, rule) {
+function evaluateBwfRules(st, rule, prevMax) {
   const r = rule || RULE_PRESETS_V1['3x21'];
   const a = st.scoreA, b = st.scoreB;
   const setsNeeded = Math.ceil(r.gamesCount / 2);
@@ -7754,7 +7755,12 @@ function evaluateBwfRules(st, rule) {
     return;
   }
 
-  if (r.switchPoint > 0 && ((a === r.switchPoint && b < r.switchPoint) || (b === r.switchPoint && a < r.switchPoint))) {
+  const newMax = Math.max(a, b);
+  const justHitSwitch = (typeof prevMax === 'number')
+    ? (prevMax < r.switchPoint && newMax === r.switchPoint)
+    : ((a === r.switchPoint && b < r.switchPoint) || (b === r.switchPoint && a < r.switchPoint));
+
+  if (r.switchPoint > 0 && justHitSwitch) {
     if (st.games.length === r.gamesCount - 1) {
       st.visualSwapped = !st.visualSwapped;
       triggerUmpireInterval(60, 'เปลี่ยนแดนที่ ' + r.switchPoint + ' แต้ม (เกมตัดสิน) • พัก 60 วิ!');
