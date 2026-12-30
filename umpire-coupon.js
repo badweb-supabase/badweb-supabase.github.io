@@ -1,8 +1,9 @@
 /* ============================================================================
    BAD WEB — umpire-coupon.js
-   หน้าต่างตัดคูปองลูกแบดอัตโนมัติหลังกรรมการกดจบแมตช์ (ไม่สลับแท็บ)
+   ปุ่มตัดคูปองลูกแบดภายในหน้าต่างจบแมตช์ + แจ้งเตือนหากตัดไม่ครบ (ซิงก์ RPC เดียวกับแอดมิน/ผู้จัดการ)
    ============================================================================ */
 (function() {
+  const UC_PAID_MAP = {}; // เก็บยอดที่ตัดไปแล้วแยกตาม matchId กันรีเซ็ตตอนปิด-เปิดซ้ำ
   let UC_STATE = {
     matchId: '',
     queueNo: '',
@@ -35,11 +36,18 @@
     return '-';
   }
 
+  function ucGetPaidRecord_(matchId) {
+    const k = String(matchId || '');
+    if (!UC_PAID_MAP[k]) UC_PAID_MAP[k] = { paidA: 0, paidB: 0 };
+    return UC_PAID_MAP[k];
+  }
+
   function ucEnsureModal_() {
     if (document.getElementById('umpireCouponModal')) return;
     const wrap = document.createElement('div');
     wrap.id = 'umpireCouponModal';
     wrap.className = 'modal-backdrop';
+    wrap.style.zIndex = '10050'; // ให้อยู่เหนือหน้าต่างจบแมตช์เสมอ
     wrap.innerHTML =
       '<div class="modal-card" style="max-width:640px; background:#0f172a; color:#f8fafc; border:1px solid #334155;">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:14px;">' +
@@ -56,7 +64,7 @@
         '</div>' +
         '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-top:1px solid #1e293b; padding-top:12px;">' +
           '<div style="font-size:0.76rem; color:#94a3b8;">💡 หากคูปองไม่พอ ลดจำนวนก่อนตัดแล้วให้เพื่อนจ่ายต่อ หรือไปเติมที่โต๊ะกลางได้</div>' +
-          '<button type="button" class="btn btn-primary" style="min-height:42px; padding:0 20px;" onclick="closeUmpireCouponModal()">✅ เสร็จสิ้น / ปิดหน้าต่าง</button>' +
+          '<button type="button" class="btn btn-primary" style="min-height:42px; padding:0 20px;" onclick="closeUmpireCouponModal()">✅ เสร็จสิ้น / กลับหน้าจบแมตช์</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(wrap);
@@ -121,6 +129,58 @@
         badge.style.color = '#cbd5e1';
       }
     });
+    ucRenderEndMatchCouponBar_();
+  }
+
+  /* แทรก/อัปเดตปุ่มตัดคูปองภายในหน้าต่าง endMatchConfirmModal */
+  function ucRenderEndMatchCouponBar_() {
+    const modal = document.getElementById('endMatchConfirmModal');
+    if (!modal) return;
+    const curId = (typeof activeUmpireMatchId !== 'undefined') ? activeUmpireMatchId : '';
+    const m = (DB.matches || []).find(function(x) { return String(x.matchId) === String(curId); });
+    if (!m) return;
+
+    const st = (typeof safeParseState === 'function') ? safeParseState(m.liveJson) : {};
+    const shuttles = (typeof getShuttleCount_ === 'function') ? getShuttleCount_(st) : 1;
+    const rec = ucGetPaidRecord_(m.matchId);
+    const doneAll = shuttles <= 0 || (rec.paidA >= shuttles && rec.paidB >= shuttles);
+    const partial = !doneAll && (rec.paidA > 0 || rec.paidB > 0);
+
+    let bar = document.getElementById('ucEndMatchCouponBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ucEndMatchCouponBar';
+      bar.style.cssText = 'margin:12px 0; padding:11px 13px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;';
+      const confirmBtn = modal.querySelector('button[onclick*="confirmEndMatchAction"]');
+      const footer = confirmBtn ? confirmBtn.parentElement : null;
+      if (footer && footer.parentElement) {
+        footer.parentElement.insertBefore(bar, footer);
+      } else {
+        const card = modal.querySelector('.modal-card') || modal;
+        card.appendChild(bar);
+      }
+    }
+
+    bar.style.background = doneAll ? '#ecfdf5' : '#fffbeb';
+    bar.style.border = doneAll ? '1.5px solid #10b981' : '1.5px solid #f59e0b';
+
+    const statusBadge = doneAll
+      ? '<span style="font-size:0.75rem; font-weight:800; color:#047857;">✅ ตัดคูปองครบแล้ว (ฝ่ายละ ' + shuttles + ' ใบ)</span>'
+      : (partial
+          ? '<span style="font-size:0.75rem; font-weight:800; color:#b45309;">⚠️ ตัดแล้ว ฝ่าย A: ' + rec.paidA + '/' + shuttles + ' • ฝ่าย B: ' + rec.paidB + '/' + shuttles + '</span>'
+          : '<span style="font-size:0.75rem; font-weight:800; color:#b45309;">⏳ ยังไม่ได้ตัดคูปอง (ใช้ ' + shuttles + ' ลูก / ฝ่ายละ ' + shuttles + ' ใบ)</span>');
+
+    const safeId = String(m.matchId || '').replace(/'/g, "\\'");
+    bar.innerHTML =
+      '<div style="display:flex; flex-direction:column; gap:2px; min-width:0;">' +
+        '<div style="font-size:0.84rem; font-weight:900; color:#0f172a;">🎟️ ตัดคูปองลูกแบดก่อนจบแมตช์</div>' +
+        statusBadge +
+      '</div>' +
+      '<button type="button" onclick="openUmpireCouponModal(\'' + safeId + '\')" style="padding:8px 14px; border-radius:9px; border:none; font-size:0.8rem; font-weight:900; cursor:pointer; white-space:nowrap; ' +
+        (doneAll
+          ? 'background:#059669; color:#ffffff;'
+          : 'background:linear-gradient(135deg,#0b1324 0%,#1e3a8a 100%); color:#facc15; box-shadow:0 4px 10px rgba(15,23,42,0.2);') +
+      '">' + (doneAll ? '🎟️ ดู / ตัดเพิ่ม' : '✂️ เปิดหน้าตัดคูปอง') + '</button>';
   }
 
   window.openUmpireCouponModal = function(matchId) {
@@ -131,6 +191,7 @@
     const st = (typeof safeParseState === 'function') ? safeParseState(m.liveJson) : {};
     const shuttles = (typeof getShuttleCount_ === 'function') ? getShuttleCount_(st) : 1;
     const qNo = ucGetQueueNo_(m);
+    const rec = ucGetPaidRecord_(m.matchId);
 
     UC_STATE = {
       matchId: m.matchId,
@@ -138,8 +199,8 @@
       shuttles: shuttles,
       teamA: (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(m.teamA) : (m.teamA || 'ฝ่าย A'),
       teamB: (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(m.teamB) : (m.teamB || 'ฝ่าย B'),
-      paidA: 0,
-      paidB: 0,
+      paidA: rec.paidA,
+      paidB: rec.paidB,
       ownerA: null,
       ownerB: null
     };
@@ -150,8 +211,10 @@
     document.getElementById('ucTeamNameB').textContent = UC_STATE.teamB;
 
     ['A', 'B'].forEach(function(side) {
+      const paid = side === 'A' ? UC_STATE.paidA : UC_STATE.paidB;
+      const remain = Math.max(1, shuttles - paid);
       document.getElementById('ucPhone' + side).value = '';
-      document.getElementById('ucQty' + side).value = Math.max(1, shuttles);
+      document.getElementById('ucQty' + side).value = remain;
       const ow = document.getElementById('ucOwner' + side);
       ow.style.display = 'none';
       ow.innerHTML = '';
@@ -163,6 +226,7 @@
 
   window.closeUmpireCouponModal = function() {
     closeModal('umpireCouponModal');
+    ucRenderEndMatchCouponBar_();
   };
 
   window.ucLookupSide = async function(side) {
@@ -201,7 +265,6 @@
       return;
     }
 
-    // ถ้ายังไม่เคยกดตรวจ ให้ตรวจก่อนเพื่อแสดงชื่อและยอดคงเหลือ
     if (!UC_STATE['owner' + side] || UC_STATE['owner' + side].phone !== phone) {
       await window.ucLookupSide(side);
       if (!UC_STATE['owner' + side]) return;
@@ -221,8 +284,14 @@
       });
       if (error) throw error;
 
-      if (side === 'A') UC_STATE.paidA += data.deducted;
-      else UC_STATE.paidB += data.deducted;
+      const rec = ucGetPaidRecord_(UC_STATE.matchId);
+      if (side === 'A') {
+        UC_STATE.paidA += data.deducted;
+        rec.paidA = UC_STATE.paidA;
+      } else {
+        UC_STATE.paidB += data.deducted;
+        rec.paidB = UC_STATE.paidB;
+      }
 
       ucUpdateStatusBadges_();
       await window.ucLookupSide(side);
@@ -239,26 +308,41 @@
     }
   };
 
-  // เชื่อมเข้ากับ confirmEndMatchAction อัตโนมัติ (เด้งหน้าต่างตัดคูปองทันทีหลังจบแมตช์)
+  // เชื่อมเข้ากับ openEndMatchModal และ confirmEndMatchAction
   window.addEventListener('DOMContentLoaded', function() {
+    if (typeof window.openEndMatchModal === 'function' && !window.openEndMatchModal._ucWrapped) {
+      const origOpen = window.openEndMatchModal;
+      window.openEndMatchModal = function() {
+        const res = origOpen.apply(this, arguments);
+        ucRenderEndMatchCouponBar_();
+        return res;
+      };
+      window.openEndMatchModal._ucWrapped = true;
+    }
+
     if (typeof window.confirmEndMatchAction === 'function' && !window.confirmEndMatchAction._ucWrapped) {
       const origEnd = window.confirmEndMatchAction;
       window.confirmEndMatchAction = function() {
         const curId = (typeof activeUmpireMatchId !== 'undefined') ? activeUmpireMatchId : '';
         const reason = (document.getElementById('endMatchReasonSelect') || {}).value || '';
-        const res = origEnd.apply(this, arguments);
+        const m = (DB.matches || []).find(function(x) { return String(x.matchId) === String(curId); });
 
-        if (curId && reason !== 'Walkover') {
-          const m = (DB.matches || []).find(function(x) { return String(x.matchId) === String(curId); });
-          if (m && m.status === 'Finished') {
-            const st = (typeof safeParseState === 'function') ? safeParseState(m.liveJson) : {};
-            const shuttles = (typeof getShuttleCount_ === 'function') ? getShuttleCount_(st) : 0;
-            if (shuttles > 0) {
-              setTimeout(function() { window.openUmpireCouponModal(curId); }, 220);
-            }
+        if (m && reason !== 'Walkover') {
+          const st = (typeof safeParseState === 'function') ? safeParseState(m.liveJson) : {};
+          const shuttles = (typeof getShuttleCount_ === 'function') ? getShuttleCount_(st) : 0;
+          const rec = ucGetPaidRecord_(m.matchId);
+          if (shuttles > 0 && (rec.paidA < shuttles || rec.paidB < shuttles)) {
+            const remA = Math.max(0, shuttles - rec.paidA);
+            const remB = Math.max(0, shuttles - rec.paidB);
+            const okLater = confirm(
+              '⚠️ ยังตัดคูปองไม่ครบ (ฝ่าย A ค้าง ' + remA + ' ใบ / ฝ่าย B ค้าง ' + remB + ' ใบ)\n\n' +
+              'ต้องการ "ตัดคูปองภายหลัง" และยืนยันจบแมตช์เลยหรือไม่?\n' +
+              '(กด "ยกเลิก" เพื่อกลับไปกดตัดคูปองก่อน)'
+            );
+            if (!okLater) return;
           }
         }
-        return res;
+        return origEnd.apply(this, arguments);
       };
       window.confirmEndMatchAction._ucWrapped = true;
     }
