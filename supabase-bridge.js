@@ -3720,10 +3720,12 @@
       window.renderAllViews._sm15Hooked = true;
     }
   });
-/* ---------- 16. Signature Umpire Console v3 (Focus Mode, Real Team Names, 3 Court Alerts + Pipeline) ---------- */
+/* ---------- 16. Signature Umpire Console v4 (Status Badges, Pending Strip, 3 Alerts + Pipeline) ---------- */
   const SM_ALERT_LS_KEY = 'bw_court_alerts_v1';
   const SM_ALERT_CH_NAME = 'bw_court_alerts_ch';
   let smAlertChannel_ = null;
+  let smLastKnownAlertIds_ = new Set();
+
   try {
     if (typeof BroadcastChannel !== 'undefined') smAlertChannel_ = new BroadcastChannel(SM_ALERT_CH_NAME);
   } catch (e) {}
@@ -3736,9 +3738,30 @@
     } catch (e) { return []; }
   }
 
-  function smSaveLocalAlerts_(list) {
+  function smNotifyAlertListeners_(list) {
+    try {
+      if (typeof window.smRefreshUmpireAlertUi_ === 'function') window.smRefreshUmpireAlertUi_();
+    } catch (e) {}
+    try {
+      if (typeof window.smRenderCourtControlAlerts_ === 'function') window.smRenderCourtControlAlerts_(list);
+    } catch (e) {}
+  }
+
+  function smSaveLocalAlerts_(list, broadcast) {
     try { localStorage.setItem(SM_ALERT_LS_KEY, JSON.stringify(list || [])); } catch (e) {}
-    try { if (smAlertChannel_) smAlertChannel_.postMessage({ type: 'ALERTS_UPDATED', alerts: list || [] }); } catch (e) {}
+    if (broadcast !== false) {
+      try { if (smAlertChannel_) smAlertChannel_.postMessage({ type: 'ALERTS_UPDATED', alerts: list || [] }); } catch (e) {}
+    }
+    smNotifyAlertListeners_(list || []);
+  }
+
+  async function smGetAlertSettingsKey_() {
+    try {
+      const tid = (typeof ensureActiveTournamentId_ === 'function') ? await ensureActiveTournamentId_() : '';
+      return tid ? ('court_alerts_' + tid) : 'court_alerts_global';
+    } catch (e) {
+      return 'court_alerts_global';
+    }
   }
 
   async function smSyncAlertsToSupabase_(list) {
@@ -3746,8 +3769,7 @@
       if (typeof getSb_ !== 'function') return;
       const sb = getSb_();
       if (!sb) return;
-      const tid = (typeof ensureActiveTournamentId_ === 'function') ? await ensureActiveTournamentId_() : '';
-      const key = tid ? ('court_alerts_' + tid) : 'court_alerts_global';
+      const key = await smGetAlertSettingsKey_();
       await sb.from('app_settings').upsert({
         key: key,
         value: JSON.stringify(list || []),
@@ -3755,6 +3777,36 @@
       }, { onConflict: 'key' });
     } catch (e) {}
   }
+
+  async function smPullAlertsFromSupabase_() {
+    try {
+      if (typeof getSb_ !== 'function') return;
+      const sb = getSb_();
+      if (!sb) return;
+      const key = await smGetAlertSettingsKey_();
+      const res = await sb.from('app_settings').select('value').eq('key', key).maybeSingle();
+      if (!res || res.error || !res.data || !res.data.value) return;
+      const remote = JSON.parse(res.data.value);
+      if (!Array.isArray(remote)) return;
+      const curRaw = localStorage.getItem(SM_ALERT_LS_KEY) || '[]';
+      const nextRaw = JSON.stringify(remote);
+      if (curRaw !== nextRaw) {
+        smSaveLocalAlerts_(remote, false);
+      }
+    } catch (e) {}
+  }
+
+  if (smAlertChannel_) {
+    smAlertChannel_.onmessage = function(ev) {
+      if (ev && ev.data && ev.data.type === 'ALERTS_UPDATED' && Array.isArray(ev.data.alerts)) {
+        try { localStorage.setItem(SM_ALERT_LS_KEY, JSON.stringify(ev.data.alerts)); } catch (e) {}
+        smNotifyAlertListeners_(ev.data.alerts);
+      }
+    };
+  }
+  window.addEventListener('storage', function(ev) {
+    if (ev && ev.key === SM_ALERT_LS_KEY) smNotifyAlertListeners_(smLoadLocalAlerts_());
+  });
 
   window.smGetCourtAlerts_ = function() {
     return smLoadLocalAlerts_().filter(function(a) { return !a.resolved; });
@@ -3767,12 +3819,13 @@
       }
       return a;
     });
-    smSaveLocalAlerts_(list);
+    smSaveLocalAlerts_(list, true);
     smSyncAlertsToSupabase_(list);
     return list;
   };
 
   window.smSendCourtAlert_ = function(payload) {
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
     const list = smLoadLocalAlerts_();
     const nowIso = new Date().toISOString();
     const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -3780,7 +3833,6 @@
     const type = String(payload.type || '');
     const targetTeam = String(payload.targetTeam || '');
 
-    // ถ้ารายการเดิมยังไม่ถูกติ๊กแก้ไขแล้ว ให้นับเพิ่มเป็น x2, x3...
     const existing = list.find(function(a) {
       return !a.resolved &&
         String(a.matchId) === matchId &&
@@ -3801,7 +3853,7 @@
         matchId: matchId,
         court: String(payload.court || '-'),
         category: String(payload.category || ''),
-        type: type, // 'RECALL' | 'SHUTTLE' | 'MEDIC'
+        type: type,
         targetTeam: targetTeam,
         label: String(payload.label || ''),
         count: 1,
@@ -3813,10 +3865,24 @@
       list.unshift(activeItem);
     }
 
-    smSaveLocalAlerts_(list);
+    smSaveLocalAlerts_(list, true);
     smSyncAlertsToSupabase_(list);
     return activeItem;
   };
+
+  function smFlashCommButton_(type) {
+    const btn = document.querySelector('#umpirePage .sm-comm-btn[data-comm-type="' + type + '"]');
+    if (!btn) return;
+    btn.classList.add('is-just-sent');
+    const txtEl = btn.querySelector('.sm-comm-txt');
+    const orig = txtEl ? txtEl.getAttribute('data-orig') : '';
+    if (txtEl) txtEl.textContent = '✓ ส่งแจ้งแล้ว!';
+    clearTimeout(btn._smFlashTm);
+    btn._smFlashTm = setTimeout(function() {
+      btn.classList.remove('is-just-sent');
+      if (txtEl && orig) txtEl.textContent = orig;
+    }, 1800);
+  }
 
   function smShuttleSvgHtml_() {
     return '<svg class="sm-shuttle-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
@@ -3836,12 +3902,12 @@
     const st = document.createElement('style');
     st.id = 'smSigUmpireStyles';
     st.textContent =
-      /* ซ่อนแถบหัวเว็บด้านบนเฉพาะตอนอยู่ในโหมดตัดสิน (BOARD) */
+      /* Focus Mode ซ่อนแถบหัวเว็บด้านบนเฉพาะตอนอยู่ในโหมดตัดสิน */
       'body.sm-ump-board-focus .topbar, body.sm-ump-board-focus .app-topbar, body.sm-ump-board-focus header.topbar{display:none !important;}' +
       'body.sm-ump-board-focus #umpirePage > .page-header, body.sm-ump-board-focus #umpirePage > .card:first-of-type{display:none !important;}' +
       'body.sm-ump-board-focus #umpirePage{padding-top:6px !important;}' +
 
-      /* แถบปุ่มกลับหน้ารายการแมตช์ (กระชับ) */
+      /* แถบปุ่มกลับหน้ารายการแมตช์ */
       '#umpirePage .ul-board-backbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:6px 12px;background:#0b1324;border:1px solid #1e293b;border-radius:12px;box-shadow:0 4px 12px rgba(2,6,23,0.22);}' +
       '.sm-ump-back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:9px;background:linear-gradient(135deg,#1e3a8a 0%,#0f172a 100%);color:#facc15 !important;border:1px solid rgba(250,204,21,0.45);font-size:0.8rem;font-weight:800;cursor:pointer;transition:transform 0.12s,filter 0.12s;}' +
       '.sm-ump-back-btn:hover{filter:brightness(1.12);transform:translateY(-1px);}' +
@@ -3851,7 +3917,7 @@
       '#umpirePage .bwf-arena-wrapper{padding:10px 16px 16px !important;border-radius:18px !important;background:radial-gradient(circle at 50% 0%,#13203d 0%,#070d19 68%) !important;border:1.5px solid #1e293b !important;box-shadow:0 16px 40px rgba(2,6,23,0.4) !important;}' +
       '.sm-ump-inner{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:8px;}' +
 
-      /* สกอร์บอร์ดกระชับ (รวมข้อมูลสนาม + เกมไว้แถวเดียวกัน) */
+      /* สกอร์บอร์ดกระชับ */
       '#umpirePage .ump-hero-scorebar{display:grid !important;grid-template-columns:1fr auto 1fr !important;align-items:center !important;gap:12px !important;padding:2px 0 4px !important;margin:0 !important;}' +
       '#umpirePage .ump-hero-side{display:flex !important;flex-direction:column !important;align-items:center !important;gap:2px !important;}' +
       '#umpirePage .ump-hero-num{font-size:3.2rem !important;line-height:0.95 !important;text-shadow:0 4px 14px rgba(0,0,0,0.45);}' +
@@ -3863,7 +3929,7 @@
       '.sm-mid-pills{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;}' +
       '.sm-mid-pill{background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.24);padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:800;color:#cbd5e1;}' +
 
-      /* แถบปุ่มควบคุมด่วนด้านบน (เหนือสนาม) */
+      /* แถบปุ่มควบคุมด่วนด้านบน */
       '.sm-ump-quickbar{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;padding:6px 8px;border-radius:12px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.18);}' +
       '.sm-qbtn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:9px;background:#111c33;color:#e2e8f0;border:1px solid #334155;font-size:0.78rem;font-weight:800;cursor:pointer;transition:all 0.14s ease;}' +
       '.sm-qbtn:hover:not(:disabled){background:#1e293b;border-color:#64748b;transform:translateY(-1px);}' +
@@ -3875,7 +3941,7 @@
       /* สนามแบดมินตันสัดส่วนสมจริง (2.15 : 1) */
       '#umpirePage .bwf-court-large{position:relative !important;width:100% !important;max-width:740px !important;aspect-ratio:2.15 / 1 !important;height:auto !important;min-height:270px !important;max-height:335px !important;margin:0 auto !important;border-radius:15px !important;overflow:hidden !important;border:2px solid rgba(255,255,255,0.15) !important;box-shadow:0 12px 30px rgba(0,0,0,0.48) !important;}' +
 
-      /* ขยายรูปนักกีฬา + ลดช่องว่างระหว่างรูปกับชื่อ */
+      /* รูปนักกีฬา + ป้ายชื่อ */
       '#umpirePage .court-quadrant{gap:2px !important;}' +
       '#umpirePage .court-avatar-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;}' +
       '#umpirePage .court-avatar{width:76px !important;height:76px !important;border-radius:50% !important;object-fit:cover !important;border:3px solid rgba(15,23,42,0.92) !important;box-shadow:0 5px 14px rgba(0,0,0,0.5) !important;transition:transform 0.2s,box-shadow 0.2s !important;}' +
@@ -3883,14 +3949,12 @@
       '#umpirePage .court-avatar.is-receiver{border:3.5px solid #ffffff !important;box-shadow:0 0 14px rgba(255,255,255,0.55) !important;}' +
       '@keyframes smSrvPulse{0%,100%{box-shadow:0 0 0 4px rgba(250,204,21,0.32),0 0 18px rgba(250,204,21,0.75);}50%{box-shadow:0 0 0 8px rgba(250,204,21,0.16),0 0 28px rgba(250,204,21,1);}}' +
       '.sm-srv-tag{position:absolute;top:-4px;right:-16px;background:linear-gradient(135deg,#facc15 0%,#f59e0b 100%);color:#0b1324;font-size:0.64rem;font-weight:900;padding:1.5px 6px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,0.45);border:1.5px solid #0b1324;z-index:5;}' +
-
-      /* ป้ายชื่อ Midnight Navy Glass ชิดรูป */
       '.sm-sig-nameplate{margin-top:2px;padding:2px 10px 2px 8px;border-radius:7px;background:rgba(11,19,36,0.93);color:#f8fafc;font-size:0.78rem;font-weight:800;letter-spacing:0.2px;border:1px solid rgba(148,163,184,0.35);border-left-width:4px;box-shadow:0 3px 8px rgba(0,0,0,0.42);backdrop-filter:blur(4px);white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis;}' +
       '.sm-sig-nameplate.team-a{border-left-color:#38bdf8;}' +
       '.sm-sig-nameplate.team-b{border-left-color:#facc15;}' +
       '.sm-sig-nameplate.is-server{border-color:#facc15;box-shadow:0 0 12px rgba(250,204,21,0.5),0 3px 8px rgba(0,0,0,0.45);color:#fef08a;}' +
 
-      /* ปุ่มกดแต้มหลัก (+1 แต้ม) */
+      /* ปุ่มกดแต้มหลัก */
       '#umpirePage .ump-primary-score-row{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important;margin:0 !important;}' +
       '#umpirePage .btn-ump-score{min-height:66px !important;padding:8px 14px !important;border-radius:14px !important;border:none !important;transition:transform 0.1s,filter 0.12s !important;}' +
       '#umpirePage .btn-ump-score.team-a{background:linear-gradient(180deg,#0ea5e9 0%,#0284c7 100%) !important;border-bottom:4px solid #0369a1 !important;color:#ffffff !important;box-shadow:0 6px 18px rgba(14,165,233,0.28) !important;}' +
@@ -3899,27 +3963,36 @@
       '#umpirePage .btn-ump-score-main{font-size:1.12rem !important;font-weight:900 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}' +
       '#umpirePage .btn-ump-score-sub{font-size:0.8rem !important;font-weight:700 !important;opacity:0.92;margin-top:1px !important;}' +
 
-      /* ปุ่มสลับคู่ฝั่งซ้าย-ขวา */
+      /* ปุ่มสลับคู่ */
       '#umpirePage .ump-side-swap-row{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important;margin:0 !important;}' +
       '#umpirePage .btn-ump-side-swap{min-height:36px !important;border-radius:10px !important;background:rgba(15,23,42,0.75) !important;font-size:0.78rem !important;font-weight:800 !important;cursor:pointer;}' +
       '#umpirePage .btn-ump-side-swap.team-a{border:1px solid rgba(56,189,248,0.45) !important;color:#7dd3fc !important;}' +
       '#umpirePage .btn-ump-side-swap.team-b{border:1px solid rgba(250,204,21,0.45) !important;color:#fde047 !important;}' +
 
-      /* โซน 3 ปุ่มสื่อสารหน้างาน (ถัดจากปุ่มสลับคู่) */
+      /* 3 ปุ่มสื่อสารหน้างาน + ป้ายสถานะมุมขวาบน + เอฟเฟกต์กดติด */
       '.sm-ump-comm-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px;padding-top:10px;border-top:1px dashed rgba(148,163,184,0.2);}' +
-      '.sm-comm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 12px;border-radius:12px;font-size:0.84rem;font-weight:800;cursor:pointer;transition:transform 0.12s,filter 0.14s,box-shadow 0.14s;border:1.5px solid transparent;}' +
+      '.sm-comm-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 12px;border-radius:12px;font-size:0.84rem;font-weight:800;cursor:pointer;transition:transform 0.12s,filter 0.14s,box-shadow 0.2s,background 0.2s;border:1.5px solid transparent;}' +
       '.sm-comm-btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08);}' +
-      '.sm-comm-btn:active:not(:disabled){transform:translateY(0);}' +
+      '.sm-comm-btn:active:not(:disabled){transform:scale(0.98);}' +
       '.sm-comm-btn.is-recall{background:linear-gradient(135deg,rgba(245,158,11,0.18) 0%,rgba(180,83,9,0.28) 100%);border-color:rgba(251,191,36,0.55);color:#fde68a;}' +
       '.sm-comm-btn.is-shuttle{background:linear-gradient(135deg,rgba(14,165,233,0.18) 0%,rgba(3,105,161,0.28) 100%);border-color:rgba(56,189,248,0.55);color:#e0f2fe;}' +
       '.sm-comm-btn.is-medic{background:linear-gradient(135deg,rgba(239,68,68,0.2) 0%,rgba(153,27,27,0.3) 100%);border-color:rgba(248,113,113,0.6);color:#fecaca;}' +
+      '.sm-comm-btn.has-pending{box-shadow:0 0 0 2px rgba(250,204,21,0.45),0 0 18px rgba(250,204,21,0.25);}' +
+      '.sm-comm-btn.is-just-sent{background:linear-gradient(135deg,#059669 0%,#047857 100%) !important;border-color:#34d399 !important;color:#ffffff !important;box-shadow:0 0 20px rgba(16,185,129,0.55) !important;}' +
+      '.sm-comm-badge{position:absolute;top:-8px;right:-6px;background:#facc15;color:#0b1324;font-size:0.66rem;font-weight:900;padding:2px 7px;border-radius:999px;border:2px solid #070d19;box-shadow:0 3px 8px rgba(0,0,0,0.45);line-height:1.1;}' +
+      '.sm-comm-btn.is-medic .sm-comm-badge{background:#ef4444;color:#ffffff;}' +
       '.sm-shuttle-svg{width:22px;height:22px;flex-shrink:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35));}' +
 
-      /* แถบล่างสุด (ลูกแบด + จบแมตช์) */
+      /* แถบสถานะรอโต๊ะรับเรื่องใต้ 3 ปุ่ม */
+      '.sm-ump-pending-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;background:rgba(250,204,21,0.1);border:1px solid rgba(250,204,21,0.35);font-size:0.75rem;color:#fef08a;}' +
+      '.sm-ump-pending-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(15,23,42,0.85);border:1px solid rgba(250,204,21,0.45);font-weight:800;color:#fde68a;}' +
+      '.sm-ump-pending-pill.is-medic{border-color:rgba(248,113,113,0.65);color:#fecaca;}' +
+
+      /* แถบล่างสุด */
       '.sm-ump-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px;padding-top:10px;border-top:1px dashed rgba(148,163,184,0.2);}' +
       '#umpirePage .btn-ump-end{background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%) !important;border:1px solid #ef4444 !important;border-radius:12px !important;padding:9px 20px !important;font-size:0.88rem !important;font-weight:900 !important;box-shadow:0 6px 16px rgba(220,38,38,0.32) !important;}' +
 
-      /* Overlay แจ้งเตือนทับสนาม */
+      /* Overlay ทับสนาม & Modal เลือกทีม */
       '.ump-court-overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,13,25,0.82);backdrop-filter:blur(5px);animation:smOvFade 0.18s ease;}' +
       '@keyframes smOvFade{from{opacity:0;transform:scale(0.97);}to{opacity:1;transform:scale(1);}}' +
       '.ump-ov-card{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);border:2px solid #facc15;border-radius:18px;padding:16px 22px;max-width:440px;width:100%;text-align:center;color:#ffffff;box-shadow:0 20px 44px rgba(0,0,0,0.6);}' +
@@ -3934,8 +4007,6 @@
       '.ump-ov-btn.is-primary{background:#facc15;color:#0b1324;}' +
       '.ump-ov-btn.is-emerald{background:#10b981;color:#ffffff;}' +
       '.ump-ov-btn.is-ghost{background:rgba(255,255,255,0.14);color:#ffffff;border:1px solid rgba(255,255,255,0.25);}' +
-
-      /* Modal เลือกทีมประกาศซ้ำ */
       '.sm-recall-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;}' +
       '.sm-recall-box{background:linear-gradient(145deg,#0f172a 0%,#1e293b 100%);border:1.5px solid rgba(250,204,21,0.5);border-radius:18px;padding:18px 20px;width:100%;max-width:400px;color:#f8fafc;box-shadow:0 20px 44px rgba(0,0,0,0.55);}' +
       '.sm-recall-title{font-size:1rem;font-weight:900;color:#facc15;margin-bottom:4px;}' +
@@ -3953,9 +4024,7 @@
       const p = findPlayerRecord_(teamId, rawTeamName, catCode);
       if (p && p.club) club = String(p.club).trim();
     }
-    if (!club && det && det.club && String(det.club).trim() !== 'อิสระ') {
-      club = String(det.club).trim();
-    }
+    if (!club && det && det.club && String(det.club).trim() !== 'อิสระ') club = String(det.club).trim();
     if (!club || club === 'อิสระ') return '-';
     return club;
   }
@@ -3972,6 +4041,45 @@
       : (det && det.p2 ? shortWord(det.p2) : '');
     return { p1: p1, p2: p2, label: p2 ? (p1 + ' / ' + p2) : p1 };
   }
+
+  window.smRefreshUmpireAlertUi_ = function() {
+    const row = document.querySelector('#umpirePage .sm-ump-comm-row');
+    if (!row) return;
+    const matchId = row.getAttribute('data-match-id') || '';
+    const pending = window.smGetCourtAlerts_().filter(function(a) { return String(a.matchId) === String(matchId); });
+
+    ['RECALL', 'SHUTTLE', 'MEDIC'].forEach(function(tp) {
+      const btn = row.querySelector('.sm-comm-btn[data-comm-type="' + tp + '"]');
+      if (!btn) return;
+      const items = pending.filter(function(a) { return a.type === tp; });
+      const totalCnt = items.reduce(function(acc, it) { return acc + (Number(it.count) || 1); }, 0);
+      const oldBadge = btn.querySelector('.sm-comm-badge');
+      if (oldBadge) oldBadge.remove();
+      if (totalCnt > 0) {
+        btn.classList.add('has-pending');
+        const b = document.createElement('span');
+        b.className = 'sm-comm-badge';
+        b.textContent = totalCnt > 1 ? ('×' + totalCnt) : 'รอโต๊ะ';
+        btn.appendChild(b);
+      } else {
+        btn.classList.remove('has-pending');
+      }
+    });
+
+    const strip = document.getElementById('smUmpPendingStrip');
+    if (!strip) return;
+    if (!pending.length) {
+      strip.style.display = 'none';
+      strip.innerHTML = '';
+      return;
+    }
+    strip.style.display = 'flex';
+    strip.innerHTML = '<span style="font-weight:800;">⏳ รอโต๊ะรับเรื่อง:</span>' + pending.map(function(a) {
+      const cnt = (Number(a.count) || 1) > 1 ? (' ×' + a.count) : '';
+      return '<span class="sm-ump-pending-pill' + (a.type === 'MEDIC' ? ' is-medic' : '') + '">' +
+        esc(a.label) + cnt + ' <span style="opacity:0.7;font-weight:600;">(' + esc(a.timeText || '') + ')</span></span>';
+    }).join('');
+  };
 
   window.smOpenRecallModal_ = function(matchId, court, category, teamALabel, teamBLabel) {
     const old = document.getElementById('smRecallModal');
@@ -3991,8 +4099,9 @@
         label: '📣 ประกาศซ้ำ: ' + targetTeam
       });
       wrap.remove();
+      smFlashCommButton_('RECALL');
       const cntTxt = item && item.count > 1 ? (' (×' + item.count + ')') : '';
-      if (typeof showToast === 'function') showToast('ส่งแจ้งเตือนประกาศซ้ำทีม "' + targetTeam + '" ไปหน้าคุมสนามสดแล้ว' + cntTxt, 'warning');
+      if (typeof showToast === 'function') showToast('ส่งแจ้งเตือนประกาศซ้ำ "' + targetTeam + '" แล้ว' + cntTxt, 'warning');
     };
 
     wrap.innerHTML =
@@ -4026,8 +4135,9 @@
       category: category,
       type: type,
       targetTeam: '',
-      label: isShuttle ? 'ขอลูกเพิ่ม' : '🩹 แพทย์สนาม'
+      label: isShuttle ? '🏸 ขอลูกเพิ่ม' : '🩹 แพทย์สนาม'
     });
+    smFlashCommButton_(type);
     const cntTxt = item && item.count > 1 ? (' (×' + item.count + ')') : '';
     if (typeof showToast === 'function') {
       showToast((isShuttle ? 'ส่งแจ้งเตือนขอลูกเพิ่ม' : 'ส่งแจ้งเตือนเรียกแพทย์สนาม') + ' (' + court + ') แล้ว' + cntTxt, isShuttle ? 'info' : 'error');
@@ -4042,12 +4152,17 @@
       titleEl.textContent = '🏸 หน้ากรรมการตัดสิน (Umpire Console)';
     }
 
-    // คืนแถบหัวเว็บอัตโนมัติเมื่อออกจากหน้ากรรมการตัดสิน
     if (typeof window.navigateTo === 'function' && !window.navigateTo._smUmpFocusWrapped) {
       const origNav = window.navigateTo;
       window.navigateTo = function(pageId) {
         if (pageId !== 'umpirePage') document.body.classList.remove('sm-ump-board-focus');
-        return origNav.apply(this, arguments);
+        const res = origNav.apply(this, arguments);
+        if (pageId === 'courtControlPage') {
+          setTimeout(function() {
+            if (typeof window.smRenderCourtControlAlerts_ === 'function') window.smRenderCourtControlAlerts_(smLoadLocalAlerts_());
+          }, 120);
+        }
+        return res;
       };
       window.navigateTo._smUmpFocusWrapped = true;
     }
@@ -4125,7 +4240,6 @@
         return;
       }
 
-      // เข้าโหมด Focus ซ่อนแถบหัวเว็บด้านบน
       document.body.classList.add('sm-ump-board-focus');
       if (selWrap && !selWrap.contains(area)) selWrap.style.display = '';
       else sel.style.display = '';
@@ -4148,8 +4262,6 @@
       const teamNameB = getRealTeamName_(m.teamBId, m.teamB, m.category, tB);
       const dbl = isDoubleCategory(m.category);
       const isRight = ((st.serverSide === 'A' ? st.scoreA : st.scoreB) % 2 === 0);
-
-      const isCertified = String(m.certified || '').toLowerCase() === 'yes' || String(m.locked || '').toUpperCase() === 'TRUE';
       const canControl = canEditMatchScore_(m);
 
       const lK = st.visualSwapped ? 'B' : 'A', rK = st.visualSwapped ? 'A' : 'B';
@@ -4248,7 +4360,6 @@
         '<button type="button" class="btn-exit-umpire-fs" onclick="toggleUmpireFullscreen()">✕ ออกจากเต็มจอ</button>' +
         '<div class="sm-ump-inner">' +
 
-          /* สกอร์บอร์ดกระชับ (ชื่อทีมจริง + ข้อมูลสนามตรงกลาง) */
           '<div class="ump-hero-scorebar">' +
             '<div class="ump-hero-side">' +
               '<div class="ump-hero-num tabular-nums ' + lCls + '">' + lSc + '</div>' +
@@ -4268,7 +4379,6 @@
             '</div>' +
           '</div>' +
 
-          /* แถบปุ่มกดบ่อย (เหนือสนาม) */
           '<div class="sm-ump-quickbar">' +
             '<button type="button" class="sm-qbtn is-undo"' + (!canControl || hl === 0 ? ' disabled' : '') + ' onclick="undoLastPoint()">↩️ ย้อนกลับ (' + hl + ')</button>' +
             '<button type="button" class="sm-qbtn"' + (!canControl ? ' disabled' : '') + ' onclick="swapCourtEnds()">⇄ สลับแดน</button>' +
@@ -4277,7 +4387,6 @@
             (isUmp ? '<button type="button" class="sm-qbtn" onclick="navigateTo(\'umpireMyMatchesPage\')">📋 แมตช์ของฉัน</button>' : '') +
           '</div>' +
 
-          /* สนามแบดมินตันสัดส่วนสมจริง + Overlay */
           '<div class="bwf-court-large">' +
             '<svg style="width:100%; height:100%; display:block;" viewBox="0 0 400 240" preserveAspectRatio="none">' +
             '<defs>' +
@@ -4308,7 +4417,6 @@
             overlayHTML +
           '</div>' +
 
-          /* ปุ่มกดแต้มหลัก (ชื่อทีมจริง + ชื่อเล่น) */
           '<div class="ump-primary-score-row">' +
             '<button type="button" class="btn-ump-score ' + lCls + '"' + (!canControl || st.isOver ? ' disabled' : '') + ' onclick="scorePoint(\'' + lK + '\', 1)"><span class="btn-ump-score-main">+1 แต้ม (' + esc(lTeamReal) + ')</span><span class="btn-ump-score-sub">' + esc(lNicks) + '</span></button>' +
             '<button type="button" class="btn-ump-score ' + rCls + '"' + (!canControl || st.isOver ? ' disabled' : '') + ' onclick="scorePoint(\'' + rK + '\', 1)"><span class="btn-ump-score-main">+1 แต้ม (' + esc(rTeamReal) + ')</span><span class="btn-ump-score-sub">' + esc(rNicks) + '</span></button>' +
@@ -4321,14 +4429,13 @@
               '</div>'
             : '') +
 
-          /* 3 ปุ่มสื่อสารหน้างาน (แยกเด็ดขาด ถัดจากปุ่มสลับคู่) */
-          '<div class="sm-ump-comm-row">' +
-            '<button type="button" class="sm-comm-btn is-recall" onclick="smOpenRecallModal_(\'' + safeMid + '\',\'' + safeCourt + '\',\'' + safeCat + '\',\'' + safeTeamA + '\',\'' + safeTeamB + '\')">📣 ประกาศซ้ำ</button>' +
-            '<button type="button" class="sm-comm-btn is-shuttle" onclick="smTriggerQuickCourtAlert_(\'SHUTTLE\',\'' + safeMid + '\',\'' + safeCourt + '\',\'' + safeCat + '\')">' + smShuttleSvgHtml_() + '<span>ขอลูกเพิ่ม</span></button>' +
-            '<button type="button" class="sm-comm-btn is-medic" onclick="smTriggerQuickCourtAlert_(\'MEDIC\',\'' + safeMid + '\',\'' + safeCourt + '\',\'' + safeCat + '\')">🩹 แพทย์สนาม</button>' +
+          '<div class="sm-ump-comm-row" data-match-id="' + esc(m.matchId) + '">' +
+            '<button type="button" class="sm-comm-btn is-recall" data-comm-type="RECALL" onclick="smOpenRecallModal_(\'' + safeMid + '\',\'' + safeCourt + '\',\'' + safeCat + '\',\'' + safeTeamA + '\',\'' + safeTeamB + '\')"><span>📣</span><span class="sm-comm-txt" data-orig="ประกาศซ้ำ">ประกาศซ้ำ</span></button>' +
+            '<button type="button" class="sm-comm-btn is-shuttle" data-comm-type="SHUTTLE" onclick="smTriggerQuickCourtAlert_(\'SHUTTLE\',\'' + safeMid + '\',\'' + safeCourt + '\',\'' + safeCat + '\')">' + smShuttleSvgHtml_() + '<span class="sm-comm-txt" data-orig="ขอลูกเพิ่ม">ขอลูกเพิ่ม</span></button>' +
+            '<button type="button" class="sm-comm-btn is-medic" data-comm-type="MEDIC" onclick="smTriggerQuickCourtAlert_(\'MEDIC\',\'' + safeMid + '\',\'' + safeCourt + '\',\'' + safeCat + '\')"><span>🩹</span><span class="sm-comm-txt" data-orig="แพทย์สนาม">แพทย์สนาม</span></button>' +
           '</div>' +
+          '<div id="smUmpPendingStrip" class="sm-ump-pending-strip" style="display:none;"></div>' +
 
-          /* แถบล่างสุด: ลูกแบด + จบแมตช์ */
           '<div class="sm-ump-footer">' +
             '<div class="ump-shuttle-wrap">' +
               '<span class="ump-shuttle-label">จำนวนลูกแบดที่ใช้</span>' +
@@ -4362,10 +4469,158 @@
           (curStKey === 'CERTIFIED' && !canEditMatchScore_(m) ? '<span class="ul-lock-badge">🔒 แก้ไขได้เฉพาะแอดมิน</span>' : '') +
         '</div>';
       area.insertBefore(backBar, area.firstChild);
+
+      window.smRefreshUmpireAlertUi_();
     };
+  }
+
+  /* ---------- 17. Live Court Control Alert Receiver (courtControlPage) ---------- */
+  function installCourtAlertReceiverStyles_() {
+    const old = document.getElementById('smCourtAlertReceiverStyles');
+    if (old) old.remove();
+    const st = document.createElement('style');
+    st.id = 'smCourtAlertReceiverStyles';
+    st.textContent =
+      /* แถบแจ้งเตือนรวมด้านบนหน้าคุมสนามสด */
+      '#smCcAlertBanner{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 100%);border:2px solid #f59e0b;box-shadow:0 10px 28px rgba(245,158,11,0.2);color:#f8fafc;}' +
+      '.sm-cc-al-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:0.86rem;font-weight:900;color:#facc15;}' +
+      '.sm-cc-al-list{display:flex;flex-direction:column;gap:7px;}' +
+      '.sm-cc-al-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:rgba(15,23,42,0.85);border:1.5px solid rgba(251,191,36,0.45);}' +
+      '.sm-cc-al-row.is-medic{border-color:rgba(248,113,113,0.75);background:rgba(127,29,29,0.38);}' +
+      '.sm-cc-al-row.is-shuttle{border-color:rgba(56,189,248,0.55);}' +
+      '.sm-cc-al-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.83rem;font-weight:800;}' +
+      '.sm-cc-al-court{padding:2px 8px;border-radius:6px;background:#facc15;color:#0b1324;font-size:0.74rem;font-weight:900;cursor:pointer;}' +
+      '.sm-cc-al-cnt{padding:2px 7px;border-radius:999px;background:#ef4444;color:#ffffff;font-size:0.72rem;font-weight:900;}' +
+      '.sm-cc-al-time{font-size:0.72rem;color:#94a3b8;font-weight:600;}' +
+      '.sm-cc-al-resolve{padding:5px 12px;border-radius:8px;background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#ffffff;border:none;font-size:0.76rem;font-weight:800;cursor:pointer;white-space:nowrap;}' +
+      '.sm-cc-al-resolve:hover{filter:brightness(1.1);}' +
+
+      /* กล่องแจ้งเตือนภายในบล็อกสนาม (ขยายเฉพาะตอนมีแจ้งเตือน + สั่นเมื่อเข้าใหม่) */
+      '.sm-cc-card-has-alert{border-color:#f59e0b !important;box-shadow:0 0 0 2px rgba(245,158,11,0.45),0 10px 26px rgba(245,158,11,0.22) !important;}' +
+      '.sm-cc-card-has-medic{border-color:#ef4444 !important;box-shadow:0 0 0 2px rgba(239,68,68,0.55),0 10px 28px rgba(239,68,68,0.28) !important;}' +
+      '.sm-cc-card-shake{animation:smCcShake 0.45s ease-in-out 2;}' +
+      '@keyframes smCcShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}50%{transform:translateX(4px);}75%{transform:translateX(-3px);}}' +
+      '.sm-cc-inline-alerts{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(251,191,36,0.4);display:flex;flex-direction:column;gap:6px;}' +
+      '.sm-cc-inline-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:9px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.5);font-size:0.76rem;font-weight:800;color:#fef3c7;}' +
+      '.sm-cc-inline-item.is-medic{background:rgba(239,68,68,0.22);border-color:rgba(248,113,113,0.7);color:#fee2e2;}' +
+      '.sm-cc-inline-item.is-shuttle{background:rgba(14,165,233,0.18);border-color:rgba(56,189,248,0.55);color:#e0f2fe;}';
+    document.head.appendChild(st);
+  }
+
+  window.smScrollToCourtCard_ = function(courtName) {
+    const page = document.getElementById('courtControlPage');
+    if (!page) return;
+    const target = page.querySelector('[data-sm-court-key="' + String(courtName || '').toUpperCase().replace(/"/g, '') + '"]');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.remove('sm-cc-card-shake');
+      void target.offsetWidth;
+      target.classList.add('sm-cc-card-shake');
+    }
+  };
+
+  window.smRenderCourtControlAlerts_ = function(allList) {
+    const page = document.getElementById('courtControlPage');
+    if (!page) return;
+    const alerts = (Array.isArray(allList) ? allList : smLoadLocalAlerts_()).filter(function(a) { return !a.resolved; });
+
+    // 1) แถบแจ้งเตือนรวมด้านบนสุดของหน้าคุมสนามสด
+    let banner = document.getElementById('smCcAlertBanner');
+    if (!alerts.length) {
+      if (banner) banner.remove();
+    } else {
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'smCcAlertBanner';
+        const anchor = page.querySelector('.page-header') || page.firstElementChild;
+        if (anchor && anchor.nextSibling) page.insertBefore(banner, anchor.nextSibling);
+        else page.insertBefore(banner, page.firstChild);
+      }
+      banner.innerHTML =
+        '<div class="sm-cc-al-head">' +
+          '<span>🔔 แจ้งเตือนจากกรรมการสนาม (' + alerts.length + ' รายการที่ยังไม่แก้ไข)</span>' +
+          '<span style="font-size:0.72rem;color:#cbd5e1;font-weight:600;">ค้างอยู่จนกว่าจะกดติ๊กแก้ไขแล้ว</span>' +
+        '</div>' +
+        '<div class="sm-cc-al-list">' +
+          alerts.map(function(a) {
+            const cls = a.type === 'MEDIC' ? ' is-medic' : (a.type === 'SHUTTLE' ? ' is-shuttle' : '');
+            const cntHtml = (Number(a.count) || 1) > 1 ? '<span class="sm-cc-al-cnt">×' + a.count + '</span>' : '';
+            const safeCourt = String(a.court || '').replace(/'/g, "\\'");
+            const safeId = String(a.id || '').replace(/'/g, "\\'");
+            return '<div class="sm-cc-al-row' + cls + '">' +
+              '<div class="sm-cc-al-info">' +
+                '<span class="sm-cc-al-court" onclick="smScrollToCourtCard_(\'' + safeCourt + '\')" title="เลื่อนไปที่สนาม">' + esc(a.court) + '</span>' +
+                '<span>' + esc(a.label) + '</span>' +
+                cntHtml +
+                '<span class="sm-cc-al-time">• ' + esc(a.matchId) + ' (' + esc(a.timeText || '') + ')</span>' +
+              '</div>' +
+              '<button type="button" class="sm-cc-al-resolve" onclick="smResolveCourtAlert_(\'' + safeId + '\')">✓ แก้ไขแล้ว</button>' +
+            '</div>';
+          }).join('') +
+        '</div>';
+    }
+
+    // 2) แปะกล่องแจ้งเตือนลงในการ์ดสนามแต่ละใบ
+    const cards = page.querySelectorAll('.cc-court-card, .court-card, [class*="court-card"]');
+    cards.forEach(function(card) {
+      card.classList.remove('sm-cc-card-has-alert', 'sm-cc-card-has-medic');
+      const oldBox = card.querySelector('.sm-cc-inline-alerts');
+      if (oldBox) oldBox.remove();
+
+      const txt = (card.textContent || '').toUpperCase();
+      const matched = alerts.filter(function(a) {
+        const cKey = String(a.court || '').trim().toUpperCase();
+        const mKey = String(a.matchId || '').trim().toUpperCase();
+        return (mKey && txt.indexOf(mKey) !== -1) || (cKey && cKey !== '-' && txt.indexOf(cKey) !== -1);
+      });
+      if (!matched.length) return;
+
+      const cKeyAttr = String(matched[0].court || '').toUpperCase();
+      card.setAttribute('data-sm-court-key', cKeyAttr);
+      const hasMedic = matched.some(function(a) { return a.type === 'MEDIC'; });
+      card.classList.add(hasMedic ? 'sm-cc-card-has-medic' : 'sm-cc-card-has-alert');
+
+      const hasNew = matched.some(function(a) { return !smLastKnownAlertIds_.has(a.id + ':' + a.count); });
+      if (hasNew) {
+        card.classList.remove('sm-cc-card-shake');
+        void card.offsetWidth;
+        card.classList.add('sm-cc-card-shake');
+      }
+
+      const box = document.createElement('div');
+      box.className = 'sm-cc-inline-alerts';
+      box.innerHTML = matched.map(function(a) {
+        const cls = a.type === 'MEDIC' ? ' is-medic' : (a.type === 'SHUTTLE' ? ' is-shuttle' : '');
+        const cntHtml = (Number(a.count) || 1) > 1 ? ' <span class="sm-cc-al-cnt">×' + a.count + '</span>' : '';
+        const safeId = String(a.id || '').replace(/'/g, "\\'");
+        return '<div class="sm-cc-inline-item' + cls + '">' +
+          '<span>' + esc(a.label) + cntHtml + ' <span style="opacity:0.75;font-weight:600;">(' + esc(a.timeText || '') + ')</span></span>' +
+          '<button type="button" class="sm-cc-al-resolve" onclick="smResolveCourtAlert_(\'' + safeId + '\')">✓ แก้ไขแล้ว</button>' +
+        '</div>';
+      }).join('');
+      card.appendChild(box);
+    });
+
+    smLastKnownAlertIds_ = new Set(alerts.map(function(a) { return a.id + ':' + a.count; }));
+  };
+
+  function patchCourtControlAlertReceiver_() {
+    installCourtAlertReceiverStyles_();
+    if (typeof window.renderCourtControl === 'function' && !window.renderCourtControl._smAlertWrapped) {
+      const origRc = window.renderCourtControl;
+      window.renderCourtControl = function() {
+        const r = origRc.apply(this, arguments);
+        setTimeout(function() { window.smRenderCourtControlAlerts_(smLoadLocalAlerts_()); }, 30);
+        return r;
+      };
+      window.renderCourtControl._smAlertWrapped = true;
+    }
+    smPullAlertsFromSupabase_();
+    setInterval(smPullAlertsFromSupabase_, 5000);
   }
 
   window.addEventListener('DOMContentLoaded', function() {
     setTimeout(patchUmpireConsoleSignature_, 50);
+    setTimeout(patchCourtControlAlertReceiver_, 80);
   });
 })();
