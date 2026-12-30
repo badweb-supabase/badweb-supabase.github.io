@@ -4519,6 +4519,25 @@
     }
   };
 
+  function smExtractCourtNum_(str) {
+    const m = String(str || '').match(/(?:COURT|สนาม)\s*0*(\d+)/i);
+    return m ? String(parseInt(m[1], 10)) : '';
+  }
+
+  window.smScrollToCourtCard_ = function(courtName) {
+    const page = document.getElementById('courtControlPage');
+    if (!page) return;
+    const num = smExtractCourtNum_(courtName);
+    const target = page.querySelector('[data-sm-court-num="' + num + '"]') ||
+      page.querySelector('[data-sm-court-key="' + String(courtName || '').toUpperCase().replace(/"/g, '') + '"]');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.remove('sm-cc-card-shake');
+      void target.offsetWidth;
+      target.classList.add('sm-cc-card-shake');
+    }
+  };
+
   window.smRenderCourtControlAlerts_ = function(allList) {
     const page = document.getElementById('courtControlPage');
     if (!page) return;
@@ -4560,7 +4579,7 @@
         '</div>';
     }
 
-    // 2) แปะกล่องแจ้งเตือนลงในการ์ดสนามแต่ละใบ
+    // 2) แปะกล่องแจ้งเตือนลงในการ์ดสนามแต่ละใบ (จับคู่ด้วยเลขสนาม 1 === 01)
     const cards = page.querySelectorAll('.cc-court-card, .court-card, [class*="court-card"]');
     cards.forEach(function(card) {
       card.classList.remove('sm-cc-card-has-alert', 'sm-cc-card-has-medic');
@@ -4568,15 +4587,19 @@
       if (oldBox) oldBox.remove();
 
       const txt = (card.textContent || '').toUpperCase();
+      const cardNum = smExtractCourtNum_(txt);
       const matched = alerts.filter(function(a) {
+        const aNum = smExtractCourtNum_(a.court);
         const cKey = String(a.court || '').trim().toUpperCase();
         const mKey = String(a.matchId || '').trim().toUpperCase();
-        return (mKey && txt.indexOf(mKey) !== -1) || (cKey && cKey !== '-' && txt.indexOf(cKey) !== -1);
+        return (cardNum && aNum && cardNum === aNum) ||
+          (mKey && txt.indexOf(mKey) !== -1) ||
+          (cKey && cKey !== '-' && txt.indexOf(cKey) !== -1);
       });
       if (!matched.length) return;
 
-      const cKeyAttr = String(matched[0].court || '').toUpperCase();
-      card.setAttribute('data-sm-court-key', cKeyAttr);
+      card.setAttribute('data-sm-court-num', cardNum || '');
+      card.setAttribute('data-sm-court-key', String(matched[0].court || '').toUpperCase());
       const hasMedic = matched.some(function(a) { return a.type === 'MEDIC'; });
       card.classList.add(hasMedic ? 'sm-cc-card-has-medic' : 'sm-cc-card-has-alert');
 
