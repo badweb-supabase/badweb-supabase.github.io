@@ -4715,4 +4715,459 @@
   window.addEventListener('DOMContentLoaded', function() {
     setTimeout(installCompactTopbarStyles_, 30);
   });
+/* ---------- 19. Compact Signature Certification Page (Queue, Avatars, Filter Tabs, Inline Edit) ---------- */
+  let smCertTab_ = 'PENDING'; // 'PENDING' | 'CERTIFIED' | 'LIVE' | 'ALL'
+  let smCertCat_ = 'ALL';
+  let smCertQuery_ = '';
+
+  function smCertIsCertified_(m) {
+    return m.certified === true ||
+      String(m.certified || '').toLowerCase() === 'yes' ||
+      m.locked === true ||
+      String(m.locked || '').toUpperCase() === 'TRUE';
+  }
+
+  function smCertWinnerSide_(m) {
+    const st = safeParseState_(m.liveJson);
+    if (st.winnerSide === 'A' || st.winnerSide === 'B') return st.winnerSide;
+    if (m.winnerId && m.teamAId && String(m.winnerId) === String(m.teamAId)) return 'A';
+    if (m.winnerId && m.teamBId && String(m.winnerId) === String(m.teamBId)) return 'B';
+    const wName = String(m.winnerName || m.winner || '').trim();
+    if (wName) {
+      if (String(m.teamA || '').trim() === wName) return 'A';
+      if (String(m.teamB || '').trim() === wName) return 'B';
+    }
+    const sc = extractLiveSetScores_(m);
+    let wA = 0, wB = 0;
+    sc.games.forEach(function(g) { if (g.a > g.b) wA++; else if (g.b > g.a) wB++; });
+    if (wA > wB) return 'A';
+    if (wB > wA) return 'B';
+    return '';
+  }
+
+  function findCertPageEl_() {
+    const byId = document.getElementById('certificationPage') ||
+      document.getElementById('certifyPage') ||
+      document.getElementById('resultCertPage');
+    if (byId) return byId;
+    const pages = document.querySelectorAll('.page, section[id*="cert"], div[id*="cert"], div[id*="Cert"]');
+    for (let i = 0; i < pages.length; i++) {
+      const t = (pages[i].querySelector('.page-title, h1, h2') || {}).textContent || '';
+      if (t.indexOf('รับรองผลการแข่งขัน') !== -1 || t.indexOf('Result Certification') !== -1) {
+        return pages[i];
+      }
+    }
+    return null;
+  }
+
+  function installSignatureCertStyles_() {
+    if (document.getElementById('smSigCertStyles')) return;
+    const st = document.createElement('style');
+    st.id = 'smSigCertStyles';
+    st.textContent =
+      '.sm-cert-legacy-hide{display:none !important;}' +
+      '#smCertRoot{display:flex;flex-direction:column;gap:10px;margin-top:8px;}' +
+
+      /* แถบกรอง 1 บรรทัด */
+      '.sm-cert-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#0b1324;border:1.5px solid #1e293b;border-radius:14px;padding:10px 12px;box-shadow:0 8px 20px rgba(2,6,23,0.14);}' +
+      '.sm-cert-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}' +
+      '.sm-cert-tab{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;background:#111c33;border:1px solid #334155;color:#cbd5e1;font-size:0.8rem;font-weight:800;cursor:pointer;transition:all 0.14s;}' +
+      '.sm-cert-tab:hover{background:#1e293b;color:#ffffff;}' +
+      '.sm-cert-tab.is-active{background:linear-gradient(135deg,#facc15 0%,#f59e0b 100%);border-color:#fde047;color:#0b1324;box-shadow:0 4px 12px rgba(250,204,21,0.28);}' +
+      '.sm-cert-tab-cnt{padding:1px 7px;border-radius:999px;background:rgba(15,23,42,0.55);color:#f8fafc;font-size:0.72rem;font-weight:900;}' +
+      '.sm-cert-tab.is-active .sm-cert-tab-cnt{background:#0b1324;color:#facc15;}' +
+      '.sm-cert-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}' +
+      '.sm-cert-select,.sm-cert-search{height:34px;padding:0 10px;border-radius:9px;background:#111c33;border:1px solid #334155;color:#f8fafc;font-size:0.8rem;font-weight:700;outline:none;}' +
+      '.sm-cert-search{width:190px;}' +
+      '.sm-cert-search::placeholder{color:#94a3b8;font-weight:600;}' +
+      '.sm-cert-select:focus,.sm-cert-search:focus{border-color:#facc15;}' +
+
+      /* รายการแถวเดียวกระชับ */
+      '.sm-cert-list{display:flex;flex-direction:column;gap:6px;}' +
+      '.sm-cert-row{display:grid;grid-template-columns:108px minmax(0,1fr) 92px minmax(0,1fr) 176px;align-items:center;gap:10px;min-height:58px;padding:7px 12px;border-radius:12px;background:#ffffff;border:1.5px solid #cbd5e1;box-shadow:0 2px 6px rgba(15,23,42,0.04);transition:border-color 0.14s,box-shadow 0.14s;}' +
+      '.sm-cert-row:hover{border-color:#94a3b8;box-shadow:0 6px 14px rgba(15,23,42,0.08);}' +
+      '.sm-cert-row.is-pending{border-left:5px solid #10b981;background:linear-gradient(90deg,#f0fdf4 0%,#ffffff 18%);}' +
+      '.sm-cert-row.is-live{border-left:5px solid #f59e0b;background:linear-gradient(90deg,#fffbeb 0%,#ffffff 18%);}' +
+      '.sm-cert-row.is-certified{border-left:5px solid #1e3a8a;background:#f8fafc;}' +
+
+      /* ซ้ายสุด: คิว + รุ่น */
+      '.sm-cert-left{display:flex;flex-direction:column;gap:4px;align-items:flex-start;}' +
+      '.sm-cert-badges{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;}' +
+      '.sm-cert-q{background:#facc15;color:#0b1324;padding:2px 8px;border-radius:6px;font-size:0.78rem;font-weight:900;white-space:nowrap;border:1px solid #eab308;}' +
+      '.sm-cert-cat{padding:2px 7px;border-radius:6px;font-size:0.72rem;font-weight:900;white-space:nowrap;}' +
+      '.sm-cert-court{font-size:0.68rem;font-weight:700;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:104px;}' +
+
+      /* ฝั่งทีม (รูปซ้อน + ชื่อทีมบน/นักกีฬาล่าง) */
+      '.sm-cert-team{display:flex;align-items:center;gap:8px;min-width:0;}' +
+      '.sm-cert-team.is-right{flex-direction:row-reverse;text-align:right;}' +
+      '.sm-cert-avs{display:inline-flex;align-items:center;flex-shrink:0;}' +
+      '.sm-cert-avs img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #ffffff;box-shadow:0 1px 4px rgba(15,23,42,0.18);background:#e2e8f0;}' +
+      '.sm-cert-avs img+img{margin-left:-9px;}' +
+      '.sm-cert-tinfo{min-width:0;flex:1;}' +
+      '.sm-cert-tname{font-size:0.84rem;font-weight:900;color:#0f172a;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.sm-cert-team.is-winner .sm-cert-tname{color:#047857;}' +
+      '.sm-cert-tplayers{font-size:0.72rem;font-weight:600;color:#475569;line-height:1.18;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.sm-cert-win-ico{margin:0 3px;font-size:0.82rem;}' +
+
+      /* สกอร์ตรงกลาง */
+      '.sm-cert-score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px;border-radius:9px;background:#0b1324;color:#facc15;border:1px solid #1e293b;font-variant-numeric:tabular-nums;}' +
+      '.sm-cert-score.is-muted{background:#f1f5f9;color:#64748b;border-color:#e2e8f0;}' +
+      '.sm-cert-set-line{font-size:0.8rem;font-weight:900;line-height:1.15;letter-spacing:0.3px;}' +
+
+      /* ขวาสุด: ปุ่มดำเนินการ */
+      '.sm-cert-acts{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap;}' +
+      '.sm-cert-btn-ok{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 12px;border-radius:9px;background:linear-gradient(135deg,#059669 0%,#10b981 100%);color:#ffffff;border:none;font-size:0.78rem;font-weight:900;cursor:pointer;box-shadow:0 4px 10px rgba(16,185,129,0.28);white-space:nowrap;}' +
+      '.sm-cert-btn-ok:hover{filter:brightness(1.08);transform:translateY(-1px);}' +
+      '.sm-cert-btn-edit{width:34px;height:34px;border-radius:9px;background:#ffffff;border:1.5px solid #cbd5e1;color:#0f172a;font-size:0.85rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}' +
+      '.sm-cert-btn-edit:hover{border-color:#1e3a8a;background:#eff6ff;}' +
+      '.sm-cert-btn-unlock{height:30px;padding:0 9px;border-radius:8px;background:#fff7ed;border:1px solid #fb923c;color:#c2410c;font-size:0.72rem;font-weight:800;cursor:pointer;white-space:nowrap;}' +
+      '.sm-cert-btn-unlock:hover{background:#ffedd5;}' +
+      '.sm-cert-pill-cert{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:#dbeafe;color:#1e3a8a;border:1px solid #93c5fd;font-size:0.72rem;font-weight:900;white-space:nowrap;}' +
+      '.sm-cert-pill-live{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#b45309;border:1px solid #f59e0b;font-size:0.72rem;font-weight:900;white-space:nowrap;}' +
+      '.sm-cert-pill-wait{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1;font-size:0.72rem;font-weight:800;white-space:nowrap;}' +
+      '.sm-cert-empty{text-align:center;padding:34px 16px;background:#ffffff;border:1.5px dashed #cbd5e1;border-radius:14px;color:#64748b;font-size:0.88rem;font-weight:700;}' +
+
+      /* Modal แก้ไขคะแนน */
+      '.sm-ce-backdrop{position:fixed;inset:0;z-index:10030;background:rgba(2,6,23,0.68);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;}' +
+      '.sm-ce-box{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:16px;width:100%;max-width:440px;overflow:hidden;box-shadow:0 24px 54px rgba(2,6,23,0.35);}' +
+      '.sm-ce-head{background:linear-gradient(135deg,#0b1324 0%,#1e3a8a 100%);color:#ffffff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;}' +
+      '.sm-ce-body{padding:16px;display:flex;flex-direction:column;gap:10px;}' +
+      '.sm-ce-row{display:grid;grid-template-columns:64px 1fr 22px 1fr 34px;gap:8px;align-items:center;}' +
+      '.sm-ce-inp{height:36px;text-align:center;border:1.5px solid #cbd5e1;border-radius:9px;font-size:0.95rem;font-weight:900;color:#0f172a;}' +
+      '.sm-ce-foot{padding:12px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:8px;}' +
+
+      /* Responsive บนจอแคบ */
+      '@media(max-width:960px){' +
+        '.sm-cert-row{grid-template-columns:1fr;gap:8px;padding:10px 12px;}' +
+        '.sm-cert-left{flex-direction:row;align-items:center;justify-content:space-between;width:100%;}' +
+        '.sm-cert-team.is-right{flex-direction:row;text-align:left;}' +
+        '.sm-cert-score{flex-direction:row;gap:10px;}' +
+        '.sm-cert-acts{justify-content:flex-end;border-top:1px dashed #e2e8f0;padding-top:8px;}' +
+      '}';
+    document.head.appendChild(st);
+  }
+
+  window.smCertSetTab_ = function(tab) {
+    smCertTab_ = tab;
+    renderSignatureCertPage_();
+  };
+
+  window.smCertSetCat_ = function(cat) {
+    smCertCat_ = cat;
+    renderSignatureCertPage_();
+  };
+
+  window.smCertSetQuery_ = function(q) {
+    smCertQuery_ = String(q || '');
+    renderSignatureCertPage_();
+  };
+
+  window.smCertApproveMatch_ = async function(matchId) {
+    const m = findMatchByCode_(matchId);
+    if (!m) return;
+    const tA = resolveTeamDisplayForCard_(m.teamAId, m.teamA, m.category, '');
+    const tB = resolveTeamDisplayForCard_(m.teamBId, m.teamB, m.category, '');
+    const wSide = smCertWinnerSide_(m);
+    const wLabel = wSide === 'A' ? tA.title : (wSide === 'B' ? tB.title : (m.winnerName || '-'));
+    const ok = window.confirm('ยืนยันรับรองผลการแข่งขัน คิว ' + (m.queueOrder || '-') + '?\nผู้ชนะ: ' + wLabel + '\nคะแนน: ' + (m.scoreSummary || '-'));
+    if (!ok) return;
+    try {
+      await API.certifyMatchResult(matchId, m.rank || '');
+      if (typeof renderAllViews === 'function') renderAllViews();
+      renderSignatureCertPage_();
+      if (typeof showToast === 'function') showToast('รับรองผลคิว ' + (m.queueOrder || '-') + ' เรียบร้อยแล้ว', 'success');
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('รับรองผลไม่สำเร็จ: ' + (err.message || err), 'error');
+    }
+  };
+
+  window.smCertUnlockMatch_ = async function(matchId) {
+    const m = findMatchByCode_(matchId);
+    if (!m) return;
+    if (!window.confirm('ต้องการปลดล็อกผลการแข่งขัน คิว ' + (m.queueOrder || '-') + ' เพื่อแก้ไขใช่หรือไม่?')) return;
+    try {
+      await API.unlockCertifiedMatch(matchId);
+      if (typeof renderAllViews === 'function') renderAllViews();
+      renderSignatureCertPage_();
+      if (typeof showToast === 'function') showToast('ปลดล็อกคิว ' + (m.queueOrder || '-') + ' แล้ว', 'warning');
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('ปลดล็อกไม่สำเร็จ: ' + (err.message || err), 'error');
+    }
+  };
+
+  window.smCertOpenEditModal_ = function(matchId) {
+    const m = findMatchByCode_(matchId);
+    if (!m) return;
+    const old = document.getElementById('smCertEditModal');
+    if (old) old.remove();
+
+    const tA = resolveTeamDisplayForCard_(m.teamAId, m.teamA, m.category, '');
+    const tB = resolveTeamDisplayForCard_(m.teamBId, m.teamB, m.category, '');
+    const sc = extractLiveSetScores_(m);
+    const games = sc.games.length ? sc.games.map(function(g) { return { a: g.a, b: g.b }; }) : [{ a: 0, b: 0 }];
+
+    const wrap = document.createElement('div');
+    wrap.id = 'smCertEditModal';
+    wrap.className = 'sm-ce-backdrop';
+    wrap.onclick = function(e) { if (e.target === wrap) wrap.remove(); };
+
+    const renderRows = function() {
+      const box = wrap.querySelector('#smCeRows');
+      if (!box) return;
+      box.innerHTML = games.map(function(g, idx) {
+        return '<div class="sm-ce-row">' +
+          '<span style="font-size:0.8rem;font-weight:800;color:#475569;">เกมที่ ' + (idx + 1) + '</span>' +
+          '<input type="number" min="0" max="50" class="sm-ce-inp" data-side="a" data-idx="' + idx + '" value="' + Number(g.a || 0) + '">' +
+          '<span style="text-align:center;font-weight:900;color:#94a3b8;">–</span>' +
+          '<input type="number" min="0" max="50" class="sm-ce-inp" data-side="b" data-idx="' + idx + '" value="' + Number(g.b || 0) + '">' +
+          (games.length > 1
+            ? '<button type="button" class="sm-cert-btn-edit" style="color:#dc2626;border-color:#fca5a5;" data-del="' + idx + '">✕</button>'
+            : '<span></span>') +
+        '</div>';
+      }).join('');
+      box.querySelectorAll('.sm-ce-inp').forEach(function(inp) {
+        inp.addEventListener('input', function() {
+          games[Number(inp.dataset.idx)][inp.dataset.side] = Math.max(0, Number(inp.value || 0));
+        });
+      });
+      box.querySelectorAll('[data-del]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          games.splice(Number(btn.dataset.del), 1);
+          renderRows();
+        });
+      });
+    };
+
+    wrap.innerHTML =
+      '<div class="sm-ce-box">' +
+        '<div class="sm-ce-head">' +
+          '<div style="font-size:0.94rem;font-weight:900;">✏️ แก้ไขคะแนน — คิว ' + escHtml_(m.queueOrder || '-') + '</div>' +
+          '<button type="button" class="sbo-btn" onclick="document.getElementById(\'smCertEditModal\').remove()">✕</button>' +
+        '</div>' +
+        '<div class="sm-ce-body">' +
+          '<div style="display:grid;grid-template-columns:64px 1fr 22px 1fr 34px;gap:8px;text-align:center;font-size:0.78rem;font-weight:900;color:#0f172a;">' +
+            '<span></span><span style="color:#0284c7;">' + escHtml_(tA.title) + '</span><span>VS</span><span style="color:#b45309;">' + escHtml_(tB.title) + '</span><span></span>' +
+          '</div>' +
+          '<div id="smCeRows" style="display:flex;flex-direction:column;gap:8px;"></div>' +
+          '<button type="button" id="smCeAddSet" class="btn btn-outline btn-sm" style="align-self:flex-start;">+ เพิ่มเกม</button>' +
+        '</div>' +
+        '<div class="sm-ce-foot">' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById(\'smCertEditModal\').remove()">ยกเลิก</button>' +
+          '<button type="button" id="smCeSaveBtn" class="sm-cert-btn-ok">💾 บันทึกคะแนน</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(wrap);
+    renderRows();
+
+    wrap.querySelector('#smCeAddSet').onclick = function() {
+      if (games.length >= 5) return;
+      games.push({ a: 0, b: 0 });
+      renderRows();
+    };
+
+    wrap.querySelector('#smCeSaveBtn').onclick = async function() {
+      const btn = wrap.querySelector('#smCeSaveBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ กำลังบันทึก...';
+      try {
+        await API.adminEditMatchScore({ matchId: matchId, games: games });
+        wrap.remove();
+        if (typeof renderAllViews === 'function') renderAllViews();
+        renderSignatureCertPage_();
+        if (typeof showToast === 'function') showToast('อัปเดตคะแนนคิว ' + (m.queueOrder || '-') + ' เรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('บันทึกคะแนนไม่สำเร็จ: ' + (err.message || err), 'error');
+        btn.disabled = false;
+        btn.textContent = '💾 บันทึกคะแนน';
+      }
+    };
+  };
+
+  function renderSignatureCertPage_() {
+    installSignatureCertStyles_();
+    const page = findCertPageEl_();
+    if (!page || typeof DB === 'undefined' || !Array.isArray(DB.matches)) return;
+
+    // ซ่อนตารางเดิมในหน้านี้
+    Array.from(page.children).forEach(function(child) {
+      if (child.id === 'smCertRoot' || child.classList.contains('page-header')) return;
+      if (child.querySelector('table') || child.tagName === 'TABLE' || child.classList.contains('card')) {
+        child.classList.add('sm-cert-legacy-hide');
+      }
+    });
+
+    let root = document.getElementById('smCertRoot');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'smCertRoot';
+      const header = page.querySelector('.page-header');
+      if (header && header.nextSibling) page.insertBefore(root, header.nextSibling);
+      else page.appendChild(root);
+    }
+
+    const all = DB.matches.filter(function(m) {
+      return m.teamA !== 'BYE' && m.teamB !== 'BYE' && String(m.scoreSummary || '').indexOf('BYE') === -1;
+    });
+
+    const cntPending = all.filter(function(m) { return m.status === 'Finished' && !smCertIsCertified_(m); }).length;
+    const cntCert = all.filter(function(m) { return smCertIsCertified_(m); }).length;
+    const cntLive = all.filter(function(m) { return m.status === 'Live'; }).length;
+    const cntAll = all.length;
+
+    const q = smCertQuery_.trim().toLowerCase();
+    const filtered = all.filter(function(m) {
+      const isCert = smCertIsCertified_(m);
+      if (smCertTab_ === 'PENDING' && !(m.status === 'Finished' && !isCert)) return false;
+      if (smCertTab_ === 'CERTIFIED' && !isCert) return false;
+      if (smCertTab_ === 'LIVE' && m.status !== 'Live') return false;
+      if (smCertCat_ !== 'ALL' && String(m.category || '').toUpperCase() !== smCertCat_) return false;
+      if (q) {
+        const tA = resolveTeamDisplayForCard_(m.teamAId, m.teamA, m.category, '');
+        const tB = resolveTeamDisplayForCard_(m.teamBId, m.teamB, m.category, '');
+        const hay = [
+          'คิว ' + (m.queueOrder || ''), m.queueOrder || '', m.court || '', m.category || '',
+          tA.title, tA.players, tB.title, tB.players
+        ].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    }).sort(function(a, b) {
+      const rank = function(m) {
+        if (m.status === 'Finished' && !smCertIsCertified_(m)) return 0;
+        if (m.status === 'Live') return 1;
+        if (m.status === 'Scheduled') return 2;
+        return 3;
+      };
+      return rank(a) - rank(b) || (Number(a.queueOrder) || 9999) - (Number(b.queueOrder) || 9999);
+    });
+
+    const isAdminOrRef = !!(typeof currentUser !== 'undefined' && currentUser &&
+      (currentUser.role === 'ADMIN' || currentUser.role === 'REFEREE' || currentUser.role === 'MANAGER'));
+
+    const catOpts = '<option value="ALL"' + (smCertCat_ === 'ALL' ? ' selected' : '') + '>ทุกประเภท</option>' +
+      (DB.categories || []).map(function(c) {
+        const code = String(c.code || '').toUpperCase();
+        return '<option value="' + escHtml_(code) + '"' + (smCertCat_ === code ? ' selected' : '') + '>' + escHtml_(code) + '</option>';
+      }).join('');
+
+    const rowsHtml = filtered.length
+      ? filtered.map(function(m) {
+          const isCert = smCertIsCertified_(m);
+          const isPending = m.status === 'Finished' && !isCert;
+          const isLive = m.status === 'Live';
+          const rowCls = isPending ? ' is-pending' : (isLive ? ' is-live' : (isCert ? ' is-certified' : ''));
+
+          const catCode = String(m.category || '').toUpperCase();
+          const cIdx = getCategoryColorIdx_(catCode);
+          const tA = resolveTeamDisplayForCard_(m.teamAId, m.teamA, m.category, '');
+          const tB = resolveTeamDisplayForCard_(m.teamBId, m.teamB, m.category, '');
+          const sc = extractLiveSetScores_(m);
+          const wSide = (m.status === 'Finished' || isCert) ? smCertWinnerSide_(m) : '';
+          const safeMid = String(m.matchId || '').replace(/'/g, "\\'");
+
+          const renderSide = function(t, isRight, isWin) {
+            const avs = '<span class="sm-cert-avs"><img src="' + escHtml_(t.av1) + '" alt="">' + (t.av2 ? '<img src="' + escHtml_(t.av2) + '" alt="">' : '') + '</span>';
+            const trophy = isWin ? '<span class="sm-cert-win-ico">🏆</span>' : '';
+            const nameHtml = isRight ? (trophy + escHtml_(t.title)) : (escHtml_(t.title) + trophy);
+            const subHtml = (t.players && t.players !== t.title) ? '<div class="sm-cert-tplayers">' + escHtml_(t.players) + '</div>' : '';
+            return '<div class="sm-cert-team' + (isRight ? ' is-right' : '') + (isWin ? ' is-winner' : '') + '">' +
+              avs +
+              '<div class="sm-cert-tinfo">' +
+                '<div class="sm-cert-tname" title="' + escHtml_(t.title) + '">' + nameHtml + '</div>' +
+                subHtml +
+              '</div>' +
+            '</div>';
+          };
+
+          const scoreHtml = '<div class="sm-cert-score' + (m.status === 'Scheduled' ? ' is-muted' : '') + '">' +
+            sc.games.map(function(g) { return '<span class="sm-cert-set-line">' + g.a + ' - ' + g.b + '</span>'; }).join('') +
+          '</div>';
+
+          let actsHtml = '';
+          if (isPending) {
+            actsHtml =
+              '<button type="button" class="sm-cert-btn-ok" onclick="smCertApproveMatch_(\'' + safeMid + '\')">✓ รับรองผล</button>' +
+              '<button type="button" class="sm-cert-btn-edit" title="แก้ไขคะแนน" onclick="smCertOpenEditModal_(\'' + safeMid + '\')">✏️</button>';
+          } else if (isCert) {
+            actsHtml =
+              '<span class="sm-cert-pill-cert">🔒 รับรองแล้ว</span>' +
+              (isAdminOrRef ? '<button type="button" class="sm-cert-btn-unlock" title="ปลดล็อกเพื่อแก้ไข" onclick="smCertUnlockMatch_(\'' + safeMid + '\')">🔓 ปลดล็อก</button>' : '');
+          } else if (isLive) {
+            actsHtml = '<span class="sm-cert-pill-live">● กำลังแข่ง</span>';
+          } else {
+            actsHtml = '<span class="sm-cert-pill-wait">รอแข่งขัน</span>';
+          }
+
+          return '<div class="sm-cert-row' + rowCls + '">' +
+            '<div class="sm-cert-left">' +
+              '<div class="sm-cert-badges">' +
+                '<span class="sm-cert-q">คิว ' + escHtml_(m.queueOrder || '-') + '</span>' +
+                (catCode ? '<span class="sm-cert-cat lcc-cat-' + cIdx + '">' + escHtml_(catCode) + '</span>' : '') +
+              '</div>' +
+              '<span class="sm-cert-court">' + escHtml_(m.court && m.court !== '-' ? m.court : formatRoundLabel_(m)) + '</span>' +
+            '</div>' +
+            renderSide(tA, false, wSide === 'A') +
+            scoreHtml +
+            renderSide(tB, true, wSide === 'B') +
+            '<div class="sm-cert-acts">' + actsHtml + '</div>' +
+          '</div>';
+        }).join('')
+      : '<div class="sm-cert-empty">' +
+          (smCertTab_ === 'PENDING'
+            ? '✅ ไม่มีแมตช์ค้างรอรับรองผลในขณะนี้'
+            : 'ไม่พบรายการแข่งขันตามเงื่อนไขที่เลือก') +
+        '</div>';
+
+    const prevFocus = document.activeElement && document.activeElement.id === 'smCertSearchInp';
+    const prevSelStart = prevFocus ? document.activeElement.selectionStart : null;
+
+    root.innerHTML =
+      '<div class="sm-cert-toolbar">' +
+        '<div class="sm-cert-tabs">' +
+          '<button type="button" class="sm-cert-tab' + (smCertTab_ === 'PENDING' ? ' is-active' : '') + '" onclick="smCertSetTab_(\'PENDING\')">⏳ รอรับรอง <span class="sm-cert-tab-cnt">' + cntPending + '</span></button>' +
+          '<button type="button" class="sm-cert-tab' + (smCertTab_ === 'CERTIFIED' ? ' is-active' : '') + '" onclick="smCertSetTab_(\'CERTIFIED\')">✅ รับรองแล้ว <span class="sm-cert-tab-cnt">' + cntCert + '</span></button>' +
+          '<button type="button" class="sm-cert-tab' + (smCertTab_ === 'LIVE' ? ' is-active' : '') + '" onclick="smCertSetTab_(\'LIVE\')">🏸 กำลังแข่ง <span class="sm-cert-tab-cnt">' + cntLive + '</span></button>' +
+          '<button type="button" class="sm-cert-tab' + (smCertTab_ === 'ALL' ? ' is-active' : '') + '" onclick="smCertSetTab_(\'ALL\')">ทั้งหมด <span class="sm-cert-tab-cnt">' + cntAll + '</span></button>' +
+        '</div>' +
+        '<div class="sm-cert-filters">' +
+          '<select class="sm-cert-select" onchange="smCertSetCat_(this.value)">' + catOpts + '</select>' +
+          '<input id="smCertSearchInp" type="text" class="sm-cert-search" placeholder="🔍 ค้นหาคิว / ชื่อทีม..." value="' + escHtml_(smCertQuery_) + '" oninput="smCertSetQuery_(this.value)">' +
+        '</div>' +
+      '</div>' +
+      '<div class="sm-cert-list">' + rowsHtml + '</div>';
+
+    if (prevFocus) {
+      const inp = document.getElementById('smCertSearchInp');
+      if (inp) {
+        inp.focus();
+        if (prevSelStart !== null) inp.setSelectionRange(prevSelStart, prevSelStart);
+      }
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(renderSignatureCertPage_, 260);
+    setTimeout(renderSignatureCertPage_, 850);
+
+    if (typeof window.renderAllViews === 'function' && !window.renderAllViews._sm19Hooked) {
+      const orig = window.renderAllViews;
+      window.renderAllViews = function() {
+        const res = orig.apply(this, arguments);
+        renderSignatureCertPage_();
+        return res;
+      };
+      window.renderAllViews._sm19Hooked = true;
+    }
+
+    if (typeof window.navigateTo === 'function' && !window.navigateTo._sm19Hooked) {
+      const origNav = window.navigateTo;
+      window.navigateTo = function() {
+        const res = origNav.apply(this, arguments);
+        setTimeout(renderSignatureCertPage_, 50);
+        return res;
+      };
+      window.navigateTo._sm19Hooked = true;
+    }
+  });
 })();
