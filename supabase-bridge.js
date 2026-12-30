@@ -4625,4 +4625,94 @@
     setTimeout(patchUmpireConsoleSignature_, 50);
     setTimeout(patchCourtControlAlertReceiver_, 80);
   });
+/* ---------- 18. Compact 1-Row Unsticky Topbar (All Pages) ---------- */
+  function installCompactTopbarStyles_() {
+    const old = document.getElementById('smCompactTopbarStyles');
+    if (old) old.remove();
+    const st = document.createElement('style');
+    st.id = 'smCompactTopbarStyles';
+    st.textContent =
+      /* 1) ปลดล็อกไม่ให้ตามลงมาเวลาเลื่อน + ยุบความสูงให้เหลือแถวเดียว */
+      '.topbar, .app-topbar, header.topbar{' +
+        'position:relative !important;' +
+        'top:auto !important;' +
+        'display:flex !important;' +
+        'flex-direction:row !important;' +
+        'flex-wrap:nowrap !important;' +
+        'align-items:center !important;' +
+        'justify-content:space-between !important;' +
+        'gap:10px !important;' +
+        'min-height:52px !important;' +
+        'height:auto !important;' +
+        'padding:8px 16px !important;' +
+        'background:#ffffff !important;' +
+        'border-bottom:1px solid #e2e8f0 !important;' +
+        'box-shadow:0 2px 8px rgba(15,23,42,0.04) !important;' +
+      '}' +
+
+      /* 2) จัดกลุ่มซ้าย-ขวาให้อยู่บรรทัดเดียวกัน ไม่แตกแถว */
+      '.topbar > div, .app-topbar > div, header.topbar > div{' +
+        'display:flex !important;' +
+        'align-items:center !important;' +
+        'gap:8px !important;' +
+        'flex-wrap:nowrap !important;' +
+        'min-width:0 !important;' +
+      '}' +
+
+      /* 3) จัดไอคอนกับชื่อหน้าให้อยู่บรรทัดเดียวกัน */
+      '.topbar .topbar-title-wrap, .topbar .page-title-wrap, .app-topbar .topbar-title-wrap{' +
+        'display:flex !important;' +
+        'align-items:center !important;' +
+        'gap:8px !important;' +
+        'min-width:0 !important;' +
+      '}' +
+      '.topbar h1, .topbar h2, .topbar .topbar-title, .app-topbar .topbar-title{' +
+        'font-size:0.98rem !important;' +
+        'line-height:1.2 !important;' +
+        'margin:0 !important;' +
+        'white-space:nowrap !important;' +
+        'overflow:hidden !important;' +
+        'text-overflow:ellipsis !important;' +
+      '}' +
+      '.topbar .topbar-sub, .topbar .topbar-subtitle, .app-topbar .topbar-sub{' +
+        'font-size:0.74rem !important;' +
+        'line-height:1.1 !important;' +
+        'margin:0 !important;' +
+        'white-space:nowrap !important;' +
+      '}' +
+
+      /* 4) กระชับปุ่มและป้ายสถานะด้านขวา (Realtime / ซิงค์ / ศูนย์รวมรายการ / หน้าสาธารณะ) */
+      '.topbar button, .topbar a, .topbar select, .app-topbar button, .app-topbar a, .app-topbar select{' +
+        'height:34px !important;' +
+        'min-height:34px !important;' +
+        'padding:0 11px !important;' +
+        'font-size:0.78rem !important;' +
+        'line-height:1 !important;' +
+        'white-space:nowrap !important;' +
+        'border-radius:9px !important;' +
+      '}' +
+
+      /* 5) ซ่อนปุ่ม ☰ เมนู บนจอคอม (แสดงเฉพาะมือถือ/แท็บเล็ต) */
+      '@media (min-width: 1025px){' +
+        '.topbar .menu-toggle-btn, .topbar #mobileMenuBtn, .topbar button[onclick*="toggleSidebar"], .app-topbar button[onclick*="toggleSidebar"]{' +
+          'display:none !important;' +
+        '}' +
+      '}' +
+
+      /* 6) บนจอมือถือ/แท็บเล็ต ยอมให้ขึ้นแถวใหม่ได้ตามความกว้างจอ */
+      '@media (max-width: 1024px){' +
+        '.topbar, .app-topbar, header.topbar{' +
+          'flex-wrap:wrap !important;' +
+          'padding:8px 12px !important;' +
+        '}' +
+        '.topbar > div, .app-topbar > div, header.topbar > div{' +
+          'flex-wrap:wrap !important;' +
+        '}' +
+      '}';
+    document.head.appendChild(st);
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(installCompactTopbarStyles_, 30);
+  });
 })();
