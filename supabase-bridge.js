@@ -5170,4 +5170,280 @@
       window.navigateTo._sm19Hooked = true;
     }
   });
+/* ---------- 20. Signature Podium & Summary Page (No Duplicate Match Table, A4 Ready) ---------- */
+  let smPodiumCat_ = 'ALL';
+
+  function findPodiumPageEl_() {
+    const byId = document.getElementById('podiumPage') ||
+      document.getElementById('reportPage') ||
+      document.getElementById('summaryPage') ||
+      document.getElementById('rankingPage');
+    if (byId) return byId;
+    const pages = document.querySelectorAll('.page, section, div[id*="Page"]');
+    for (let i = 0; i < pages.length; i++) {
+      const t = (pages[i].querySelector('.page-title, h1, h2') || {}).textContent || '';
+      if (t.indexOf('สรุปอันดับ') !== -1 || t.indexOf('Podium') !== -1) return pages[i];
+    }
+    return null;
+  }
+
+  function installSignaturePodiumStyles_() {
+    if (document.getElementById('smSigPodiumStyles')) return;
+    const st = document.createElement('style');
+    st.id = 'smSigPodiumStyles';
+    st.textContent =
+      '.sm-pod-legacy-hide{display:none !important;}' +
+      '#smPodiumRoot{display:flex;flex-direction:column;gap:14px;margin-top:10px;}' +
+
+      /* 4 การ์ดสรุปยอดรวม */
+      '.sm-pod-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}' +
+      '.sm-pod-kpi{background:linear-gradient(135deg,#0b1324 0%,#13203d 100%);border:1.5px solid #1e293b;border-radius:14px;padding:12px 14px;color:#f8fafc;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 16px rgba(2,6,23,0.12);}' +
+      '.sm-pod-kpi-lbl{font-size:0.74rem;font-weight:700;color:#94a3b8;}' +
+      '.sm-pod-kpi-val{font-size:1.35rem;font-weight:900;color:#facc15;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums;}' +
+      '.sm-pod-kpi-ico{width:38px;height:38px;border-radius:11px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.3);display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;}' +
+
+      /* แถบปุ่มกรองรุ่น */
+      '.sm-pod-filterbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}' +
+      '.sm-pod-pill{padding:6px 13px;border-radius:999px;background:#ffffff;border:1.5px solid #cbd5e1;color:#334155;font-size:0.78rem;font-weight:800;cursor:pointer;transition:all 0.14s;}' +
+      '.sm-pod-pill:hover{border-color:#1e3a8a;color:#0f172a;}' +
+      '.sm-pod-pill.is-active{background:linear-gradient(135deg,#0b1324 0%,#1e3a8a 100%);border-color:#facc15;color:#facc15;box-shadow:0 4px 12px rgba(15,23,42,0.2);}' +
+
+      /* การ์ดทำเนียบแต่ละรุ่น */
+      '.sm-pod-grid{display:flex;flex-direction:column;gap:14px;}' +
+      '.sm-pod-card{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:18px;overflow:hidden;box-shadow:0 10px 26px rgba(15,23,42,0.06);break-inside:avoid;page-break-inside:avoid;}' +
+      '.sm-pod-head{background:linear-gradient(135deg,#0b1324 0%,#1e3a8a 100%);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:2px solid #facc15;}' +
+      '.sm-pod-head-left{display:flex;align-items:center;gap:9px;}' +
+      '.sm-pod-cat-badge{padding:3px 10px;border-radius:8px;font-size:0.8rem;font-weight:900;}' +
+      '.sm-pod-cat-name{font-size:0.96rem;font-weight:900;color:#ffffff;}' +
+      '.sm-pod-status{padding:3px 10px;border-radius:999px;font-size:0.72rem;font-weight:800;background:rgba(255,255,255,0.12);color:#e2e8f0;border:1px solid rgba(255,255,255,0.2);}' +
+      '.sm-pod-status.is-done{background:rgba(16,185,129,0.2);color:#6ee7b7;border-color:rgba(52,211,153,0.45);}' +
+
+      /* แท่น Podium 3 อันดับ */
+      '.sm-pod-stage{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end;padding:18px 16px 16px;background:radial-gradient(circle at 50% 0%,#f8fafc 0%,#ffffff 70%);}' +
+      '.sm-pod-slot{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 12px;border-radius:14px;border:1.5px solid #e2e8f0;background:#ffffff;position:relative;}' +
+      '.sm-pod-slot.is-1{background:linear-gradient(180deg,#fffbeb 0%,#ffffff 55%);border:2px solid #f59e0b;box-shadow:0 12px 26px rgba(245,158,11,0.18);padding:18px 14px;order:2;}' +
+      '.sm-pod-slot.is-2{background:linear-gradient(180deg,#f8fafc 0%,#ffffff 55%);border-color:#94a3b8;order:1;}' +
+      '.sm-pod-slot.is-3{background:linear-gradient(180deg,#fff7ed 0%,#ffffff 55%);border-color:#fdba74;order:3;}' +
+      '.sm-pod-slot.is-empty{opacity:0.62;border-style:dashed;background:#f8fafc;box-shadow:none;}' +
+
+      '.sm-pod-medal{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:0.74rem;font-weight:900;margin-bottom:10px;}' +
+      '.sm-pod-slot.is-1 .sm-pod-medal{background:#facc15;color:#0b1324;}' +
+      '.sm-pod-slot.is-2 .sm-pod-medal{background:#e2e8f0;color:#1e293b;}' +
+      '.sm-pod-slot.is-3 .sm-pod-medal{background:#ffedd5;color:#9a3412;}' +
+
+      '.sm-pod-avs{display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px;}' +
+      '.sm-pod-avs img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2.5px solid #ffffff;box-shadow:0 3px 8px rgba(15,23,42,0.18);background:#e2e8f0;}' +
+      '.sm-pod-slot.is-1 .sm-pod-avs img{width:48px;height:48px;border-color:#facc15;}' +
+      '.sm-pod-avs img+img{margin-left:-12px;}' +
+
+      '.sm-pod-tname{font-size:0.94rem;font-weight:900;color:#0f172a;line-height:1.2;}' +
+      '.sm-pod-slot.is-1 .sm-pod-tname{font-size:1.04rem;color:#0b1324;}' +
+      '.sm-pod-tplayers{font-size:0.76rem;font-weight:600;color:#475569;margin-top:2px;line-height:1.25;}' +
+      '.sm-pod-joint{margin-top:10px;padding-top:10px;border-top:1px dashed #fed7aa;width:100%;display:flex;flex-direction:column;align-items:center;}' +
+      '.sm-pod-wait{font-size:0.78rem;font-weight:700;color:#94a3b8;padding:12px 0;}' +
+
+      '@media(max-width:860px){' +
+        '.sm-pod-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}' +
+        '.sm-pod-stage{grid-template-columns:1fr;gap:10px;}' +
+        '.sm-pod-slot.is-1{order:1;}.sm-pod-slot.is-2{order:2;}.sm-pod-slot.is-3{order:3;}' +
+      '}' +
+
+      /* จัดหน้าพิมพ์ A4 */
+      '@media print{' +
+        '.sidebar, .topbar, .app-topbar, header.topbar, .sm-pod-filterbar, .page-header button{display:none !important;}' +
+        'body, .main-content, .page{background:#ffffff !important;padding:0 !important;margin:0 !important;}' +
+        '.sm-pod-card{box-shadow:none !important;border:1.5px solid #94a3b8 !important;margin-bottom:12px !important;}' +
+        '.sm-pod-head{-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+        '.sm-pod-kpi,.sm-pod-slot{-webkit-print-color-adjust:exact;print-color-adjust:exact;}' +
+      '}';
+    document.head.appendChild(st);
+  }
+
+  function smExtractCategoryPodium_(catCode, catMatches) {
+    const pickTeam = function(m, side) {
+      if (!m || !side) return null;
+      const id = side === 'A' ? m.teamAId : m.teamBId;
+      const raw = side === 'A' ? m.teamA : m.teamB;
+      if (!raw || raw === 'BYE') return null;
+      return resolveTeamDisplayForCard_(id, raw, catCode, '');
+    };
+    const loserSide = function(w) { return w === 'A' ? 'B' : (w === 'B' ? 'A' : ''); };
+
+    let first = null, second = null, thirds = [];
+
+    // 1) ดึงจากรอบชิงชนะเลิศ (Final)
+    const finalM = catMatches.find(function(m) {
+      const r = String(m.round || '').toLowerCase();
+      return (r.indexOf('final') !== -1 || r.indexOf('ชิงชนะเลิศ') !== -1) &&
+        r.indexOf('semi') === -1 && r.indexOf('quarter') === -1 &&
+        r.indexOf('รอง') === -1 && r.indexOf('3rd') === -1 && r.indexOf('อันดับ 3') === -1;
+    });
+    if (finalM && (finalM.status === 'Finished' || smCertIsCertified_(finalM))) {
+      const w = smCertWinnerSide_(finalM);
+      if (w) {
+        first = pickTeam(finalM, w);
+        second = pickTeam(finalM, loserSide(w));
+      }
+    }
+
+    // 2) ดึงอันดับ 3 จากรอบชิงที่ 3 หรือผู้แพ้รอบรองชนะเลิศ
+    const thirdM = catMatches.find(function(m) {
+      const r = String(m.round || '').toLowerCase();
+      return r.indexOf('3rd') !== -1 || r.indexOf('อันดับ 3') !== -1 || r.indexOf('ชิงที่ 3') !== -1;
+    });
+    if (thirdM && (thirdM.status === 'Finished' || smCertIsCertified_(thirdM))) {
+      const w = smCertWinnerSide_(thirdM);
+      if (w) {
+        const t3 = pickTeam(thirdM, w);
+        if (t3) thirds.push(t3);
+      }
+    } else {
+      const semis = catMatches.filter(function(m) {
+        const r = String(m.round || '').toLowerCase();
+        return r.indexOf('semi') !== -1 || r.indexOf('รองชนะเลิศ') !== -1;
+      });
+      semis.forEach(function(sm) {
+        if (sm.status === 'Finished' || smCertIsCertified_(sm)) {
+          const w = smCertWinnerSide_(sm);
+          const t = pickTeam(sm, loserSide(w));
+          if (t) thirds.push(t);
+        }
+      });
+    }
+
+    return { first: first, second: second, thirds: thirds };
+  }
+
+  window.smPodiumSetCat_ = function(cat) {
+    smPodiumCat_ = cat;
+    renderSignaturePodiumPage_();
+  };
+
+  function renderSignaturePodiumPage_() {
+    installSignaturePodiumStyles_();
+    const page = findPodiumPageEl_();
+    if (!page || typeof DB === 'undefined' || !Array.isArray(DB.matches)) return;
+
+    // ซ่อนกล่อง Podium เดิมและตารางรายงานผลด้านล่างทั้งหมด (คง .page-header ที่มีปุ่ม CSV / พิมพ์ A4 ไว้)
+    Array.from(page.children).forEach(function(child) {
+      if (child.id === 'smPodiumRoot' || child.classList.contains('page-header')) return;
+      child.classList.add('sm-pod-legacy-hide');
+    });
+
+    let root = document.getElementById('smPodiumRoot');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'smPodiumRoot';
+      const header = page.querySelector('.page-header');
+      if (header && header.nextSibling) page.insertBefore(root, header.nextSibling);
+      else page.appendChild(root);
+    }
+
+    const allMatches = DB.matches.filter(function(m) {
+      return m.teamA !== 'BYE' && m.teamB !== 'BYE' && String(m.scoreSummary || '').indexOf('BYE') === -1;
+    });
+    const cats = (DB.categories && DB.categories.length)
+      ? DB.categories
+      : Array.from(new Set(allMatches.map(function(m) { return String(m.category || '').toUpperCase(); }).filter(Boolean)))
+          .map(function(code) { return { code: code, name: code }; });
+
+    const doneCnt = allMatches.filter(function(m) { return m.status === 'Finished' || smCertIsCertified_(m); }).length;
+    const certCnt = allMatches.filter(function(m) { return smCertIsCertified_(m); }).length;
+    const totalShuttles = allMatches.reduce(function(sum, m) {
+      const st = safeParseState_(m.liveJson);
+      const n = Number(st.shuttles || 0);
+      return sum + (m.status === 'Scheduled' ? 0 : (isNaN(n) ? 0 : n));
+    }, 0);
+
+    const visibleCats = smPodiumCat_ === 'ALL'
+      ? cats
+      : cats.filter(function(c) { return String(c.code || '').toUpperCase() === smPodiumCat_; });
+
+    const renderTeamBlock = function(t) {
+      return '<div class="sm-pod-avs"><img src="' + escHtml_(t.av1) + '" alt="">' + (t.av2 ? '<img src="' + escHtml_(t.av2) + '" alt="">' : '') + '</div>' +
+        '<div class="sm-pod-tname">' + escHtml_(t.title) + '</div>' +
+        (t.players && t.players !== t.title ? '<div class="sm-pod-tplayers">' + escHtml_(t.players) + '</div>' : '');
+    };
+
+    const cardsHtml = visibleCats.map(function(c) {
+      const code = String(c.code || '').toUpperCase();
+      const cIdx = getCategoryColorIdx_(code);
+      const catMs = allMatches.filter(function(m) { return String(m.category || '').toUpperCase() === code; });
+      const pod = smExtractCategoryPodium_(code, catMs);
+      const isComplete = !!(pod.first && pod.second);
+
+      const slot1 = '<div class="sm-pod-slot is-1' + (!pod.first ? ' is-empty' : '') + '">' +
+        '<span class="sm-pod-medal">🥇 ชนะเลิศ</span>' +
+        (pod.first ? renderTeamBlock(pod.first) : '<div class="sm-pod-wait">รอผลรอบชิงชนะเลิศ</div>') +
+      '</div>';
+
+      const slot2 = '<div class="sm-pod-slot is-2' + (!pod.second ? ' is-empty' : '') + '">' +
+        '<span class="sm-pod-medal">🥈 รองชนะเลิศอันดับ 1</span>' +
+        (pod.second ? renderTeamBlock(pod.second) : '<div class="sm-pod-wait">รอผลรอบชิงชนะเลิศ</div>') +
+      '</div>';
+
+      const slot3 = '<div class="sm-pod-slot is-3' + (!pod.thirds.length ? ' is-empty' : '') + '">' +
+        '<span class="sm-pod-medal">🥉 รองชนะเลิศอันดับ 2' + (pod.thirds.length > 1 ? ' (ร่วม)' : '') + '</span>' +
+        (pod.thirds.length
+          ? pod.thirds.map(function(t, i) {
+              return i === 0 ? renderTeamBlock(t) : '<div class="sm-pod-joint">' + renderTeamBlock(t) + '</div>';
+            }).join('')
+          : '<div class="sm-pod-wait">รอผลรอบรองชนะเลิศ</div>') +
+      '</div>';
+
+      return '<div class="sm-pod-card">' +
+        '<div class="sm-pod-head">' +
+          '<div class="sm-pod-head-left">' +
+            '<span class="sm-pod-cat-badge lcc-cat-' + cIdx + '">' + escHtml_(code) + '</span>' +
+            '<span class="sm-pod-cat-name">' + escHtml_(c.name || code) + '</span>' +
+          '</div>' +
+          '<span class="sm-pod-status' + (isComplete ? ' is-done' : '') + '">' + (isComplete ? '🏆 สรุปผลครบแล้ว' : '⏳ กำลังแข่งขัน') + '</span>' +
+        '</div>' +
+        '<div class="sm-pod-stage">' + slot2 + slot1 + slot3 + '</div>' +
+      '</div>';
+    }).join('');
+
+    const filterHtml = '<div class="sm-pod-filterbar">' +
+      '<button type="button" class="sm-pod-pill' + (smPodiumCat_ === 'ALL' ? ' is-active' : '') + '" onclick="smPodiumSetCat_(\'ALL\')">🏆 ทุกประเภท (' + cats.length + ')</button>' +
+      cats.map(function(c) {
+        const code = String(c.code || '').toUpperCase();
+        return '<button type="button" class="sm-pod-pill' + (smPodiumCat_ === code ? ' is-active' : '') + '" onclick="smPodiumSetCat_(\'' + escHtml_(code) + '\')">' + escHtml_(code) + '</button>';
+      }).join('') +
+    '</div>';
+
+    root.innerHTML =
+      '<div class="sm-pod-kpis">' +
+        '<div class="sm-pod-kpi"><div><div class="sm-pod-kpi-lbl">ประเภทการแข่งขัน</div><div class="sm-pod-kpi-val">' + cats.length + ' รุ่น</div></div><div class="sm-pod-kpi-ico">🏷️</div></div>' +
+        '<div class="sm-pod-kpi"><div><div class="sm-pod-kpi-lbl">แข่งจบแล้ว / ทั้งหมด</div><div class="sm-pod-kpi-val">' + doneCnt + ' / ' + allMatches.length + '</div></div><div class="sm-pod-kpi-ico">🏸</div></div>' +
+        '<div class="sm-pod-kpi"><div><div class="sm-pod-kpi-lbl">รับรองผลแล้ว</div><div class="sm-pod-kpi-val">' + certCnt + ' คู่</div></div><div class="sm-pod-kpi-ico">✅</div></div>' +
+        '<div class="sm-pod-kpi"><div><div class="sm-pod-kpi-lbl">ลูกแบดที่ใช้รวม</div><div class="sm-pod-kpi-val">' + totalShuttles + ' ลูก</div></div><div class="sm-pod-kpi-ico">🪶</div></div>' +
+      '</div>' +
+      filterHtml +
+      '<div class="sm-pod-grid">' + (cardsHtml || '<div class="sm-cert-empty">ยังไม่มีข้อมูลประเภทการแข่งขัน</div>') + '</div>';
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(renderSignaturePodiumPage_, 280);
+    setTimeout(renderSignaturePodiumPage_, 900);
+
+    if (typeof window.renderAllViews === 'function' && !window.renderAllViews._sm20Hooked) {
+      const orig = window.renderAllViews;
+      window.renderAllViews = function() {
+        const res = orig.apply(this, arguments);
+        renderSignaturePodiumPage_();
+        return res;
+      };
+      window.renderAllViews._sm20Hooked = true;
+    }
+
+    if (typeof window.navigateTo === 'function' && !window.navigateTo._sm20Hooked) {
+      const origNav = window.navigateTo;
+      window.navigateTo = function() {
+        const res = origNav.apply(this, arguments);
+        setTimeout(renderSignaturePodiumPage_, 50);
+        return res;
+      };
+      window.navigateTo._sm20Hooked = true;
+    }
+  });
 })();
