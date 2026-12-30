@@ -3755,26 +3755,18 @@
     smNotifyAlertListeners_(list || []);
   }
 
-  async function smGetAlertSettingsKey_() {
-    try {
-      const tid = (typeof ensureActiveTournamentId_ === 'function') ? await ensureActiveTournamentId_() : '';
-      return tid ? ('court_alerts_' + tid) : 'court_alerts_global';
-    } catch (e) {
-      return 'court_alerts_global';
-    }
-  }
-
   async function smSyncAlertsToSupabase_(list) {
     try {
       if (typeof getSb_ !== 'function') return;
       const sb = getSb_();
-      if (!sb) return;
-      const key = await smGetAlertSettingsKey_();
+      const tid = (typeof ensureActiveTournamentId_ === 'function') ? await ensureActiveTournamentId_() : '';
+      if (!sb || !tid) return;
       await sb.from('app_settings').upsert({
-        key: key,
-        value: JSON.stringify(list || []),
+        tournament_id: tid,
+        key: 'court_alerts',
+        value: list || [],
         updated_at: new Date().toISOString()
-      }, { onConflict: 'key' });
+      }, { onConflict: 'tournament_id,key' });
     } catch (e) {}
   }
 
@@ -3782,17 +3774,15 @@
     try {
       if (typeof getSb_ !== 'function') return;
       const sb = getSb_();
-      if (!sb) return;
-      const key = await smGetAlertSettingsKey_();
-      const res = await sb.from('app_settings').select('value').eq('key', key).maybeSingle();
+      const tid = (typeof ensureActiveTournamentId_ === 'function') ? await ensureActiveTournamentId_() : '';
+      if (!sb || !tid) return;
+      const res = await sb.from('app_settings').select('value').eq('tournament_id', tid).eq('key', 'court_alerts').maybeSingle();
       if (!res || res.error || !res.data || !res.data.value) return;
-      const remote = JSON.parse(res.data.value);
+      const remote = Array.isArray(res.data.value) ? res.data.value : JSON.parse(res.data.value);
       if (!Array.isArray(remote)) return;
       const curRaw = localStorage.getItem(SM_ALERT_LS_KEY) || '[]';
       const nextRaw = JSON.stringify(remote);
-      if (curRaw !== nextRaw) {
-        smSaveLocalAlerts_(remote, false);
-      }
+      if (curRaw !== nextRaw) smSaveLocalAlerts_(remote, false);
     } catch (e) {}
   }
 
@@ -4481,7 +4471,6 @@
     const st = document.createElement('style');
     st.id = 'smCourtAlertReceiverStyles';
     st.textContent =
-      /* แถบแจ้งเตือนรวมด้านบนหน้าคุมสนามสด */
       '#smCcAlertBanner{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#1e1b4b 0%,#0f172a 100%);border:2px solid #f59e0b;box-shadow:0 10px 28px rgba(245,158,11,0.2);color:#f8fafc;}' +
       '.sm-cc-al-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:0.86rem;font-weight:900;color:#facc15;}' +
       '.sm-cc-al-list{display:flex;flex-direction:column;gap:7px;}' +
@@ -4494,30 +4483,16 @@
       '.sm-cc-al-time{font-size:0.72rem;color:#94a3b8;font-weight:600;}' +
       '.sm-cc-al-resolve{padding:5px 12px;border-radius:8px;background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#ffffff;border:none;font-size:0.76rem;font-weight:800;cursor:pointer;white-space:nowrap;}' +
       '.sm-cc-al-resolve:hover{filter:brightness(1.1);}' +
-
-      /* กล่องแจ้งเตือนภายในบล็อกสนาม (ขยายเฉพาะตอนมีแจ้งเตือน + สั่นเมื่อเข้าใหม่) */
       '.sm-cc-card-has-alert{border-color:#f59e0b !important;box-shadow:0 0 0 2px rgba(245,158,11,0.45),0 10px 26px rgba(245,158,11,0.22) !important;}' +
       '.sm-cc-card-has-medic{border-color:#ef4444 !important;box-shadow:0 0 0 2px rgba(239,68,68,0.55),0 10px 28px rgba(239,68,68,0.28) !important;}' +
       '.sm-cc-card-shake{animation:smCcShake 0.45s ease-in-out 2;}' +
       '@keyframes smCcShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-4px);}50%{transform:translateX(4px);}75%{transform:translateX(-3px);}}' +
-      '.sm-cc-inline-alerts{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(251,191,36,0.4);display:flex;flex-direction:column;gap:6px;}' +
+      '.sm-cc-inline-alerts{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(251,191,36,0.45);display:flex;flex-direction:column;gap:6px;}' +
       '.sm-cc-inline-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:9px;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.5);font-size:0.76rem;font-weight:800;color:#fef3c7;}' +
       '.sm-cc-inline-item.is-medic{background:rgba(239,68,68,0.22);border-color:rgba(248,113,113,0.7);color:#fee2e2;}' +
       '.sm-cc-inline-item.is-shuttle{background:rgba(14,165,233,0.18);border-color:rgba(56,189,248,0.55);color:#e0f2fe;}';
     document.head.appendChild(st);
   }
-
-  window.smScrollToCourtCard_ = function(courtName) {
-    const page = document.getElementById('courtControlPage');
-    if (!page) return;
-    const target = page.querySelector('[data-sm-court-key="' + String(courtName || '').toUpperCase().replace(/"/g, '') + '"]');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      target.classList.remove('sm-cc-card-shake');
-      void target.offsetWidth;
-      target.classList.add('sm-cc-card-shake');
-    }
-  };
 
   function smExtractCourtNum_(str) {
     const m = String(str || '').match(/(?:COURT|สนาม)\s*0*(\d+)/i);
@@ -4543,7 +4518,7 @@
     if (!page) return;
     const alerts = (Array.isArray(allList) ? allList : smLoadLocalAlerts_()).filter(function(a) { return !a.resolved; });
 
-    // 1) แถบแจ้งเตือนรวมด้านบนสุดของหน้าคุมสนามสด
+    // 1) แถบแจ้งเตือนรวมด้านบนสุด
     let banner = document.getElementById('smCcAlertBanner');
     if (!alerts.length) {
       if (banner) banner.remove();
@@ -4579,22 +4554,22 @@
         '</div>';
     }
 
-    // 2) แปะกล่องแจ้งเตือนลงในการ์ดสนามแต่ละใบ (จับคู่ด้วยเลขสนาม 1 === 01)
-    const cards = page.querySelectorAll('.cc-court-card, .court-card, [class*="court-card"]');
+    // 2) แปะกล่องแจ้งเตือนลงในการ์ดสนาม (.lcc-pro-card + คลาสเดิม)
+    const cards = page.querySelectorAll('.lcc-pro-card, .cc-court-card, .court-card, [class*="court-card"]');
     cards.forEach(function(card) {
       card.classList.remove('sm-cc-card-has-alert', 'sm-cc-card-has-medic');
       const oldBox = card.querySelector('.sm-cc-inline-alerts');
       if (oldBox) oldBox.remove();
 
       const txt = (card.textContent || '').toUpperCase();
-      const cardNum = smExtractCourtNum_(txt);
+      const cardNum = smExtractCourtNum_(card.dataset.lccCourtLabel || txt);
+      const cardMatchId = String(card.dataset.lccMatchId || '').trim().toUpperCase();
       const matched = alerts.filter(function(a) {
         const aNum = smExtractCourtNum_(a.court);
-        const cKey = String(a.court || '').trim().toUpperCase();
         const mKey = String(a.matchId || '').trim().toUpperCase();
-        return (cardNum && aNum && cardNum === aNum) ||
-          (mKey && txt.indexOf(mKey) !== -1) ||
-          (cKey && cKey !== '-' && txt.indexOf(cKey) !== -1);
+        return (cardMatchId && mKey && cardMatchId === mKey) ||
+          (cardNum && aNum && cardNum === aNum) ||
+          (mKey && txt.indexOf(mKey) !== -1);
       });
       if (!matched.length) return;
 
@@ -4629,15 +4604,19 @@
 
   function patchCourtControlAlertReceiver_() {
     installCourtAlertReceiverStyles_();
-    if (typeof window.renderCourtControl === 'function' && !window.renderCourtControl._smAlertWrapped) {
-      const origRc = window.renderCourtControl;
-      window.renderCourtControl = function() {
-        const r = origRc.apply(this, arguments);
-        setTimeout(function() { window.smRenderCourtControlAlerts_(smLoadLocalAlerts_()); }, 30);
-        return r;
-      };
-      window.renderCourtControl._smAlertWrapped = true;
-    }
+    ['renderCourtControl', 'renderAllViews', 'renderScheduleAndOverview'].forEach(function(fn) {
+      if (typeof window[fn] === 'function' && !window[fn]._smAlertWrapped) {
+        const orig = window[fn];
+        window[fn] = function() {
+          const r = orig.apply(this, arguments);
+          setTimeout(function() { window.smRenderCourtControlAlerts_(smLoadLocalAlerts_()); }, 60);
+          return r;
+        };
+        window[fn]._smAlertWrapped = true;
+      }
+    });
+    setTimeout(function() { window.smRenderCourtControlAlerts_(smLoadLocalAlerts_()); }, 350);
+    setTimeout(function() { window.smRenderCourtControlAlerts_(smLoadLocalAlerts_()); }, 950);
     smPullAlertsFromSupabase_();
     setInterval(smPullAlertsFromSupabase_, 5000);
   }
