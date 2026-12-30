@@ -3720,107 +3720,319 @@
       window.renderAllViews._sm15Hooked = true;
     }
   });
-/* ---------- 16. Signature Umpire Console v2 (Pro Court Ratio, Top Quick Controls, Signature UI) ---------- */
+/* ---------- 16. Signature Umpire Console v3 (Focus Mode, Real Team Names, 3 Court Alerts + Pipeline) ---------- */
+  const SM_ALERT_LS_KEY = 'bw_court_alerts_v1';
+  const SM_ALERT_CH_NAME = 'bw_court_alerts_ch';
+  let smAlertChannel_ = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') smAlertChannel_ = new BroadcastChannel(SM_ALERT_CH_NAME);
+  } catch (e) {}
+
+  function smLoadLocalAlerts_() {
+    try {
+      const raw = localStorage.getItem(SM_ALERT_LS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function smSaveLocalAlerts_(list) {
+    try { localStorage.setItem(SM_ALERT_LS_KEY, JSON.stringify(list || [])); } catch (e) {}
+    try { if (smAlertChannel_) smAlertChannel_.postMessage({ type: 'ALERTS_UPDATED', alerts: list || [] }); } catch (e) {}
+  }
+
+  async function smSyncAlertsToSupabase_(list) {
+    try {
+      if (typeof getSb_ !== 'function') return;
+      const sb = getSb_();
+      if (!sb) return;
+      const tid = (typeof ensureActiveTournamentId_ === 'function') ? await ensureActiveTournamentId_() : '';
+      const key = tid ? ('court_alerts_' + tid) : 'court_alerts_global';
+      await sb.from('app_settings').upsert({
+        key: key,
+        value: JSON.stringify(list || []),
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'key' });
+    } catch (e) {}
+  }
+
+  window.smGetCourtAlerts_ = function() {
+    return smLoadLocalAlerts_().filter(function(a) { return !a.resolved; });
+  };
+
+  window.smResolveCourtAlert_ = function(alertId) {
+    const list = smLoadLocalAlerts_().map(function(a) {
+      if (String(a.id) === String(alertId)) {
+        return Object.assign({}, a, { resolved: true, resolvedAt: new Date().toISOString() });
+      }
+      return a;
+    });
+    smSaveLocalAlerts_(list);
+    smSyncAlertsToSupabase_(list);
+    return list;
+  };
+
+  window.smSendCourtAlert_ = function(payload) {
+    const list = smLoadLocalAlerts_();
+    const nowIso = new Date().toISOString();
+    const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
+    const matchId = String(payload.matchId || '');
+    const type = String(payload.type || '');
+    const targetTeam = String(payload.targetTeam || '');
+
+    // ถ้ารายการเดิมยังไม่ถูกติ๊กแก้ไขแล้ว ให้นับเพิ่มเป็น x2, x3...
+    const existing = list.find(function(a) {
+      return !a.resolved &&
+        String(a.matchId) === matchId &&
+        String(a.type) === type &&
+        String(a.targetTeam || '') === targetTeam;
+    });
+
+    let activeItem = null;
+    if (existing) {
+      existing.count = (Number(existing.count) || 1) + 1;
+      existing.updatedAt = nowIso;
+      existing.timeText = nowTime;
+      existing.label = payload.label || existing.label;
+      activeItem = existing;
+    } else {
+      activeItem = {
+        id: 'AL-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        matchId: matchId,
+        court: String(payload.court || '-'),
+        category: String(payload.category || ''),
+        type: type, // 'RECALL' | 'SHUTTLE' | 'MEDIC'
+        targetTeam: targetTeam,
+        label: String(payload.label || ''),
+        count: 1,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        timeText: nowTime,
+        resolved: false
+      };
+      list.unshift(activeItem);
+    }
+
+    smSaveLocalAlerts_(list);
+    smSyncAlertsToSupabase_(list);
+    return activeItem;
+  };
+
+  function smShuttleSvgHtml_() {
+    return '<svg class="sm-shuttle-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<path d="M18 28.5C15.2 28.5 13 26.5 13 24.1V22.4H23V24.1C23 26.5 20.8 28.5 18 28.5Z" fill="#F8FAFC" stroke="#0F172A" stroke-width="1.5"/>' +
+      '<path d="M13 22.4H23L22.2 20.2H13.8L13 22.4Z" fill="#FACC15" stroke="#0F172A" stroke-width="1.2"/>' +
+      '<path d="M13.8 20.2L8.2 7.6C7.8 6.7 8.5 5.8 9.4 6L13.5 7.2L15.8 20.2H13.8Z" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M22.2 20.2L27.8 7.6C28.2 6.7 27.5 5.8 26.6 6L22.5 7.2L20.2 20.2H22.2Z" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M15.8 20.2L13.8 6.5C13.7 5.7 14.4 5 15.2 5.2L18 6.1L20.8 5.2C21.6 5 22.3 5.7 22.2 6.5L20.2 20.2H15.8Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<line x1="18" y1="6.1" x2="18" y2="20.2" stroke="#94A3B8" stroke-width="1.1"/>' +
+      '<path d="M11.6 14.6H24.4" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="2 1.5"/>' +
+    '</svg>';
+  }
+
   function installSignatureUmpireStyles_() {
     const old = document.getElementById('smSigUmpireStyles');
     if (old) old.remove();
     const st = document.createElement('style');
     st.id = 'smSigUmpireStyles';
     st.textContent =
-      /* แถบปุ่มกลับหน้ารายการแมตช์ */
-      '#umpirePage .ul-board-backbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:8px 14px;background:#ffffff;border:1.5px solid #cbd5e1;border-radius:14px;box-shadow:0 4px 12px rgba(15,23,42,0.05);}' +
-      '.sm-ump-back-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;background:linear-gradient(135deg,#0b1324 0%,#1e3a8a 100%);color:#facc15 !important;border:1px solid #1e3a8a;font-size:0.83rem;font-weight:800;cursor:pointer;box-shadow:0 4px 10px rgba(15,23,42,0.18);transition:transform 0.12s,filter 0.12s;}' +
+      /* ซ่อนแถบหัวเว็บด้านบนเฉพาะตอนอยู่ในโหมดตัดสิน (BOARD) */
+      'body.sm-ump-board-focus .topbar, body.sm-ump-board-focus .app-topbar, body.sm-ump-board-focus header.topbar{display:none !important;}' +
+      'body.sm-ump-board-focus #umpirePage > .page-header, body.sm-ump-board-focus #umpirePage > .card:first-of-type{display:none !important;}' +
+      'body.sm-ump-board-focus #umpirePage{padding-top:6px !important;}' +
+
+      /* แถบปุ่มกลับหน้ารายการแมตช์ (กระชับ) */
+      '#umpirePage .ul-board-backbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:6px 12px;background:#0b1324;border:1px solid #1e293b;border-radius:12px;box-shadow:0 4px 12px rgba(2,6,23,0.22);}' +
+      '.sm-ump-back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:9px;background:linear-gradient(135deg,#1e3a8a 0%,#0f172a 100%);color:#facc15 !important;border:1px solid rgba(250,204,21,0.45);font-size:0.8rem;font-weight:800;cursor:pointer;transition:transform 0.12s,filter 0.12s;}' +
       '.sm-ump-back-btn:hover{filter:brightness(1.12);transform:translateY(-1px);}' +
+      '.sm-ump-fs-mini{padding:6px 11px;border-radius:9px;background:rgba(30,41,59,0.9);color:#e2e8f0;border:1px solid #334155;font-size:0.76rem;font-weight:700;cursor:pointer;}' +
 
       /* กรอบหลัก Signature Arena */
-      '#umpirePage .bwf-arena-wrapper{padding:16px 20px 20px !important;border-radius:20px !important;background:radial-gradient(circle at 50% 0%,#13203d 0%,#070d19 65%) !important;border:1.5px solid #1e293b !important;box-shadow:0 16px 40px rgba(2,6,23,0.4) !important;}' +
-      '.sm-ump-inner{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}' +
+      '#umpirePage .bwf-arena-wrapper{padding:10px 16px 16px !important;border-radius:18px !important;background:radial-gradient(circle at 50% 0%,#13203d 0%,#070d19 68%) !important;border:1.5px solid #1e293b !important;box-shadow:0 16px 40px rgba(2,6,23,0.4) !important;}' +
+      '.sm-ump-inner{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:8px;}' +
 
-      /* แถบข้อมูลสนาม + สกอร์บอร์ด */
-      '#umpirePage .ump-top-pills{margin-bottom:0 !important;gap:8px !important;justify-content:center !important;}' +
-      '#umpirePage .ump-pill{background:rgba(15,23,42,0.75) !important;border:1px solid rgba(148,163,184,0.22) !important;padding:4px 12px !important;font-size:0.76rem !important;border-radius:999px !important;font-weight:800 !important;}' +
-      '#umpirePage .ump-hero-scorebar{padding:4px 0 6px !important;margin:0 !important;gap:24px !important;}' +
-      '#umpirePage .ump-hero-num{font-size:3.5rem !important;line-height:1 !important;text-shadow:0 4px 16px rgba(0,0,0,0.45);}' +
+      /* สกอร์บอร์ดกระชับ (รวมข้อมูลสนาม + เกมไว้แถวเดียวกัน) */
+      '#umpirePage .ump-hero-scorebar{display:grid !important;grid-template-columns:1fr auto 1fr !important;align-items:center !important;gap:12px !important;padding:2px 0 4px !important;margin:0 !important;}' +
+      '#umpirePage .ump-hero-side{display:flex !important;flex-direction:column !important;align-items:center !important;gap:2px !important;}' +
+      '#umpirePage .ump-hero-num{font-size:3.2rem !important;line-height:0.95 !important;text-shadow:0 4px 14px rgba(0,0,0,0.45);}' +
       '#umpirePage .ump-hero-num.team-a{color:#38bdf8 !important;}' +
       '#umpirePage .ump-hero-num.team-b{color:#facc15 !important;}' +
+      '#umpirePage .ump-hero-meta{display:flex !important;align-items:center !important;gap:6px !important;margin-top:2px !important;}' +
+      '#umpirePage .ump-team-tag{padding:2px 10px !important;font-size:0.76rem !important;font-weight:800 !important;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '#umpirePage .ump-hero-mid{display:flex;flex-direction:column;align-items:center;gap:4px;}' +
+      '.sm-mid-pills{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;}' +
+      '.sm-mid-pill{background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.24);padding:2px 8px;border-radius:999px;font-size:0.68rem;font-weight:800;color:#cbd5e1;}' +
 
       /* แถบปุ่มควบคุมด่วนด้านบน (เหนือสนาม) */
-      '.sm-ump-quickbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:rgba(15,23,42,0.68);border:1px solid rgba(148,163,184,0.18);}' +
-      '.sm-qbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:10px;background:#111c33;color:#e2e8f0;border:1px solid #334155;font-size:0.8rem;font-weight:800;cursor:pointer;transition:all 0.14s ease;}' +
+      '.sm-ump-quickbar{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;padding:6px 8px;border-radius:12px;background:rgba(15,23,42,0.72);border:1px solid rgba(148,163,184,0.18);}' +
+      '.sm-qbtn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:9px;background:#111c33;color:#e2e8f0;border:1px solid #334155;font-size:0.78rem;font-weight:800;cursor:pointer;transition:all 0.14s ease;}' +
       '.sm-qbtn:hover:not(:disabled){background:#1e293b;border-color:#64748b;transform:translateY(-1px);}' +
-      '.sm-qbtn:active:not(:disabled){transform:translateY(0);}' +
       '.sm-qbtn:disabled{opacity:0.4;cursor:not-allowed;}' +
       '.sm-qbtn.is-undo{color:#f8fafc;border-color:rgba(148,163,184,0.35);}' +
       '.sm-qbtn.is-serve{color:#34d399;border-color:rgba(16,185,129,0.4);background:rgba(6,78,59,0.35);}' +
       '.sm-qbtn.is-rest{color:#facc15;border-color:rgba(250,204,21,0.42);background:rgba(113,63,18,0.28);}' +
 
-      /* สนามแบดมินตันสัดส่วนสมจริง (2.1 : 1) */
-      '#umpirePage .bwf-court-large{position:relative !important;width:100% !important;max-width:740px !important;aspect-ratio:2.1 / 1 !important;height:auto !important;min-height:290px !important;max-height:360px !important;margin:0 auto !important;border-radius:16px !important;overflow:hidden !important;border:2px solid rgba(255,255,255,0.14) !important;box-shadow:0 14px 34px rgba(0,0,0,0.5) !important;}' +
+      /* สนามแบดมินตันสัดส่วนสมจริง (2.15 : 1) */
+      '#umpirePage .bwf-court-large{position:relative !important;width:100% !important;max-width:740px !important;aspect-ratio:2.15 / 1 !important;height:auto !important;min-height:270px !important;max-height:335px !important;margin:0 auto !important;border-radius:15px !important;overflow:hidden !important;border:2px solid rgba(255,255,255,0.15) !important;box-shadow:0 12px 30px rgba(0,0,0,0.48) !important;}' +
 
-      /* รูปนักกีฬา + วงแหวนคนเสิร์ฟทองนีออน */
+      /* ขยายรูปนักกีฬา + ลดช่องว่างระหว่างรูปกับชื่อ */
+      '#umpirePage .court-quadrant{gap:2px !important;}' +
       '#umpirePage .court-avatar-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;}' +
-      '#umpirePage .court-avatar{width:68px !important;height:68px !important;border-radius:50% !important;object-fit:cover !important;border:3px solid rgba(15,23,42,0.9) !important;box-shadow:0 5px 14px rgba(0,0,0,0.48) !important;transition:transform 0.2s,box-shadow 0.2s !important;}' +
-      '#umpirePage .court-avatar.is-server{border:3.5px solid #facc15 !important;box-shadow:0 0 0 4px rgba(250,204,21,0.32),0 0 22px rgba(250,204,21,0.88) !important;transform:scale(1.07) !important;animation:smSrvPulse 1.5s infinite ease-in-out !important;}' +
+      '#umpirePage .court-avatar{width:76px !important;height:76px !important;border-radius:50% !important;object-fit:cover !important;border:3px solid rgba(15,23,42,0.92) !important;box-shadow:0 5px 14px rgba(0,0,0,0.5) !important;transition:transform 0.2s,box-shadow 0.2s !important;}' +
+      '#umpirePage .court-avatar.is-server{border:3.5px solid #facc15 !important;box-shadow:0 0 0 4px rgba(250,204,21,0.32),0 0 22px rgba(250,204,21,0.9) !important;transform:scale(1.06) !important;animation:smSrvPulse 1.5s infinite ease-in-out !important;}' +
       '#umpirePage .court-avatar.is-receiver{border:3.5px solid #ffffff !important;box-shadow:0 0 14px rgba(255,255,255,0.55) !important;}' +
       '@keyframes smSrvPulse{0%,100%{box-shadow:0 0 0 4px rgba(250,204,21,0.32),0 0 18px rgba(250,204,21,0.75);}50%{box-shadow:0 0 0 8px rgba(250,204,21,0.16),0 0 28px rgba(250,204,21,1);}}' +
-      '.sm-srv-tag{position:absolute;top:-6px;right:-18px;background:linear-gradient(135deg,#facc15 0%,#f59e0b 100%);color:#0b1324;font-size:0.66rem;font-weight:900;padding:2px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,0.45);border:1.5px solid #0b1324;z-index:5;}' +
+      '.sm-srv-tag{position:absolute;top:-4px;right:-16px;background:linear-gradient(135deg,#facc15 0%,#f59e0b 100%);color:#0b1324;font-size:0.64rem;font-weight:900;padding:1.5px 6px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,0.45);border:1.5px solid #0b1324;z-index:5;}' +
 
-      /* กรอบชื่อนักกีฬาแบบ Signature (Midnight Navy Glass + แถบสีทีม) */
-      '.sm-sig-nameplate{margin-top:6px;padding:3px 11px 3px 9px;border-radius:8px;background:rgba(11,19,36,0.92);color:#f8fafc;font-size:0.8rem;font-weight:800;letter-spacing:0.2px;border:1px solid rgba(148,163,184,0.35);border-left-width:4px;box-shadow:0 4px 10px rgba(0,0,0,0.42);backdrop-filter:blur(4px);white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis;}' +
+      /* ป้ายชื่อ Midnight Navy Glass ชิดรูป */
+      '.sm-sig-nameplate{margin-top:2px;padding:2px 10px 2px 8px;border-radius:7px;background:rgba(11,19,36,0.93);color:#f8fafc;font-size:0.78rem;font-weight:800;letter-spacing:0.2px;border:1px solid rgba(148,163,184,0.35);border-left-width:4px;box-shadow:0 3px 8px rgba(0,0,0,0.42);backdrop-filter:blur(4px);white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis;}' +
       '.sm-sig-nameplate.team-a{border-left-color:#38bdf8;}' +
       '.sm-sig-nameplate.team-b{border-left-color:#facc15;}' +
-      '.sm-sig-nameplate.is-server{border-color:#facc15;box-shadow:0 0 12px rgba(250,204,21,0.5),0 4px 10px rgba(0,0,0,0.45);color:#fef08a;}' +
+      '.sm-sig-nameplate.is-server{border-color:#facc15;box-shadow:0 0 12px rgba(250,204,21,0.5),0 3px 8px rgba(0,0,0,0.45);color:#fef08a;}' +
 
-      /* ปุ่มกดแต้มหลัก (+1 แต้ม) สไตล์ Tactile Signature */
-      '#umpirePage .ump-primary-score-row{display:grid !important;grid-template-columns:1fr 1fr !important;gap:12px !important;margin:0 !important;}' +
-      '#umpirePage .btn-ump-score{min-height:72px !important;padding:10px 16px !important;border-radius:15px !important;border:none !important;transition:transform 0.1s,filter 0.12s !important;position:relative;overflow:hidden;}' +
-      '#umpirePage .btn-ump-score.team-a{background:linear-gradient(180deg,#0ea5e9 0%,#0284c7 100%) !important;border-bottom:4px solid #0369a1 !important;color:#ffffff !important;box-shadow:0 8px 20px rgba(14,165,233,0.28) !important;}' +
-      '#umpirePage .btn-ump-score.team-b{background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%) !important;border-bottom:4px solid #92400e !important;color:#0b1324 !important;box-shadow:0 8px 20px rgba(245,158,11,0.28) !important;}' +
+      /* ปุ่มกดแต้มหลัก (+1 แต้ม) */
+      '#umpirePage .ump-primary-score-row{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important;margin:0 !important;}' +
+      '#umpirePage .btn-ump-score{min-height:66px !important;padding:8px 14px !important;border-radius:14px !important;border:none !important;transition:transform 0.1s,filter 0.12s !important;}' +
+      '#umpirePage .btn-ump-score.team-a{background:linear-gradient(180deg,#0ea5e9 0%,#0284c7 100%) !important;border-bottom:4px solid #0369a1 !important;color:#ffffff !important;box-shadow:0 6px 18px rgba(14,165,233,0.28) !important;}' +
+      '#umpirePage .btn-ump-score.team-b{background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%) !important;border-bottom:4px solid #92400e !important;color:#0b1324 !important;box-shadow:0 6px 18px rgba(245,158,11,0.28) !important;}' +
       '#umpirePage .btn-ump-score:active:not(:disabled){transform:translateY(2px) !important;border-bottom-width:2px !important;}' +
-      '#umpirePage .btn-ump-score-main{font-size:1.22rem !important;font-weight:900 !important;}' +
-      '#umpirePage .btn-ump-score-sub{font-size:0.84rem !important;font-weight:700 !important;opacity:0.92;margin-top:2px !important;}' +
+      '#umpirePage .btn-ump-score-main{font-size:1.12rem !important;font-weight:900 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}' +
+      '#umpirePage .btn-ump-score-sub{font-size:0.8rem !important;font-weight:700 !important;opacity:0.92;margin-top:1px !important;}' +
 
       /* ปุ่มสลับคู่ฝั่งซ้าย-ขวา */
-      '#umpirePage .ump-side-swap-row{display:grid !important;grid-template-columns:1fr 1fr !important;gap:12px !important;margin:0 !important;}' +
-      '#umpirePage .btn-ump-side-swap{min-height:38px !important;border-radius:11px !important;background:rgba(15,23,42,0.75) !important;font-size:0.8rem !important;font-weight:800 !important;cursor:pointer;transition:background 0.14s;}' +
+      '#umpirePage .ump-side-swap-row{display:grid !important;grid-template-columns:1fr 1fr !important;gap:10px !important;margin:0 !important;}' +
+      '#umpirePage .btn-ump-side-swap{min-height:36px !important;border-radius:10px !important;background:rgba(15,23,42,0.75) !important;font-size:0.78rem !important;font-weight:800 !important;cursor:pointer;}' +
       '#umpirePage .btn-ump-side-swap.team-a{border:1px solid rgba(56,189,248,0.45) !important;color:#7dd3fc !important;}' +
       '#umpirePage .btn-ump-side-swap.team-b{border:1px solid rgba(250,204,21,0.45) !important;color:#fde047 !important;}' +
-      '#umpirePage .btn-ump-side-swap:hover:not(:disabled){background:rgba(30,41,59,0.95) !important;}' +
 
-      /* แถบล่างสุด (ลูกแบด + จบแมตช์) แยกโซนปลอดภัย */
-      '.sm-ump-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px;padding-top:14px;border-top:1px dashed rgba(148,163,184,0.22);}' +
-      '#umpirePage .btn-ump-end{background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%) !important;border:1px solid #ef4444 !important;border-radius:12px !important;padding:10px 22px !important;font-size:0.9rem !important;font-weight:900 !important;box-shadow:0 6px 16px rgba(220,38,38,0.32) !important;}' +
+      /* โซน 3 ปุ่มสื่อสารหน้างาน (ถัดจากปุ่มสลับคู่) */
+      '.sm-ump-comm-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px;padding-top:10px;border-top:1px dashed rgba(148,163,184,0.2);}' +
+      '.sm-comm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 12px;border-radius:12px;font-size:0.84rem;font-weight:800;cursor:pointer;transition:transform 0.12s,filter 0.14s,box-shadow 0.14s;border:1.5px solid transparent;}' +
+      '.sm-comm-btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.08);}' +
+      '.sm-comm-btn:active:not(:disabled){transform:translateY(0);}' +
+      '.sm-comm-btn.is-recall{background:linear-gradient(135deg,rgba(245,158,11,0.18) 0%,rgba(180,83,9,0.28) 100%);border-color:rgba(251,191,36,0.55);color:#fde68a;}' +
+      '.sm-comm-btn.is-shuttle{background:linear-gradient(135deg,rgba(14,165,233,0.18) 0%,rgba(3,105,161,0.28) 100%);border-color:rgba(56,189,248,0.55);color:#e0f2fe;}' +
+      '.sm-comm-btn.is-medic{background:linear-gradient(135deg,rgba(239,68,68,0.2) 0%,rgba(153,27,27,0.3) 100%);border-color:rgba(248,113,113,0.6);color:#fecaca;}' +
+      '.sm-shuttle-svg{width:22px;height:22px;flex-shrink:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.35));}' +
 
-      /* Overlay แจ้งเตือนทับสนาม (ไม่ดันหน้าจอเลื่อน) */
-      '.ump-court-overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,13,25,0.8);backdrop-filter:blur(5px);animation:smOvFade 0.18s ease;}' +
+      /* แถบล่างสุด (ลูกแบด + จบแมตช์) */
+      '.sm-ump-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:4px;padding-top:10px;border-top:1px dashed rgba(148,163,184,0.2);}' +
+      '#umpirePage .btn-ump-end{background:linear-gradient(135deg,#dc2626 0%,#991b1b 100%) !important;border:1px solid #ef4444 !important;border-radius:12px !important;padding:9px 20px !important;font-size:0.88rem !important;font-weight:900 !important;box-shadow:0 6px 16px rgba(220,38,38,0.32) !important;}' +
+
+      /* Overlay แจ้งเตือนทับสนาม */
+      '.ump-court-overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(7,13,25,0.82);backdrop-filter:blur(5px);animation:smOvFade 0.18s ease;}' +
       '@keyframes smOvFade{from{opacity:0;transform:scale(0.97);}to{opacity:1;transform:scale(1);}}' +
-      '.ump-ov-card{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);border:2px solid #facc15;border-radius:18px;padding:18px 24px;max-width:440px;width:100%;text-align:center;color:#ffffff;box-shadow:0 20px 44px rgba(0,0,0,0.6);}' +
+      '.ump-ov-card{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);border:2px solid #facc15;border-radius:18px;padding:16px 22px;max-width:440px;width:100%;text-align:center;color:#ffffff;box-shadow:0 20px 44px rgba(0,0,0,0.6);}' +
       '.ump-ov-card.is-green{border-color:#10b981;}' +
-      '.ump-ov-icon{font-size:2rem;line-height:1;margin-bottom:6px;}' +
-      '.ump-ov-title{font-size:1.04rem;font-weight:900;color:#facc15;line-height:1.3;}' +
+      '.ump-ov-icon{font-size:1.9rem;line-height:1;margin-bottom:5px;}' +
+      '.ump-ov-title{font-size:1.02rem;font-weight:900;color:#facc15;line-height:1.3;}' +
       '.ump-ov-card.is-green .ump-ov-title{color:#34d399;}' +
-      '.ump-ov-sub{font-size:0.8rem;color:#cbd5e1;margin-top:4px;}' +
-      '.ump-ov-timer{font-size:2.4rem;font-weight:900;color:#ffffff;margin:10px 0 8px;font-variant-numeric:tabular-nums;letter-spacing:1px;}' +
-      '.ump-ov-acts{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap;}' +
-      '.ump-ov-btn{padding:8px 18px;border-radius:10px;border:none;font-size:0.84rem;font-weight:800;cursor:pointer;}' +
+      '.ump-ov-sub{font-size:0.79rem;color:#cbd5e1;margin-top:4px;}' +
+      '.ump-ov-timer{font-size:2.3rem;font-weight:900;color:#ffffff;margin:8px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:1px;}' +
+      '.ump-ov-acts{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;}' +
+      '.ump-ov-btn{padding:8px 16px;border-radius:10px;border:none;font-size:0.82rem;font-weight:800;cursor:pointer;}' +
       '.ump-ov-btn.is-primary{background:#facc15;color:#0b1324;}' +
       '.ump-ov-btn.is-emerald{background:#10b981;color:#ffffff;}' +
-      '.ump-ov-btn.is-ghost{background:rgba(255,255,255,0.14);color:#ffffff;border:1px solid rgba(255,255,255,0.25);}';
+      '.ump-ov-btn.is-ghost{background:rgba(255,255,255,0.14);color:#ffffff;border:1px solid rgba(255,255,255,0.25);}' +
+
+      /* Modal เลือกทีมประกาศซ้ำ */
+      '.sm-recall-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;}' +
+      '.sm-recall-box{background:linear-gradient(145deg,#0f172a 0%,#1e293b 100%);border:1.5px solid rgba(250,204,21,0.5);border-radius:18px;padding:18px 20px;width:100%;max-width:400px;color:#f8fafc;box-shadow:0 20px 44px rgba(0,0,0,0.55);}' +
+      '.sm-recall-title{font-size:1rem;font-weight:900;color:#facc15;margin-bottom:4px;}' +
+      '.sm-recall-sub{font-size:0.8rem;color:#94a3b8;margin-bottom:14px;}' +
+      '.sm-recall-list{display:flex;flex-direction:column;gap:8px;}' +
+      '.sm-recall-opt{width:100%;text-align:left;padding:11px 14px;border-radius:12px;background:rgba(15,23,42,0.85);border:1.5px solid #334155;color:#f8fafc;font-size:0.88rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:border-color 0.14s,background 0.14s;}' +
+      '.sm-recall-opt:hover{border-color:#facc15;background:rgba(30,41,59,0.95);}' +
+      '.sm-recall-cancel{margin-top:12px;width:100%;padding:8px;border-radius:10px;background:transparent;border:1px solid #475569;color:#cbd5e1;font-size:0.82rem;font-weight:700;cursor:pointer;}';
     document.head.appendChild(st);
   }
 
+  function getRealTeamName_(teamId, rawTeamName, catCode, det) {
+    let club = '';
+    if (typeof findPlayerRecord_ === 'function') {
+      const p = findPlayerRecord_(teamId, rawTeamName, catCode);
+      if (p && p.club) club = String(p.club).trim();
+    }
+    if (!club && det && det.club && String(det.club).trim() !== 'อิสระ') {
+      club = String(det.club).trim();
+    }
+    if (!club || club === 'อิสระ') return '-';
+    return club;
+  }
+
   function getUmpireNicks_(teamId, rawTeamName, catCode, det) {
-    const p = findPlayerRecord_(teamId, rawTeamName, catCode);
+    const p = (typeof findPlayerRecord_ === 'function') ? findPlayerRecord_(teamId, rawTeamName, catCode) : null;
     const shortWord = function(s) {
       const clean = String(s || '').replace(/^(นาย|นางสาว|นาง|น\.ส\.|ด\.ช\.|ด\.ญ\.)\s*/i, '').trim();
       return clean ? clean.split(/\s+/)[0] : '';
     };
-    const p1 = (p && getPlayerNickname_(p, 1)) || shortWord(det && det.p1) || shortWord(rawTeamName) || '-';
+    const p1 = (p && typeof getPlayerNickname_ === 'function' && getPlayerNickname_(p, 1)) || shortWord(det && det.p1) || shortWord(rawTeamName) || '-';
     const p2 = (p && p.name2)
-      ? (getPlayerNickname_(p, 2) || shortWord(det && det.p2))
+      ? ((typeof getPlayerNickname_ === 'function' && getPlayerNickname_(p, 2)) || shortWord(det && det.p2))
       : (det && det.p2 ? shortWord(det.p2) : '');
     return { p1: p1, p2: p2, label: p2 ? (p1 + ' / ' + p2) : p1 };
   }
+
+  window.smOpenRecallModal_ = function(matchId, court, category, teamALabel, teamBLabel) {
+    const old = document.getElementById('smRecallModal');
+    if (old) old.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'smRecallModal';
+    wrap.className = 'sm-recall-backdrop';
+    wrap.onclick = function(ev) { if (ev.target === wrap) wrap.remove(); };
+
+    const sendPick = function(targetTeam) {
+      const item = window.smSendCourtAlert_({
+        matchId: matchId,
+        court: court,
+        category: category,
+        type: 'RECALL',
+        targetTeam: targetTeam,
+        label: '📣 ประกาศซ้ำ: ' + targetTeam
+      });
+      wrap.remove();
+      const cntTxt = item && item.count > 1 ? (' (×' + item.count + ')') : '';
+      if (typeof showToast === 'function') showToast('ส่งแจ้งเตือนประกาศซ้ำทีม "' + targetTeam + '" ไปหน้าคุมสนามสดแล้ว' + cntTxt, 'warning');
+    };
+
+    wrap.innerHTML =
+      '<div class="sm-recall-box">' +
+        '<div class="sm-recall-title">📣 ประกาศซ้ำเรียกนักกีฬา</div>' +
+        '<div class="sm-recall-sub">' + esc(court) + ' • แมตช์ ' + esc(matchId) + ' — เลือกทีมที่ต้องการให้โต๊ะประกาศซ้ำ</div>' +
+        '<div class="sm-recall-list">' +
+          '<button type="button" class="sm-recall-opt" data-pick="A"><span>' + esc(teamALabel) + '</span><span style="color:#38bdf8;font-size:0.74rem;">เลือก →</span></button>' +
+          '<button type="button" class="sm-recall-opt" data-pick="B"><span>' + esc(teamBLabel) + '</span><span style="color:#facc15;font-size:0.74rem;">เลือก →</span></button>' +
+          '<button type="button" class="sm-recall-opt" data-pick="BOTH"><span>ทั้งสองทีม (' + esc(teamALabel) + ' / ' + esc(teamBLabel) + ')</span><span style="color:#fbbf24;font-size:0.74rem;">เลือก →</span></button>' +
+        '</div>' +
+        '<button type="button" class="sm-recall-cancel" onclick="document.getElementById(\'smRecallModal\').remove()">ยกเลิก</button>' +
+      '</div>';
+
+    wrap.querySelectorAll('.sm-recall-opt').forEach(function(btn) {
+      btn.onclick = function() {
+        const p = btn.getAttribute('data-pick');
+        if (p === 'A') sendPick(teamALabel);
+        else if (p === 'B') sendPick(teamBLabel);
+        else sendPick('ทั้งสองทีม');
+      };
+    });
+    document.body.appendChild(wrap);
+  };
+
+  window.smTriggerQuickCourtAlert_ = function(type, matchId, court, category) {
+    const isShuttle = type === 'SHUTTLE';
+    const item = window.smSendCourtAlert_({
+      matchId: matchId,
+      court: court,
+      category: category,
+      type: type,
+      targetTeam: '',
+      label: isShuttle ? 'ขอลูกเพิ่ม' : '🩹 แพทย์สนาม'
+    });
+    const cntTxt = item && item.count > 1 ? (' (×' + item.count + ')') : '';
+    if (typeof showToast === 'function') {
+      showToast((isShuttle ? 'ส่งแจ้งเตือนขอลูกเพิ่ม' : 'ส่งแจ้งเตือนเรียกแพทย์สนาม') + ' (' + court + ') แล้ว' + cntTxt, isShuttle ? 'info' : 'error');
+    }
+  };
 
   function patchUmpireConsoleSignature_() {
     installSignatureUmpireStyles_();
@@ -3828,6 +4040,16 @@
     const titleEl = document.querySelector('#umpirePage .page-title');
     if (titleEl && titleEl.textContent.indexOf('BWF') !== -1) {
       titleEl.textContent = '🏸 หน้ากรรมการตัดสิน (Umpire Console)';
+    }
+
+    // คืนแถบหัวเว็บอัตโนมัติเมื่อออกจากหน้ากรรมการตัดสิน
+    if (typeof window.navigateTo === 'function' && !window.navigateTo._smUmpFocusWrapped) {
+      const origNav = window.navigateTo;
+      window.navigateTo = function(pageId) {
+        if (pageId !== 'umpirePage') document.body.classList.remove('sm-ump-board-focus');
+        return origNav.apply(this, arguments);
+      };
+      window.navigateTo._smUmpFocusWrapped = true;
     }
 
     window.computeSpecialStatusBanner = function(m, st, rule) {
@@ -3888,6 +4110,7 @@
       });
 
       if (!visible.length) {
+        document.body.classList.remove('sm-ump-board-focus');
         area.innerHTML = '<div class="card" style="text-align:center; padding:28px;">' + (isUmp ? 'ยังไม่มีแมตช์ที่ได้รับมอบหมาย' : 'ยังไม่มีข้อมูลแมตช์แข่งขัน') + '</div>';
         sel.innerHTML = '';
         return;
@@ -3895,11 +4118,15 @@
 
       const selWrap = sel.closest('.card, .page-header, .filter-toolbar');
       if (umpireViewMode === 'LOBBY') {
+        document.body.classList.remove('sm-ump-board-focus');
         if (selWrap && !selWrap.contains(area)) selWrap.style.display = 'none';
         else sel.style.display = 'none';
         renderUmpireLobby_(area, visible);
         return;
       }
+
+      // เข้าโหมด Focus ซ่อนแถบหัวเว็บด้านบน
+      document.body.classList.add('sm-ump-board-focus');
       if (selWrap && !selWrap.contains(area)) selWrap.style.display = '';
       else sel.style.display = '';
 
@@ -3917,27 +4144,22 @@
       const tB = getTeamDetailsFromPlayers(m.teamB, m.avatarB1, m.avatarB2, m.category);
       const nA = getUmpireNicks_(m.teamAId, m.teamA, m.category, tA);
       const nB = getUmpireNicks_(m.teamBId, m.teamB, m.category, tB);
+      const teamNameA = getRealTeamName_(m.teamAId, m.teamA, m.category, tA);
+      const teamNameB = getRealTeamName_(m.teamBId, m.teamB, m.category, tB);
       const dbl = isDoubleCategory(m.category);
       const isRight = ((st.serverSide === 'A' ? st.scoreA : st.scoreB) % 2 === 0);
 
       const isCertified = String(m.certified || '').toLowerCase() === 'yes' || String(m.locked || '').toUpperCase() === 'TRUE';
       const canControl = canEditMatchScore_(m);
 
-      const noteEl = document.getElementById('umpireAccessNote');
-      if (noteEl) {
-        noteEl.innerHTML = isCertified
-          ? '<span style="color:#f59e0b; font-weight:700;">🔒 แมตช์นี้รับรองผลแล้ว (ล็อกการแก้ไข)</span>'
-          : (canControl
-            ? '<span style="color:#10b981; font-weight:700;">✅ คุณมีสิทธิ์ควบคุมสนาม ' + esc(m.court) + ' (กติกา ' + rule.gamesCount + '×' + rule.winPoints + ')</span>'
-            : '<span style="color:#ef4444; font-weight:700;">🔒 โหมดดูอย่างเดียว</span>');
-      }
-
       const lK = st.visualSwapped ? 'B' : 'A', rK = st.visualSwapped ? 'A' : 'B';
       const lCls = lK === 'A' ? 'team-a' : 'team-b', rCls = rK === 'A' ? 'team-a' : 'team-b';
       const lSc = lK === 'A' ? st.scoreA : st.scoreB, rSc = rK === 'A' ? st.scoreA : st.scoreB;
       const lSets = lK === 'A' ? st.setsA : st.setsB, rSets = rK === 'A' ? st.setsA : st.setsB;
-      const lName = lK === 'A' ? nA.label : nB.label;
-      const rName = rK === 'A' ? nA.label : nB.label;
+      const lTeamReal = lK === 'A' ? teamNameA : teamNameB;
+      const rTeamReal = rK === 'A' ? teamNameA : teamNameB;
+      const lNicks = lK === 'A' ? nA.label : nB.label;
+      const rNicks = rK === 'A' ? nA.label : nB.label;
 
       function dots(won, key) {
         const wc = key === 'A' ? 'won-a' : 'won-b';
@@ -4015,25 +4237,38 @@
       }
 
       const hl = (matchUndoHistory[m.matchId] || []).length;
+      const safeMid = String(m.matchId || '').replace(/'/g, "\\'");
+      const safeCourt = String(m.court || '-').replace(/'/g, "\\'");
+      const safeCat = String(m.category || '').replace(/'/g, "\\'");
+      const safeTeamA = String(teamNameA !== '-' ? teamNameA : nA.label).replace(/'/g, "\\'");
+      const safeTeamB = String(teamNameB !== '-' ? teamNameB : nB.label).replace(/'/g, "\\'");
 
       area.innerHTML =
         '<div class="bwf-arena-wrapper">' +
         '<button type="button" class="btn-exit-umpire-fs" onclick="toggleUmpireFullscreen()">✕ ออกจากเต็มจอ</button>' +
         '<div class="sm-ump-inner">' +
 
-          '<div class="ump-top-pills">' +
-            '<span class="ump-pill" style="color:#38bdf8;">' + esc((m.court || '').toUpperCase()) + '</span>' +
-            '<span class="ump-pill" style="color:#34d399;">' + esc(getCategoryLabel_(m.category)) + '</span>' +
-            '<span class="ump-pill" style="color:#cbd5e1;">🏸 ลูกขนไก่: <b style="color:#facc15;">' + getShuttleCount_(st) + '</b></span>' +
-          '</div>' +
-
+          /* สกอร์บอร์ดกระชับ (ชื่อทีมจริง + ข้อมูลสนามตรงกลาง) */
           '<div class="ump-hero-scorebar">' +
-            '<div class="ump-hero-side"><div class="ump-hero-num tabular-nums ' + lCls + '">' + lSc + '</div><div class="ump-hero-meta"><span class="ump-team-tag ' + lCls + '">ทีม ' + lK + '</span>' + dots(lSets, lK) + '</div></div>' +
-            '<div class="ump-hero-mid"><span class="ump-game-pill">' + (st.isOver ? 'จบการแข่งขัน' : 'เกมที่ ' + (st.games.length + 1)) + '</span><span class="ump-hero-dash">–</span></div>' +
-            '<div class="ump-hero-side"><div class="ump-hero-num tabular-nums ' + rCls + '">' + rSc + '</div><div class="ump-hero-meta">' + dots(rSets, rK) + '<span class="ump-team-tag ' + rCls + '">ทีม ' + rK + '</span></div></div>' +
+            '<div class="ump-hero-side">' +
+              '<div class="ump-hero-num tabular-nums ' + lCls + '">' + lSc + '</div>' +
+              '<div class="ump-hero-meta"><span class="ump-team-tag ' + lCls + '" title="' + esc(lTeamReal) + '">' + esc(lTeamReal) + '</span>' + dots(lSets, lK) + '</div>' +
+            '</div>' +
+            '<div class="ump-hero-mid">' +
+              '<div class="sm-mid-pills">' +
+                '<span class="sm-mid-pill" style="color:#38bdf8;">' + esc((m.court || '').toUpperCase()) + '</span>' +
+                '<span class="sm-mid-pill" style="color:#34d399;">' + esc(getCategoryLabel_(m.category)) + '</span>' +
+                '<span class="sm-mid-pill">🏸 <b style="color:#facc15;">' + getShuttleCount_(st) + '</b></span>' +
+              '</div>' +
+              '<span class="ump-game-pill">' + (st.isOver ? 'จบการแข่งขัน' : 'เกมที่ ' + (st.games.length + 1)) + '</span>' +
+            '</div>' +
+            '<div class="ump-hero-side">' +
+              '<div class="ump-hero-num tabular-nums ' + rCls + '">' + rSc + '</div>' +
+              '<div class="ump-hero-meta">' + dots(rSets, rK) + '<span class="ump-team-tag ' + rCls + '" title="' + esc(rTeamReal) + '">' + esc(rTeamReal) + '</span></div>' +
+            '</div>' +
           '</div>' +
 
-          /* แถบปุ่มกดบ่อย ย้ายขึ้นมาเหนือสนาม */
+          /* แถบปุ่มกดบ่อย (เหนือสนาม) */
           '<div class="sm-ump-quickbar">' +
             '<button type="button" class="sm-qbtn is-undo"' + (!canControl || hl === 0 ? ' disabled' : '') + ' onclick="undoLastPoint()">↩️ ย้อนกลับ (' + hl + ')</button>' +
             '<button type="button" class="sm-qbtn"' + (!canControl ? ' disabled' : '') + ' onclick="swapCourtEnds()">⇄ สลับแดน</button>' +
@@ -4073,18 +4308,25 @@
             overlayHTML +
           '</div>' +
 
-          /* ปุ่มกดแต้มหลัก */
+          /* ปุ่มกดแต้มหลัก (ชื่อทีมจริง + ชื่อเล่น) */
           '<div class="ump-primary-score-row">' +
-            '<button type="button" class="btn-ump-score ' + lCls + '"' + (!canControl || st.isOver ? ' disabled' : '') + ' onclick="scorePoint(\'' + lK + '\', 1)"><span class="btn-ump-score-main">+1 แต้ม (ทีม ' + lK + ')</span><span class="btn-ump-score-sub">' + esc(lName) + '</span></button>' +
-            '<button type="button" class="btn-ump-score ' + rCls + '"' + (!canControl || st.isOver ? ' disabled' : '') + ' onclick="scorePoint(\'' + rK + '\', 1)"><span class="btn-ump-score-main">+1 แต้ม (ทีม ' + rK + ')</span><span class="btn-ump-score-sub">' + esc(rName) + '</span></button>' +
+            '<button type="button" class="btn-ump-score ' + lCls + '"' + (!canControl || st.isOver ? ' disabled' : '') + ' onclick="scorePoint(\'' + lK + '\', 1)"><span class="btn-ump-score-main">+1 แต้ม (' + esc(lTeamReal) + ')</span><span class="btn-ump-score-sub">' + esc(lNicks) + '</span></button>' +
+            '<button type="button" class="btn-ump-score ' + rCls + '"' + (!canControl || st.isOver ? ' disabled' : '') + ' onclick="scorePoint(\'' + rK + '\', 1)"><span class="btn-ump-score-main">+1 แต้ม (' + esc(rTeamReal) + ')</span><span class="btn-ump-score-sub">' + esc(rNicks) + '</span></button>' +
           '</div>' +
 
           (dbl
             ? '<div class="ump-side-swap-row">' +
-              '<button type="button" class="btn-ump-side-swap ' + lCls + '"' + (!canControl || st.isOver ? ' disabled' : '') + ' onclick="swapDoublesPos(\'' + lK + '\')">🔄 สลับคู่ฝั่งซ้าย (ทีม ' + lK + ')</button>' +
-              '<button type="button" class="btn-ump-side-swap ' + rCls + '"' + (!canControl || st.isOver ? ' disabled' : '') + ' onclick="swapDoublesPos(\'' + rK + '\')">🔄 สลับคู่ฝั่งขวา (ทีม ' + rK + ')</button>' +
+              '<button type="button" class="btn-ump-side-swap ' + lCls + '"' + (!canControl || st.isOver ? ' disabled' : '') + ' onclick="swapDoublesPos(\'' + lK + '\')">🔄 สลับคู่ฝั่งซ้าย (' + esc(lTeamReal) + ')</button>' +
+              '<button type="button" class="btn-ump-side-swap ' + rCls + '"' + (!canControl || st.isOver ? ' disabled' : '') + ' onclick="swapDoublesPos(\'' + rK + '\')">🔄 สลับคู่ฝั่งขวา (' + esc(rTeamReal) + ')</button>' +
               '</div>'
             : '') +
+
+          /* 3 ปุ่มสื่อสารหน้างาน (แยกเด็ดขาด ถัดจากปุ่มสลับคู่) */
+          '<div class="sm-ump-comm-row">' +
+            '<button type="button" class="sm-comm-btn is-recall" onclick="smOpenRecallModal_(\'' + safeMid + '\',\'' + safeCourt + '\',\'' + safeCat + '\',\'' + safeTeamA + '\',\'' + safeTeamB + '\')">📣 ประกาศซ้ำ</button>' +
+            '<button type="button" class="sm-comm-btn is-shuttle" onclick="smTriggerQuickCourtAlert_(\'SHUTTLE\',\'' + safeMid + '\',\'' + safeCourt + '\',\'' + safeCat + '\')">' + smShuttleSvgHtml_() + '<span>ขอลูกเพิ่ม</span></button>' +
+            '<button type="button" class="sm-comm-btn is-medic" onclick="smTriggerQuickCourtAlert_(\'MEDIC\',\'' + safeMid + '\',\'' + safeCourt + '\',\'' + safeCat + '\')">🩹 แพทย์สนาม</button>' +
+          '</div>' +
 
           /* แถบล่างสุด: ลูกแบด + จบแมตช์ */
           '<div class="sm-ump-footer">' +
@@ -4109,7 +4351,10 @@
       const curStKey = getUmpireMatchStatusKey_(m);
       const stBadgeTxt = curStKey === 'CERTIFIED' ? 'รับรองแล้ว' : (curStKey === 'FINISHED' ? 'ตัดสินแล้ว' : (curStKey === 'LIVE' ? 'กำลังตัดสิน' : 'รอตัดสิน'));
       backBar.innerHTML =
-        '<button type="button" class="sm-ump-back-btn" onclick="backToUmpireLobby()">← กลับหน้ารายการแมตช์</button>' +
+        '<div style="display:flex;align-items:center;gap:8px;">' +
+          '<button type="button" class="sm-ump-back-btn" onclick="backToUmpireLobby()">← กลับหน้ารายการแมตช์</button>' +
+          '<button type="button" class="sm-ump-fs-mini" onclick="toggleUmpireFullscreen()">⛶ เต็มจอ</button>' +
+        '</div>' +
         '<div class="ul-board-meta">' +
           (curNo ? '<span class="mc-num-badge">แมตช์ที่ ' + curNo + '</span>' : '') +
           '<span class="mc-cat-badge">' + esc(m.category || '-') + '</span>' +
