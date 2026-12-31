@@ -18,22 +18,32 @@
       --bw-cyan: #00D1FF;
       --bw-gold: #FACC15;
       --bw-emerald: #10B981;
-      --bw-canvas: #F6F8FC;
+      --bw-canvas: #F4F7FC;
     }
 
     body {
       background-color: var(--bw-canvas) !important;
       background-image:
-        radial-gradient(ellipse 65% 42% at 88% 0%, rgba(0, 209, 255, 0.11) 0%, transparent 60%),
-        radial-gradient(ellipse 52% 36% at 8% 4%, rgba(250, 204, 21, 0.10) 0%, transparent 55%) !important;
+        radial-gradient(ellipse 68% 44% at 88% 0%, rgba(0, 209, 255, 0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 52% 38% at 8% 4%, rgba(250, 204, 21, 0.10) 0%, transparent 55%) !important;
       color: var(--bw-navy);
       margin: 0;
     }
 
-    /* ซ่อน Sidebar เดิมและ Topbar เดิม (คง DOM ไว้ให้สคริปต์ทำงานได้ปกติ) */
-    #sidebar, .sidebar, .sidebar-overlay, header.topbar {
+    /* ซ่อน Sidebar เดิม และ Topbar เดิมแบบถาวร (กันสคริปต์เดิมสั่ง display:flex ทับ) */
+    #sidebar, .sidebar, .sidebar-overlay, header.topbar, .topbar {
       display: none !important;
+      visibility: hidden !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: hidden !important;
+      border: none !important;
+      position: absolute !important;
+      pointer-events: none !important;
     }
+
     #appShell {
       display: block !important;
       min-height: 100vh;
@@ -45,63 +55,84 @@
       background: transparent !important;
     }
     .content-area {
-      max-width: 1240px;
+      max-width: 1260px;
       margin: 0 auto;
-      padding: 20px 20px 64px !important;
+      padding: 18px 20px 64px !important;
     }
 
     [data-role="manager-only"], [data-role="admin-only"], .pl-tm-admin-note { display: none !important; }
     button[onclick*="window.print"], #stPrintBtn { display: none !important; }
 
     /* =========================================================================
-       1. FLOATING PILL TOP NAVBAR (แทนแถบซ้ายและแถบบนเดิม)
+       1. NOTCHED FLOATING TOPBAR (สไตล์ตัวอย่างรูปที่ 2)
        ========================================================================= */
     .bw-topnav {
       position: sticky; top: 0; z-index: 80;
-      padding: 14px 20px 10px;
-      background: linear-gradient(180deg, rgba(246, 248, 252, 0.94) 65%, rgba(246, 248, 252, 0) 100%);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      padding: 0 20px 10px;
+      background: linear-gradient(180deg, rgba(244, 247, 252, 0.92) 55%, rgba(244, 247, 252, 0) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
     .bw-topnav-inner {
-      max-width: 1240px; margin: 0 auto;
+      max-width: 1260px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
 
-    /* ซ้าย: โลโก้ + กลับหน้ารวม */
-    .bw-brand-group {
-      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    /* ซ้าย: โลโก้ใหญ่ + ปุ่มกลับหน้ากลางแยกต่างหาก */
+    .bw-left-cluster {
+      display: flex; align-items: center; gap: 12px; padding-top: 10px; flex-shrink: 0;
     }
-    .bw-brand-link {
-      display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--bw-navy);
+    .bw-brand-only {
+      display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: var(--bw-navy);
     }
     .bw-brand-logo {
-      width: 40px; height: 40px; border-radius: 12px;
+      width: 54px; height: 54px; border-radius: 16px;
       object-fit: contain; background: var(--bw-navy);
-      border: 1.5px solid rgba(0, 209, 255, 0.55); padding: 3px;
-      box-shadow: 0 6px 16px rgba(8, 21, 46, 0.16);
+      border: 2px solid rgba(0, 209, 255, 0.6); padding: 4px;
+      box-shadow: 0 10px 24px rgba(8, 21, 46, 0.18);
+      transition: transform .18s ease;
     }
+    .bw-brand-only:hover .bw-brand-logo { transform: scale(1.04); }
     .bw-brand-name {
-      font-size: 0.96rem; font-weight: 900; letter-spacing: 0.3px; line-height: 1.1;
+      font-size: 1.18rem; font-weight: 900; letter-spacing: 0.4px; line-height: 1;
+      color: var(--bw-navy);
     }
     .bw-brand-name span { color: #0284C7; }
-    .bw-hub-back {
-      font-size: 0.72rem; font-weight: 700; color: #64748B; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 3px;
-    }
-    .bw-hub-back:hover { color: var(--bw-navy); }
 
-    /* กลาง: Floating Pill Menu */
-    .bw-pill-dock {
+    /* ปุ่มกลับหน้ากลางแยกออกมาชัดเจน */
+    .bw-hub-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 16px 9px 12px; border-radius: 999px;
+      background: #FFFFFF; color: var(--bw-navy) !important;
+      border: 1.5px solid #DCE5F2; text-decoration: none;
+      font-size: 0.82rem; font-weight: 800;
+      box-shadow: 0 6px 18px rgba(8, 21, 46, 0.06);
+      transition: all .18s ease;
+    }
+    .bw-hub-pill:hover {
+      border-color: var(--bw-cyan); background: #F0F9FF;
+      transform: translateY(-1px); box-shadow: 0 10px 22px rgba(0, 209, 255, 0.15);
+    }
+    .bw-hub-pill .hub-ico {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #EFF6FF; color: #0284C7;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 900;
+    }
+
+    /* กลาง: แถบเมนูโค้งมนแนบขอบบน (Notched Dock) */
+    .bw-notch-dock {
       display: flex; align-items: center; gap: 4px;
-      padding: 5px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.9);
+      padding: 10px 14px 12px;
+      border-radius: 0 0 28px 28px;
+      background: #FFFFFF;
       border: 1px solid #E2E8F0;
-      box-shadow: 0 8px 24px rgba(8, 21, 46, 0.06);
+      border-top: none;
+      box-shadow: 0 12px 30px rgba(8, 21, 46, 0.07);
       overflow-x: auto; max-width: 100%;
       scrollbar-width: none;
     }
-    .bw-pill-dock::-webkit-scrollbar { display: none; }
+    .bw-notch-dock::-webkit-scrollbar { display: none; }
     .bw-pill-btn {
       border: none; background: transparent; color: #475569;
       padding: 8px 14px; border-radius: 999px;
@@ -111,30 +142,30 @@
     .bw-pill-btn:hover { color: var(--bw-navy); background: #F1F5F9; }
     .bw-pill-btn.active {
       background: var(--bw-navy); color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(8, 21, 46, 0.22);
+      box-shadow: 0 4px 14px rgba(8, 21, 46, 0.22);
     }
 
-    /* ขวา: ปุ่มเข้าสู่ระบบ (เปลี่ยนจาก ผู้จัดการทีม) */
-    .bw-top-actions {
-      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+    /* ขวา: ปุ่มซิงค์ + ปุ่มเข้าสู่ระบบแคปซูลลอย */
+    .bw-right-cluster {
+      display: flex; align-items: center; gap: 8px; padding-top: 10px; flex-shrink: 0;
     }
     .bw-sync-dot-btn {
-      width: 38px; height: 38px; border-radius: 50%;
-      border: 1px solid #E2E8F0; background: #FFFFFF;
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1.5px solid #DCE5F2; background: #FFFFFF;
       display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; font-size: 0.9rem; color: #475569;
-      box-shadow: 0 4px 12px rgba(8, 21, 46, 0.05);
-      transition: all .16s ease;
+      cursor: pointer; font-size: 0.92rem; color: #475569;
+      box-shadow: 0 6px 16px rgba(8, 21, 46, 0.05);
+      transition: all .18s ease;
     }
-    .bw-sync-dot-btn:hover { border-color: var(--bw-cyan); color: var(--bw-navy); transform: rotate(30deg); }
+    .bw-sync-dot-btn:hover { border-color: var(--bw-cyan); color: var(--bw-navy); transform: rotate(35deg); }
 
     .bw-login-pill {
       display: inline-flex; align-items: center; gap: 10px;
-      padding: 6px 7px 6px 18px; border-radius: 999px;
+      padding: 7px 8px 7px 18px; border-radius: 999px;
       background: var(--bw-navy); color: #FFFFFF !important;
       text-decoration: none; font-size: 0.84rem; font-weight: 800;
-      box-shadow: 0 10px 22px rgba(8, 21, 46, 0.2);
-      transition: transform .16s ease, background .16s ease;
+      box-shadow: 0 10px 24px rgba(8, 21, 46, 0.2);
+      transition: transform .18s ease, background .18s ease;
     }
     .bw-login-pill:hover { transform: translateY(-1px); background: var(--bw-navy-soft); }
     .bw-login-arrow {
@@ -145,24 +176,18 @@
     }
 
     /* =========================================================================
-       2. EDITORIAL SPLIT HERO + BENTO BOTTOM STRIP
+       2. EDITORIAL SPLIT HERO
        ========================================================================= */
-    .bw-home-wrap {
-      display: flex; flex-direction: column; gap: 22px;
-    }
+    .bw-home-wrap { display: flex; flex-direction: column; gap: 22px; }
 
     .bw-hero-stage {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(300px, 1fr);
-      gap: 32px;
-      align-items: center;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-radius: 32px;
+      gap: 32px; align-items: center;
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 32px;
       padding: 34px 36px;
       box-shadow: 0 22px 50px rgba(8, 21, 46, 0.06);
-      position: relative;
-      overflow: hidden;
+      position: relative; overflow: hidden;
     }
     .bw-hero-stage::before {
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
@@ -183,17 +208,13 @@
     }
 
     .bw-hero-title {
-      font-size: clamp(2rem, 4vw, 3.1rem);
+      font-size: clamp(2rem, 4vw, 3.05rem);
       font-weight: 900; line-height: 1.08; letter-spacing: -0.025em;
       color: var(--bw-navy);
     }
-    .bw-hero-meta {
-      font-size: 0.92rem; color: #475569; font-weight: 600; line-height: 1.5;
-    }
+    .bw-hero-meta { font-size: 0.92rem; color: #475569; font-weight: 600; line-height: 1.5; }
 
-    .bw-cta-row {
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px;
-    }
+    .bw-cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
     .bw-btn-apply {
       display: inline-flex; align-items: center; justify-content: center; gap: 12px;
       padding: 14px 28px; border-radius: 999px;
@@ -210,8 +231,7 @@
     .bw-btn-apply .cta-circle {
       width: 26px; height: 26px; border-radius: 50%;
       background: rgba(255, 255, 255, 0.24); color: #FFFFFF;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 0.85rem;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;
     }
     .bw-btn-apply.is-closed {
       background: #CBD5E1; color: #64748B !important; box-shadow: none; pointer-events: none;
@@ -226,7 +246,6 @@
     }
     .bw-btn-secondary:hover { border-color: var(--bw-navy); background: #FFFFFF; }
 
-    /* ขวา: กรอบโปสเตอร์ขนาดใหญ่สไตล์รูปตัวอย่าง 2 */
     .bw-poster-frame {
       width: 100%; aspect-ratio: 16 / 10; max-height: 390px;
       border-radius: 26px; overflow: hidden;
@@ -244,77 +263,98 @@
     }
     .bw-poster-frame img {
       position: relative; z-index: 1;
-      width: auto; height: 100%; max-width: 100%;
-      object-fit: contain; display: block;
+      width: auto; height: 100%; max-width: 100%; object-fit: contain; display: block;
     }
 
     /* =========================================================================
-       3. BENTO BOTTOM STRIP (แรงบันดาลใจจากรูปแรก: 3 การ์ดสมดุล)
+       3. MODERN BENTO BOTTOM STRIP (ปุ่มเมนูลัดทันสมัยสไตล์ตัวอย่าง)
        ========================================================================= */
     .bw-bento-row {
       display: grid;
-      grid-template-columns: 1.35fr 1.15fr 0.9fr;
+      grid-template-columns: 1.45fr 1.05fr 0.9fr;
       gap: 16px;
     }
 
-    /* การ์ดซ้าย: ทางลัด 4 หน้าหลักแบบกระชับ */
     .bw-bento-card {
-      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 24px;
-      padding: 20px 22px; box-shadow: 0 10px 28px rgba(8, 21, 46, 0.04);
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 26px;
+      padding: 20px 22px; box-shadow: 0 12px 30px rgba(8, 21, 46, 0.04);
       display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
     }
     .bw-bento-head {
-      font-size: 0.76rem; font-weight: 800; color: #64748B;
-      letter-spacing: 0.5px; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.74rem; font-weight: 800; color: #64748B;
+      letter-spacing: 0.6px; text-transform: uppercase;
     }
-    .bw-quick-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
-    }
-    .bw-quick-btn {
-      display: flex; align-items: center; gap: 10px;
-      padding: 11px 13px; border-radius: 16px;
-      background: #F8FAFC; border: 1px solid #E2E8F0;
-      cursor: pointer; text-align: left; transition: all .16s ease;
-    }
-    .bw-quick-btn:hover {
-      background: #FFFFFF; border-color: var(--bw-cyan);
-      transform: translateY(-2px); box-shadow: 0 8px 18px rgba(8, 21, 46, 0.06);
-    }
-    .bw-quick-ico {
-      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-size: 1.05rem;
-      background: #E0F2FE;
-    }
-    .bw-quick-lbl { font-size: 0.84rem; font-weight: 800; color: var(--bw-navy); line-height: 1.2; }
 
-    /* การ์ดกลาง: ตัวเลขสถิติแบบรูปแรก (250+ | 120+ | 15+) */
+    /* ปุ่มเมนูลัด 4 ช่องสไตล์ Modern Bento Tile */
+    .bw-quick-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    }
+    .bw-tile-btn {
+      position: relative;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 14px 14px 14px 15px; border-radius: 20px;
+      background: #F8FAFC; border: 1.5px solid #E6EEF8;
+      cursor: pointer; text-align: left;
+      transition: all .2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bw-tile-btn:hover {
+      background: #FFFFFF;
+      border-color: var(--bw-navy);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(8, 21, 46, 0.09);
+    }
+    .bw-tile-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .bw-tile-ico {
+      width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .2s ease;
+    }
+    .bw-tile-btn:hover .bw-tile-ico { transform: scale(1.06); }
+    .bw-tile-ico.t-cyan { background: #E0F2FE; color: #0284C7; }
+    .bw-tile-ico.t-gold { background: #FEF3C7; color: #B45309; }
+    .bw-tile-ico.t-indigo { background: #E0E7FF; color: #3730A3; }
+    .bw-tile-ico.t-emerald { background: #D1FAE5; color: #047857; }
+
+    .bw-tile-text { min-width: 0; }
+    .bw-tile-title { font-size: 0.88rem; font-weight: 800; color: var(--bw-navy); line-height: 1.2; }
+    .bw-tile-sub { font-size: 0.7rem; color: #64748B; font-weight: 600; margin-top: 2px; }
+
+    .bw-tile-arrow {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      background: #FFFFFF; border: 1px solid #E2E8F0; color: #64748B;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 900;
+      transition: all .2s ease;
+    }
+    .bw-tile-btn:hover .bw-tile-arrow {
+      background: var(--bw-navy); border-color: var(--bw-navy); color: var(--bw-gold);
+      transform: translate(2px, -2px);
+    }
+
+    /* การ์ดกลาง: สถิติสด 3 ช่อง */
     .bw-bento-stats {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
       align-items: center; height: 100%;
     }
-    .bw-stat-col {
-      display: flex; flex-direction: column; gap: 4px;
-      padding: 6px 8px;
-    }
+    .bw-stat-col { display: flex; flex-direction: column; gap: 4px; padding: 6px 6px; }
     .bw-stat-col + .bw-stat-col { border-left: 1px solid #F1F5F9; padding-left: 14px; }
-    .bw-stat-ico { font-size: 1.15rem; margin-bottom: 2px; }
     .bw-stat-num {
-      font-family: 'Inter', sans-serif; font-size: 1.65rem; font-weight: 900;
+      font-family: 'Inter', sans-serif; font-size: 1.7rem; font-weight: 900;
       color: var(--bw-navy); line-height: 1.05; font-variant-numeric: tabular-nums;
     }
     .bw-stat-num.is-live { color: #DC2626; }
     .bw-stat-num.is-cyan { color: #0284C7; }
     .bw-stat-lbl { font-size: 0.74rem; color: #64748B; font-weight: 700; }
 
-    /* การ์ดขวา: Dark Accent Card (แบบมุมขวาล่างรูปแรก) */
+    /* การ์ดขวา: Dark Accent Card (Live TV) */
     .bw-bento-dark {
       background: linear-gradient(145deg, #08152E 0%, #132952 100%);
-      border: 1px solid #1E3A5F; border-radius: 24px;
+      border: 1px solid #1E3A5F; border-radius: 26px;
       padding: 20px 22px; color: #FFFFFF; cursor: pointer;
       box-shadow: 0 16px 34px rgba(8, 21, 46, 0.22);
       display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
       transition: transform .18s ease, border-color .18s ease;
-      position: relative; overflow: hidden;
     }
     .bw-bento-dark:hover { transform: translateY(-3px); border-color: var(--bw-cyan); }
     .bw-dark-top { display: flex; align-items: center; justify-content: space-between; }
@@ -328,8 +368,9 @@
       width: 34px; height: 34px; border-radius: 50%;
       background: #FFFFFF; color: var(--bw-navy);
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 1rem; font-weight: 900;
+      font-size: 1rem; font-weight: 900; transition: transform .18s ease;
     }
+    .bw-bento-dark:hover .bw-dark-arrow { background: var(--bw-gold); transform: translate(2px, -2px); }
     .bw-dark-title { font-size: 1.08rem; font-weight: 900; color: #FFFFFF; line-height: 1.25; }
     .bw-dark-sub { font-size: 0.78rem; color: #94A3B8; font-weight: 500; margin-top: 3px; }
 
@@ -371,7 +412,6 @@
       border: 1px dashed rgba(255,255,255,0.16);
     }
 
-    /* Footer */
     .bw-pub-footer {
       margin-top: 32px; padding-top: 18px; border-top: 1px solid #E2E8F0;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
@@ -381,16 +421,19 @@
     .bw-pub-footer a:hover { text-decoration: underline; }
 
     /* Responsive */
-    @media (max-width: 1024px) {
+    @media (max-width: 1120px) {
       .bw-topnav-inner { flex-wrap: wrap; }
-      .bw-pill-dock { order: 3; width: 100%; justify-content: flex-start; }
+      .bw-notch-dock { order: 3; width: 100%; border-radius: 999px; border-top: 1px solid #E2E8F0; padding: 6px; margin-top: 6px; justify-content: flex-start; }
       .bw-hero-stage { grid-template-columns: 1fr; padding: 24px; gap: 22px; }
       .bw-poster-frame { order: -1; max-height: 300px; }
       .bw-bento-row { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
       .content-area { padding: 14px 14px 56px !important; }
-      .bw-topnav { padding: 10px 14px; }
+      .bw-topnav { padding: 0 14px 10px; }
+      .bw-brand-logo { width: 44px; height: 44px; }
+      .bw-brand-name { font-size: 1rem; }
+      .bw-quick-grid { grid-template-columns: 1fr; }
       .bw-btn-apply, .bw-btn-secondary { width: 100%; justify-content: center; }
     }
   </style>
@@ -399,21 +442,24 @@
 
 <div id="toastContainer"></div>
 
-<!-- FLOATING PILL TOP NAVBAR (ใหม่) -->
+<!-- NOTCHED FLOATING TOP NAVBAR -->
 <nav class="bw-topnav">
   <div class="bw-topnav-inner">
-    <div class="bw-brand-group">
-      <a href="./hub.html" class="bw-brand-link" title="กลับไปหน้าเลือกรายการ">
+    <!-- ซ้าย: โลโก้ใหญ่ + ปุ่มกลับหน้ากลางแยกต่างหาก -->
+    <div class="bw-left-cluster">
+      <a href="./public.html" class="bw-brand-only" onclick="event.preventDefault(); navigateTo('overviewPage');">
         <img src="./logo.png" alt="BAD WEB" class="bw-brand-logo"
              onerror="if(!this.dataset.t){this.dataset.t='1';this.src='./logo.jpg';}else{this.style.display='none';}">
-        <div>
-          <div class="bw-brand-name">BAD <span>WEB</span></div>
-          <span class="bw-hub-back">← หน้ารวมรายการ</span>
-        </div>
+        <div class="bw-brand-name">BAD <span>WEB</span></div>
+      </a>
+      <a href="./hub.html" class="bw-hub-pill" title="กลับไปหน้าเลือกรายการกลาง">
+        <span class="hub-ico">←</span>
+        <span>หน้ารวมรายการ</span>
       </a>
     </div>
 
-    <div class="bw-pill-dock" id="bwTopPillNav">
+    <!-- กลาง: แถบเมนูโค้งมนแนบขอบบน -->
+    <div class="bw-notch-dock" id="bwTopPillNav">
       <button type="button" class="bw-pill-btn active" data-page="overviewPage" onclick="navigateTo('overviewPage')">ภาพรวม</button>
       <button type="button" class="bw-pill-btn" data-page="playersPage" onclick="navigateTo('playersPage')">รายชื่อนักกีฬา</button>
       <button type="button" class="bw-pill-btn" data-page="schedulePage" onclick="navigateTo('schedulePage')">ตารางแข่งขัน</button>
@@ -423,11 +469,12 @@
       <button type="button" class="bw-pill-btn" data-page="resultsPage" onclick="navigateTo('resultsPage')">สรุปผล</button>
     </div>
 
-    <div class="bw-top-actions">
+    <!-- ขวา: ปุ่มซิงค์ + ปุ่มเข้าสู่ระบบ -->
+    <div class="bw-right-cluster">
       <button type="button" class="bw-sync-dot-btn" onclick="forceSyncNow()" title="ซิงค์ข้อมูลล่าสุด">🔄</button>
       <a href="./register.html?tab=my" id="topLoginLink" class="bw-login-pill">
         <span>เข้าสู่ระบบ</span>
-        <span class="bw-login-arrow">→</span>
+        <span class="bw-login-arrow">↗</span>
       </a>
     </div>
   </div>
@@ -447,7 +494,6 @@
   </aside>
 
   <div class="main-wrapper">
-    <!-- ซ่อน Topbar เดิมไว้ (คง ID ให้สคริปต์อัปเดตได้ไม่ Error) -->
     <header class="topbar" style="display:none;">
       <div id="topbarTitle">ภาพรวมรายการ</div>
       <div id="topbarTournamentName">BAD WEB Tournament</div>
@@ -456,11 +502,11 @@
 
     <main class="content-area">
 
-      <!-- 1. ภาพรวมรายการ (Editorial Split Hero + Bento Bottom Strip) -->
+      <!-- 1. ภาพรวมรายการ -->
       <section id="overviewPage" class="page-section active">
         <div class="bw-home-wrap">
 
-          <!-- 1) SPLIT HERO -->
+          <!-- SPLIT HERO -->
           <div class="bw-hero-stage">
             <div class="bw-hero-left">
               <span class="bw-eyebrow"><span class="dot"></span> OFFICIAL BADMINTON TOURNAMENT</span>
@@ -488,47 +534,82 @@
             </div>
           </div>
 
-          <!-- 2) BENTO BOTTOM STRIP (3 การ์ดสไตล์รูปตัวอย่างแรก) -->
+          <!-- BENTO BOTTOM STRIP -->
           <div class="bw-bento-row">
-            <!-- ซ้าย: ทางลัดข้อมูลสำคัญ -->
+            <!-- ซ้าย: ปุ่มเมนูลัดทันสมัย 4 ช่อง -->
             <div class="bw-bento-card">
-              <div class="bw-bento-head">เมนูลัดการแข่งขัน</div>
+              <div class="bw-bento-head">
+                <span>เมนูลัดการแข่งขัน</span>
+                <span style="color:#0284C7;">QUICK ACCESS</span>
+              </div>
               <div class="bw-quick-grid">
-                <button type="button" class="bw-quick-btn" onclick="navigateTo('playersPage')">
-                  <span class="bw-quick-ico">👥</span>
-                  <span class="bw-quick-lbl">รายชื่อนักกีฬา</span>
+                <button type="button" class="bw-tile-btn" onclick="navigateTo('playersPage')">
+                  <div class="bw-tile-left">
+                    <span class="bw-tile-ico t-cyan">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </span>
+                    <div class="bw-tile-text">
+                      <div class="bw-tile-title">รายชื่อนักกีฬา</div>
+                      <div class="bw-tile-sub">เช็กชื่อ & สถานะ</div>
+                    </div>
+                  </div>
+                  <span class="bw-tile-arrow">↗</span>
                 </button>
-                <button type="button" class="bw-quick-btn" onclick="navigateTo('schedulePage')">
-                  <span class="bw-quick-ico" style="background:#FEF9C3;">📅</span>
-                  <span class="bw-quick-lbl">ตารางแข่งขัน</span>
+
+                <button type="button" class="bw-tile-btn" onclick="navigateTo('schedulePage')">
+                  <div class="bw-tile-left">
+                    <span class="bw-tile-ico t-gold">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </span>
+                    <div class="bw-tile-text">
+                      <div class="bw-tile-title">ตารางแข่งขัน</div>
+                      <div class="bw-tile-sub">คิว สนาม & เวลา</div>
+                    </div>
+                  </div>
+                  <span class="bw-tile-arrow">↗</span>
                 </button>
-                <button type="button" class="bw-quick-btn" onclick="navigateTo('standingsPage')">
-                  <span class="bw-quick-ico" style="background:#E0E7FF;">📈</span>
-                  <span class="bw-quick-lbl">ตารางคะแนน</span>
+
+                <button type="button" class="bw-tile-btn" onclick="navigateTo('standingsPage')">
+                  <div class="bw-tile-left">
+                    <span class="bw-tile-ico t-indigo">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </span>
+                    <div class="bw-tile-text">
+                      <div class="bw-tile-title">ตารางคะแนน</div>
+                      <div class="bw-tile-sub">อันดับแบ่งกลุ่ม</div>
+                    </div>
+                  </div>
+                  <span class="bw-tile-arrow">↗</span>
                 </button>
-                <button type="button" class="bw-quick-btn" onclick="navigateTo('bracketPage')">
-                  <span class="bw-quick-ico" style="background:#D1FAE5;">🗂️</span>
-                  <span class="bw-quick-lbl">สายการแข่งขัน</span>
+
+                <button type="button" class="bw-tile-btn" onclick="navigateTo('bracketPage')">
+                  <div class="bw-tile-left">
+                    <span class="bw-tile-ico t-emerald">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h5v4H4z"/><path d="M4 14h5v4H4z"/><path d="M15 10h5v4h-5z"/><path d="M9 8h3v8H9"/><path d="M12 12h3"/></svg>
+                    </span>
+                    <div class="bw-tile-text">
+                      <div class="bw-tile-title">สายการแข่งขัน</div>
+                      <div class="bw-tile-sub">แผนผังน็อกเอาต์</div>
+                    </div>
+                  </div>
+                  <span class="bw-tile-arrow">↗</span>
                 </button>
               </div>
             </div>
 
             <!-- กลาง: สถิติสด 3 ช่อง -->
             <div class="bw-bento-card">
-              <div class="bw-bento-head">ภาพรวมรายการสด</div>
+              <div class="bw-bento-head"><span>ภาพรวมรายการสด</span></div>
               <div class="bw-bento-stats">
                 <div class="bw-stat-col">
-                  <div class="bw-stat-ico">🏸</div>
                   <div class="bw-stat-num" id="pubStatTeams">0</div>
                   <div class="bw-stat-lbl">ทีมที่สมัคร</div>
                 </div>
                 <div class="bw-stat-col">
-                  <div class="bw-stat-ico">🏷️</div>
                   <div class="bw-stat-num is-cyan" id="pubStatCats">0</div>
                   <div class="bw-stat-lbl">ประเภทแข่ง</div>
                 </div>
                 <div class="bw-stat-col">
-                  <div class="bw-stat-ico">🔴</div>
                   <div class="bw-stat-num is-live" id="pubStatLive">0</div>
                   <div class="bw-stat-lbl">กำลังแข่งสด</div>
                 </div>
@@ -548,7 +629,7 @@
             </div>
           </div>
 
-          <!-- 3) โซนจอคะแนนสด -->
+          <!-- โซนจอคะแนนสด -->
           <div class="bw-live-section">
             <div class="bw-live-head">
               <div class="bw-live-title">
