@@ -11,103 +11,145 @@
   <link rel="icon" type="image/png" href="./logo.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style id="bwAdminModernStyle">
-    :root {
-      --bw-navy: #08152E;
-      --bw-navy-2: #132952;
-      --bw-cyan: #00D1FF;
-      --bw-gold: #FACC15;
-      --bw-line: rgba(0, 209, 255, 0.22);
-    }
+  :root {
+    --bw-navy: #08152E;
+    --bw-navy-2: #132952;
+    --bw-cyan: #00D1FF;
+    --bw-gold: #FACC15;
+    --bw-line: rgba(0, 209, 255, 0.22);
+  }
 
-    /* Sidebar: ปุ่มและเส้นให้คมขึ้น */
-    .sidebar {
-      background: linear-gradient(180deg, #08152E 0%, #0B1B3A 100%) !important;
-      border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-    }
-    .sidebar .nav-item,
-    .sidebar .footer-link {
-      border-radius: 12px !important;
-      transition: all .16s ease !important;
-    }
-    .sidebar .nav-item.active,
-    .sidebar .nav-item:hover {
-      border-left: 3px solid var(--bw-cyan) !important;
-      box-shadow: inset 0 0 0 1px rgba(0, 209, 255, 0.18) !important;
-    }
+  /* Sidebar: กรมท่า + โลโก้ + เส้นขอบ Cyan/Gold */
+  .sidebar {
+    background: linear-gradient(180deg, #08152E 0%, #0B1B3A 100%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  .sidebar .nav-item,
+  .sidebar .footer-link {
+    border-radius: 12px !important;
+    transition: all .16s ease !important;
+  }
+  .sidebar .nav-item.active,
+  .sidebar .nav-item:hover {
+    border-left: 3px solid var(--bw-cyan) !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 209, 255, 0.18) !important;
+  }
 
-    /* Topbar: จัด 3 ปุ่มกลางให้เป็นระเบียบแบบหน้าสาธารณะ */
-    header.topbar {
-      position: relative;
-      background: rgba(255, 255, 255, 0.96) !important;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid #E2E8F0 !important;
-      box-shadow: 0 8px 24px rgba(8, 21, 46, 0.05) !important;
-    }
-    header.topbar::after {
-      content: "";
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--bw-navy), var(--bw-cyan), var(--bw-gold));
-    }
-    header.topbar .btn,
-    header.topbar select,
-    header.topbar a {
-      border-radius: 999px !important;
-      border: 1px solid #CBD5E1 !important;
-      font-weight: 700 !important;
-      white-space: nowrap !important;
-    }
+  /* Topbar: ถอดแถบเส้นหนาเดิม แล้วจัดเป็น Floating Dock สไตล์หน้าสาธารณะ */
+  header.topbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 60 !important;
+    background: linear-gradient(180deg, rgba(244, 247, 252, 0.96) 65%, rgba(244, 247, 252, 0) 100%) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    padding: 0 18px 12px !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    flex-wrap: wrap !important;
+  }
+  header.topbar::after {
+    display: none !important;
+  }
 
-    /* ปุ่มและเส้นในหน้า Dashboard / การ์ด */
-    .card, .kpi-card, .bento-card {
-      border-radius: 22px !important;
-      border: 1px solid #E2E8F0 !important;
-      box-shadow: 0 12px 28px rgba(8, 21, 46, 0.05) !important;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, #08152E 0%, #163168 100%) !important;
-      color: var(--bw-gold) !important;
-      border: 1px solid rgba(0, 209, 255, 0.35) !important;
-      border-radius: 12px !important;
-    }
-    .tl-progress-track, .progress-track {
-      height: 9px !important;
-      border-radius: 999px !important;
-      background: #E2E8F0 !important;
-      overflow: hidden !important;
-    }
-    .tl-progress-fill, .progress-fill {
-      border-radius: 999px !important;
-      background: linear-gradient(90deg, var(--bw-cyan) 0%, #10B981 100%) !important;
-    }
+  /* ฝั่งซ้าย: เมนู + ชื่อหน้า */
+  header.topbar > div:first-child {
+    padding-top: 10px !important;
+  }
 
-    /* แก้ปุ่มซ้อน/ทับกันในโซนคะแนนสด */
-    .lux-live-head,
-    .bw-live-head,
-    [id*="live"] .card-head,
-    [id*="live"] .bento-card-header {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      flex-wrap: wrap !important;
-      gap: 10px !important;
-      position: relative !important;
-      z-index: 2 !important;
-    }
-    .lux-live-head > div:last-child,
-    .bw-live-head > div:last-child {
-      display: flex !important;
-      align-items: center !important;
-      flex-wrap: wrap !important;
-      gap: 8px !important;
-      position: static !important;
-    }
-    .bw-admin-zero-hide {
-      display: none !important;
-    }
-  </style>
+  /* กลุ่มกลาง/ขวา: ทำเป็น Dock โค้งมนห้อยลงมาเหมือนหน้าสาธารณะ */
+  header.topbar > div:last-child {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    max-width: 100% !important;
+    padding: 10px 14px 12px !important;
+    border-radius: 0 0 26px 26px !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-top: none !important;
+    box-shadow: 0 12px 28px rgba(8, 21, 46, 0.08) !important;
+  }
+  header.topbar > div:last-child::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  header.topbar .btn,
+  header.topbar select,
+  header.topbar a,
+  header.topbar .sync-badge {
+    border-radius: 999px !important;
+    border: 1px solid #E2E8F0 !important;
+    background: #F8FAFC !important;
+    color: var(--bw-navy) !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    padding: 7px 13px !important;
+    font-size: 0.8rem !important;
+    box-shadow: none !important;
+  }
+  header.topbar .btn:hover,
+  header.topbar a:hover {
+    border-color: var(--bw-cyan) !important;
+    background: #F0F9FF !important;
+  }
+
+  /* ปุ่มและเส้นในหน้า Dashboard / การ์ด */
+  .card, .kpi-card, .bento-card {
+    border-radius: 22px !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 12px 28px rgba(8, 21, 46, 0.05) !important;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #08152E 0%, #163168 100%) !important;
+    color: var(--bw-gold) !important;
+    border: 1px solid rgba(0, 209, 255, 0.35) !important;
+    border-radius: 12px !important;
+  }
+  .tl-progress-track, .progress-track {
+    height: 9px !important;
+    border-radius: 999px !important;
+    background: #E2E8F0 !important;
+    overflow: hidden !important;
+  }
+  .tl-progress-fill, .progress-fill {
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, var(--bw-cyan) 0%, #10B981 100%) !important;
+  }
+
+  /* แก้ปุ่มซ้อน/ทับกันในโซนคะแนนสด */
+  .lux-live-head,
+  .bw-live-head,
+  [id*="live"] .card-head,
+  [id*="live"] .bento-card-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    position: relative !important;
+    z-index: 2 !important;
+  }
+  .lux-live-head > div:last-child,
+  .bw-live-head > div:last-child {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    position: static !important;
+  }
+  .bw-admin-zero-hide {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
 
