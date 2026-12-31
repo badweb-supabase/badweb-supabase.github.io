@@ -8,196 +8,106 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
-<link rel="icon" type="image/png" href="./logo.png">
+  <link rel="icon" type="image/png" href="./logo.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style id="bwAdminModernStyle">
-  :root {
-    --bw-navy: #08152E;
-    --bw-navy-2: #132952;
-    --bw-cyan: #00D1FF;
-    --bw-gold: #FACC15;
-    --bw-line: rgba(0, 209, 255, 0.22);
-  }
+  <style id="bwAdminModernStyle">
+    :root {
+      --bw-navy: #08152E;
+      --bw-navy-2: #132952;
+      --bw-cyan: #00D1FF;
+      --bw-gold: #FACC15;
+      --bw-line: rgba(0, 209, 255, 0.22);
+    }
 
-  /* Sidebar: ปุ่มและเส้นให้คมขึ้น */
-  .sidebar {
-    background: linear-gradient(180deg, #08152E 0%, #0B1B3A 100%) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-  }
-  .sidebar .nav-item,
-  .sidebar .footer-link {
-    border-radius: 12px !important;
-    transition: all .16s ease !important;
-  }
-  .sidebar .nav-item.active,
-  .sidebar .nav-item:hover {
-    border-left: 3px solid var(--bw-cyan) !important;
-    box-shadow: inset 0 0 0 1px rgba(0, 209, 255, 0.18) !important;
-  }
+    /* Sidebar: ปุ่มและเส้นให้คมขึ้น */
+    .sidebar {
+      background: linear-gradient(180deg, #08152E 0%, #0B1B3A 100%) !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    .sidebar .nav-item,
+    .sidebar .footer-link {
+      border-radius: 12px !important;
+      transition: all .16s ease !important;
+    }
+    .sidebar .nav-item.active,
+    .sidebar .nav-item:hover {
+      border-left: 3px solid var(--bw-cyan) !important;
+      box-shadow: inset 0 0 0 1px rgba(0, 209, 255, 0.18) !important;
+    }
 
-  /* Topbar: จัด 3 ปุ่มกลางให้เป็นระเบียบแบบหน้าสาธารณะ */
-  header.topbar {
-    background: rgba(255, 255, 255, 0.96) !important;
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid #E2E8F0 !important;
-    box-shadow: 0 8px 24px rgba(8, 21, 46, 0.05) !important;
-  }
-  header.topbar::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--bw-navy), var(--bw-cyan), var(--bw-gold));
-  }
-  header.topbar .btn,
-  header.topbar select,
-  header.topbar a {
-    border-radius: 999px !important;
-    border: 1px solid #CBD5E1 !important;
-    font-weight: 700 !important;
-    white-space: nowrap !important;
-  }
+    /* Topbar: จัด 3 ปุ่มกลางให้เป็นระเบียบแบบหน้าสาธารณะ */
+    header.topbar {
+      position: relative;
+      background: rgba(255, 255, 255, 0.96) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #E2E8F0 !important;
+      box-shadow: 0 8px 24px rgba(8, 21, 46, 0.05) !important;
+    }
+    header.topbar::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--bw-navy), var(--bw-cyan), var(--bw-gold));
+    }
+    header.topbar .btn,
+    header.topbar select,
+    header.topbar a {
+      border-radius: 999px !important;
+      border: 1px solid #CBD5E1 !important;
+      font-weight: 700 !important;
+      white-space: nowrap !important;
+    }
 
-  /* ปุ่มและเส้นในหน้า Dashboard / การ์ด */
-  .card, .kpi-card, .bento-card {
-    border-radius: 22px !important;
-    border: 1px solid #E2E8F0 !important;
-    box-shadow: 0 12px 28px rgba(8, 21, 46, 0.05) !important;
-  }
-  .btn-primary {
-    background: linear-gradient(135deg, #08152E 0%, #163168 100%) !important;
-    color: var(--bw-gold) !important;
-    border: 1px solid rgba(0, 209, 255, 0.35) !important;
-    border-radius: 12px !important;
-  }
-  .tl-progress-track, .progress-track {
-    height: 9px !important;
-    border-radius: 999px !important;
-    background: #E2E8F0 !important;
-    overflow: hidden !important;
-  }
-  .tl-progress-fill, .progress-fill {
-    border-radius: 999px !important;
-    background: linear-gradient(90deg, var(--bw-cyan) 0%, #10B981 100%) !important;
-  }
+    /* ปุ่มและเส้นในหน้า Dashboard / การ์ด */
+    .card, .kpi-card, .bento-card {
+      border-radius: 22px !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 12px 28px rgba(8, 21, 46, 0.05) !important;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #08152E 0%, #163168 100%) !important;
+      color: var(--bw-gold) !important;
+      border: 1px solid rgba(0, 209, 255, 0.35) !important;
+      border-radius: 12px !important;
+    }
+    .tl-progress-track, .progress-track {
+      height: 9px !important;
+      border-radius: 999px !important;
+      background: #E2E8F0 !important;
+      overflow: hidden !important;
+    }
+    .tl-progress-fill, .progress-fill {
+      border-radius: 999px !important;
+      background: linear-gradient(90deg, var(--bw-cyan) 0%, #10B981 100%) !important;
+    }
 
-  /* แก้ปุ่มซ้อน/ทับกันในโซนคะแนนสด */
-  .lux-live-head,
-  .bw-live-head,
-  [id*="live"] .card-head,
-  [id*="live"] .bento-card-header {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    flex-wrap: wrap !important;
-    gap: 10px !important;
-    position: relative !important;
-    z-index: 2 !important;
-  }
-  .lux-live-head > div:last-child,
-  .bw-live-head > div:last-child {
-    display: flex !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-    position: static !important;
-  }
-  .bw-admin-zero-hide {
-    display: none !important;
-  }
-</style>
-<style id="bwAdminModernStyle">
-  :root {
-    --bw-navy: #08152E;
-    --bw-navy-2: #132952;
-    --bw-cyan: #00D1FF;
-    --bw-gold: #FACC15;
-    --bw-line: rgba(0, 209, 255, 0.22);
-  }
-
-  .sidebar {
-    background: linear-gradient(180deg, #08152E 0%, #0B1B3A 100%) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-  }
-  .sidebar .nav-item,
-  .sidebar .footer-link {
-    border-radius: 12px !important;
-    transition: all .16s ease !important;
-  }
-  .sidebar .nav-item.active,
-  .sidebar .nav-item:hover {
-    border-left: 3px solid var(--bw-cyan) !important;
-    box-shadow: inset 0 0 0 1px rgba(0, 209, 255, 0.18) !important;
-  }
-
-  header.topbar {
-    background: rgba(255, 255, 255, 0.96) !important;
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid #E2E8F0 !important;
-    box-shadow: 0 8px 24px rgba(8, 21, 46, 0.05) !important;
-  }
-  header.topbar::after {
-    content: "";
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    height: 2px;
-    background: linear-gradient(90deg, var(--bw-navy), var(--bw-cyan), var(--bw-gold));
-  }
-  header.topbar .btn,
-  header.topbar select,
-  header.topbar a {
-    border-radius: 999px !important;
-    border: 1px solid #CBD5E1 !important;
-    font-weight: 700 !important;
-    white-space: nowrap !important;
-  }
-
-  .card, .kpi-card, .bento-card {
-    border-radius: 22px !important;
-    border: 1px solid #E2E8F0 !important;
-    box-shadow: 0 12px 28px rgba(8, 21, 46, 0.05) !important;
-  }
-  .btn-primary {
-    background: linear-gradient(135deg, #08152E 0%, #163168 100%) !important;
-    color: var(--bw-gold) !important;
-    border: 1px solid rgba(0, 209, 255, 0.35) !important;
-    border-radius: 12px !important;
-  }
-  .tl-progress-track, .progress-track {
-    height: 9px !important;
-    border-radius: 999px !important;
-    background: #E2E8F0 !important;
-    overflow: hidden !important;
-  }
-  .tl-progress-fill, .progress-fill {
-    border-radius: 999px !important;
-    background: linear-gradient(90deg, var(--bw-cyan) 0%, #10B981 100%) !important;
-  }
-
-  .lux-live-head,
-  .bw-live-head,
-  [id*="live"] .card-head,
-  [id*="live"] .bento-card-header {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    flex-wrap: wrap !important;
-    gap: 10px !important;
-    position: relative !important;
-    z-index: 2 !important;
-  }
-  .lux-live-head > div:last-child,
-  .bw-live-head > div:last-child {
-    display: flex !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-    position: static !important;
-  }
-  .bw-admin-zero-hide {
-    display: none !important;
-  }
-</style>
+    /* แก้ปุ่มซ้อน/ทับกันในโซนคะแนนสด */
+    .lux-live-head,
+    .bw-live-head,
+    [id*="live"] .card-head,
+    [id*="live"] .bento-card-header {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+      position: relative !important;
+      z-index: 2 !important;
+    }
+    .lux-live-head > div:last-child,
+    .bw-live-head > div:last-child {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      position: static !important;
+    }
+    .bw-admin-zero-hide {
+      display: none !important;
+    }
+  </style>
 </head>
 <body>
 
@@ -207,12 +117,8 @@
 <div id="loginGateway">
   <div class="login-box">
     <div class="login-logo">
-      <svg viewBox="0 0 64 64" fill="none">
-        <rect width="64" height="64" rx="16" fill="#0f172a"/>
-        <path d="M21 43L44 18L50 24L27 48L21 43Z" fill="#fbbf24"/>
-        <circle cx="22" cy="46" r="7" fill="#10b981"/>
-        <path d="M22 42V50M18 46H26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-      </svg>
+      <img src="./logo.png" alt="BAD WEB" style="width:64px;height:64px;object-fit:contain;border-radius:16px;background:#08152E;border:2px solid rgba(0,209,255,0.55);padding:4px;margin:0 auto;display:block;"
+           onerror="this.style.display='none'">
       <h2 style="margin-top:8px; font-size:1.3rem; color:#0b1120; font-weight:800;">BAD WEB Tournament Pro</h2>
       <p style="font-size:0.82rem; color:#64748b;">ระบบจัดการแข่งขันแบดมินตันและคะแนนสดมาตรฐานสากล</p>
       <div id="loginConnStatus" class="conn-pill">⏳ กำลังเชื่อมต่อ Supabase...</div>
@@ -257,12 +163,8 @@
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
       <button type="button" class="close-sidebar-btn" onclick="toggleSidebar()">✕</button>
-      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
-        <rect width="64" height="64" rx="14" fill="rgba(251,191,36,0.14)"/>
-        <path d="M21 43L44 18L50 24L27 48L21 43Z" fill="#fbbf24"/>
-        <circle cx="22" cy="46" r="7" fill="#10b981"/>
-        <path d="M22 42V50M18 46H26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-      </svg>
+      <img src="./logo.png" alt="BAD WEB" class="bw-side-logo-img" style="width:52px;height:52px;object-fit:contain;border-radius:14px;background:#08152E;border:1.5px solid rgba(0,209,255,0.55);padding:4px;margin:0 auto 8px;display:block;"
+           onerror="this.style.display='none'">
       <div class="sidebar-brand-title">BAD WEB PRO</div>
       <div class="sidebar-brand-sub">Tournament Management System</div>
     </div>
@@ -271,7 +173,7 @@
 
     <div class="sidebar-footer">
       <a href="./admin-athletes.html" class="footer-link" data-role="manager-only" style="text-decoration:none; display:block; margin-bottom:8px; background:rgba(251,191,36,0.16); border:1px solid rgba(251,191,36,0.45); color:#fbbf24; font-weight:800; text-align:center;">🛠️ จัดการโปรไฟล์นักกีฬา</a>
-<a href="./admin-coupons.html" class="footer-link" style="text-decoration:none; display:block; margin-bottom:8px; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-weight:800; text-align:center;">🎟️ คูปองลูกแบดออนไลน์</a>
+      <a href="./admin-coupons.html" class="footer-link" style="text-decoration:none; display:block; margin-bottom:8px; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-weight:800; text-align:center;">🎟️ คูปองลูกแบดออนไลน์</a>
       <div class="footer-link" onclick="navigateTo('accountPage')">🔑 บัญชีส่วนตัว / เปลี่ยนรหัสผ่าน</div>
       <div class="footer-link" style="color:#f87171; font-weight:700;" onclick="logout()">🚪 ออกจากระบบ</div>
       <div class="profile-box">
@@ -571,7 +473,8 @@
           </div>
         </div>
       </section>
-<section id="playersPage" class="page-section">
+
+      <section id="playersPage" class="page-section">
         <div class="page-header">
           <div>
             <div class="page-title">👥 จัดการรายชื่อนักกีฬาและทีม</div>
@@ -683,7 +586,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 
         <div id="groupBuilderCard" class="gd-root"></div>
 
-        <!-- เก็บ ID เดิมแบบซ่อนไว้เพื่อไม่ให้สคริปต์ส่วนอื่นของระบบเกิด error (ไม่แสดงบนหน้าจอ) -->
         <div style="display:none;" aria-hidden="true">
           <select id="drawFormatSelect"><option value="GROUP_KNOCKOUT" selected>GROUP_KNOCKOUT</option></select>
           <select id="drawCourtCountSelect"><option value="4" selected>4</option></select>
@@ -1092,7 +994,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 
 <!-- ==================== MODALS ==================== -->
 
-<!-- Protected Umpire Modals (คงรูปแบบเดิม 100%) -->
 <div class="modal-backdrop" id="endMatchConfirmModal">
   <div class="modal-card" style="background:#0f172a; color:#f8fafc; border:1px solid #334155;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:12px; margin-bottom:14px;">
@@ -1147,7 +1048,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- User Modal -->
 <div class="modal-backdrop" id="userModal">
   <div class="modal-card">
     <h3 id="userModalTitle" style="margin-bottom:14px;">เพิ่มผู้ใช้งาน</h3>
@@ -1178,7 +1078,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Player Modal (ไม่มีระบบมือวาง) -->
 <div class="modal-backdrop" id="playerModal">
   <div class="modal-card" style="max-width:560px;">
     <h3 id="playerModalTitle" style="margin-bottom:14px;">ลงทะเบียนนักกีฬา / คู่แข่งขัน</h3>
@@ -1251,7 +1150,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Edit Category Modal -->
 <div class="modal-backdrop" id="editCategoryModal">
   <div class="modal-card" style="max-width:480px;">
     <h3 style="margin-bottom:14px;">✏️ แก้ไขประเภทการแข่งขัน</h3>
@@ -1295,7 +1193,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Protest Modal -->
 <div class="modal-backdrop" id="protestModal">
   <div class="modal-card">
     <h3 id="protestModalTitle" style="margin-bottom:14px;">⚠️ ยื่นบันทึกการประท้วง</h3>
@@ -1321,7 +1218,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Resolve Protest Modal -->
 <div class="modal-backdrop" id="resolveProtestModal">
   <div class="modal-card" style="max-width:460px;">
     <h3 style="margin-bottom:12px;">⚖️ บันทึกคำวินิจฉัยการประท้วง</h3>
@@ -1345,7 +1241,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Match Modal -->
 <div class="modal-backdrop" id="matchModal">
   <div class="modal-card">
     <h3 id="matchModalTitle" style="margin-bottom:14px;">📅 สร้าง / แก้ไขคู่แข่งขัน</h3>
@@ -1369,7 +1264,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- VS Poster Modal -->
 <div id="matchPosterModal" class="vs-modal-overlay" onclick="if(event.target===this) closeMatchPosterModal()">
   <div class="vs-poster-card">
     <button type="button" class="vs-close-btn" onclick="closeMatchPosterModal()">✕</button>
@@ -1377,7 +1271,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Schedule & Court Management Modals -->
 <div class="modal-backdrop" id="smConfigModal">
   <div class="modal-card sm-modal-wide">
     <div class="sm-modal-head">
@@ -1428,7 +1321,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Team Standings History Modal -->
 <div class="modal-backdrop" id="stTeamHistoryModal" onclick="if(event.target===this) closeModal('stTeamHistoryModal')">
   <div class="modal-card sm-modal-wide">
     <div class="sm-modal-head">
@@ -1445,7 +1337,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   </div>
 </div>
 
-<!-- Admin Direct Score Edit Modal -->
 <div class="modal-backdrop" id="adminScoreEditModal" onclick="if(event.target===this) closeModal('adminScoreEditModal')">
   <div class="modal-card" style="max-width:520px;">
     <div class="sm-modal-head">
@@ -1469,42 +1360,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 <script src="./umpire-console-skin.js"></script>
 <script src="./court-console-skin.js"></script>
 <script src="./bracket-category-switcher.js?v=1"></script>
-<script id="bwAdminModernScript">
-  (function() {
-    function patchAdminLiveCards_() {
-      const players = (typeof DB !== 'undefined' && Array.isArray(DB.players)) ? DB.players : [];
-      document.querySelectorAll('.lux-live-card, .bw-live-card, .live-match-card').forEach(card => {
-        // ใส่ชื่อทีม/สโมสรเสริมหากจับคู่กับรายชื่อนักกีฬาได้
-        card.querySelectorAll('.lux-live-team, .bw-live-team, .team-name').forEach(el => {
-          const txt = (el.textContent || '').trim();
-          if (!txt || el.dataset.clubPatched) return;
-          const p1 = txt.split('/')[0].trim();
-          const hit = players.find(p =>
-            (p.teamName && p.teamName === txt) ||
-            (p.player1 && p1 && String(p.player1).trim() === p1)
-          );
-          const club = hit && (hit.club || hit.clubName || hit.org);
-          if (club && txt.indexOf(club) === -1) {
-            el.dataset.clubPatched = '1';
-            el.innerHTML = `<div style="font-weight:900;">${club}</div><div style="font-size:0.78rem;opacity:.82;">${txt}</div>`;
-          }
-        });
-
-        // ซ่อนตัวเลข 0-0 / เซต 0-0 ที่ยังไม่เริ่มแข่ง
-        const txtAll = (card.textContent || '').replace(/\s+/g, ' ');
-        if (/\b0\s*-\s*0\b/.test(txtAll) && !/LIVE|กำลังแข่ง/i.test(txtAll)) {
-          card.querySelectorAll('.sets-zero, .score-zero').forEach(n => n.classList.add('bw-admin-zero-hide'));
-        }
-      });
-    }
-
-    const obs = new MutationObserver(patchAdminLiveCards_);
-    window.addEventListener('DOMContentLoaded', () => {
-      patchAdminLiveCards_();
-      obs.observe(document.body, { childList: true, subtree: true });
-    });
-  })();
-</script>
 <script id="bwAdminModernScript">
   (function() {
     function injectAdminSidebarLogo_() {
