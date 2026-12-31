@@ -7078,7 +7078,7 @@ function renderLiveScoreboard() {
   });
 
   if (!flt.length) {
-    ct.innerHTML = '<div class="card" style="text-align:center; padding:32px; color:#64748b;">🏸 ยังไม่มีคู่ที่กำลังแข่งขัน (Live) ในขณะนี้</div>';
+    ct.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; padding:32px; color:#64748b;">🏸 ยังไม่มีคู่ที่กำลังแข่งขัน (Live) ในขณะนี้</div>';
     return;
   }
 
@@ -7086,23 +7086,52 @@ function renderLiveScoreboard() {
     const st = safeParseState(m.liveJson), isD = isDoubleCategory(m.category);
     const tA = getTeamDetailsFromPlayers(m.teamA, m.avatarA1, m.avatarA2, m.category);
     const tB = getTeamDetailsFromPlayers(m.teamB, m.avatarB1, m.avatarB2, m.category);
-    const aA = (isD && tA.p2)
-      ? '<div style="display:flex; justify-content:center; gap:8px; margin-bottom:8px;"><img class="avatar-sm" style="width:82px; height:82px; border:3px solid #38bdf8;" src="' + tA.av1 + '"><img class="avatar-sm" style="width:82px; height:82px; border:3px solid #38bdf8;" src="' + tA.av2 + '"></div>'
-      : '<div style="margin-bottom:8px;"><img class="avatar-sm" style="width:94px; height:94px; border:3px solid #38bdf8;" src="' + tA.av1 + '"></div>';
-    const aB = (isD && tB.p2)
-      ? '<div style="display:flex; justify-content:center; gap:8px; margin-bottom:8px;"><img class="avatar-sm" style="width:82px; height:82px; border:3px solid #fbbf24;" src="' + tB.av1 + '"><img class="avatar-sm" style="width:82px; height:82px; border:3px solid #fbbf24;" src="' + tB.av2 + '"></div>'
-      : '<div style="margin-bottom:8px;"><img class="avatar-sm" style="width:94px; height:94px; border:3px solid #fbbf24;" src="' + tB.av1 + '"></div>';
+    const clubA = (tA && tA.club && tA.club !== 'อิสระ' && tA.club !== '-') ? tA.club : '';
+    const clubB = (tB && tB.club && tB.club !== 'อิสระ' && tB.club !== '-') ? tB.club : '';
 
-    return '<div class="card live-match-card" style="background:' + liveScoreBgColor + '; color:#fff; border:2px solid rgba(255,255,255,0.16);">' +
-      '<div style="display:flex; justify-content:space-between; margin-bottom:10px; color:#cbd5e1; font-size:0.88rem;"><span><b>' + esc(m.court) + '</b> • ' + esc(m.category) + ' • ' + esc(m.round) + '</span><span style="color:#34d399; font-weight:800;">● ' + esc(getThaiMatchStatusLabel_(m.status)) + '</span></div>' +
-      '<div style="display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:14px; text-align:center;">' +
-        '<div style="padding:12px; border-radius:16px; border:2px solid ' + (st.serverSide === 'A' ? '#10b981' : 'transparent') + ';">' + aA + '<div style="font-weight:700; font-size:1.2rem;">' + esc(stripSeedBadge_(m.teamA)) + '</div><div class="live-score-num tabular-nums" style="font-size:4rem; font-weight:900; color:#38bdf8; line-height:1.1; margin:6px 0;">' + st.scoreA + '</div><div style="font-size:0.82rem; color:#34d399; min-height:20px;">' + (st.serverSide === 'A' ? '🏸 เสิร์ฟ (' + (st.scoreA % 2 === 0 ? 'ขวา' : 'ซ้าย') + ')' : '') + '</div></div>' +
-        '<div><div style="font-size:0.82rem; color:#94a3b8;">SETS</div><div class="live-sets-num tabular-nums" style="font-size:2.3rem; font-weight:900; color:#fbbf24;">' + st.setsA + ' - ' + st.setsB + '</div><div style="font-size:0.86rem; color:#cbd5e1; margin-top:6px;">' + esc(m.scoreSummary || '0-0') + '</div></div>' +
-        '<div style="padding:12px; border-radius:16px; border:2px solid ' + (st.serverSide === 'B' ? '#10b981' : 'transparent') + ';">' + aB + '<div style="font-weight:700; font-size:1.2rem;">' + esc(stripSeedBadge_(m.teamB)) + '</div><div class="live-score-num tabular-nums" style="font-size:4rem; font-weight:900; color:#fbbf24; line-height:1.1; margin:6px 0;">' + st.scoreB + '</div><div style="font-size:0.82rem; color:#34d399; min-height:20px;">' + (st.serverSide === 'B' ? '🏸 เสิร์ฟ (' + (st.scoreB % 2 === 0 ? 'ขวา' : 'ซ้าย') + ')' : '') + '</div></div>' +
+    const aA = (isD && tA.p2)
+      ? '<div style="display:flex; justify-content:center; gap:6px; margin-bottom:8px;"><img class="avatar-sm" style="width:62px; height:62px; border:2.5px solid #00D1FF;" src="' + tA.av1 + '"><img class="avatar-sm" style="width:62px; height:62px; border:2.5px solid #00D1FF;" src="' + tA.av2 + '"></div>'
+      : '<div style="margin-bottom:8px;"><img class="avatar-sm" style="width:72px; height:72px; border:2.5px solid #00D1FF;" src="' + tA.av1 + '"></div>';
+    const aB = (isD && tB.p2)
+      ? '<div style="display:flex; justify-content:center; gap:6px; margin-bottom:8px;"><img class="avatar-sm" style="width:62px; height:62px; border:2.5px solid #FACC15;" src="' + tB.av1 + '"><img class="avatar-sm" style="width:62px; height:62px; border:2.5px solid #FACC15;" src="' + tB.av2 + '"></div>'
+      : '<div style="margin-bottom:8px;"><img class="avatar-sm" style="width:72px; height:72px; border:2.5px solid #FACC15;" src="' + tB.av1 + '"></div>';
+
+    const srvA = st.serverSide === 'A';
+    const srvB = st.serverSide === 'B';
+    const sideStyleA = 'padding:14px 10px; border-radius:16px; border:1.5px solid ' + (srvA ? 'rgba(16,185,129,0.75)' : 'rgba(255,255,255,0.08)') + '; background:' + (srvA ? 'radial-gradient(circle at top, rgba(16,185,129,0.18), rgba(255,255,255,0.02) 72%)' : 'rgba(255,255,255,0.02)') + ';';
+    const sideStyleB = 'padding:14px 10px; border-radius:16px; border:1.5px solid ' + (srvB ? 'rgba(16,185,129,0.75)' : 'rgba(255,255,255,0.08)') + '; background:' + (srvB ? 'radial-gradient(circle at top, rgba(16,185,129,0.18), rgba(255,255,255,0.02) 72%)' : 'rgba(255,255,255,0.02)') + ';';
+
+    const cleanSummary = String(m.scoreSummary || '').trim();
+    const showSummary = cleanSummary && cleanSummary !== '0-0';
+
+    return '<div class="card live-match-card" style="background:linear-gradient(160deg, ' + liveScoreBgColor + ' 0%, #0D1F44 100%); color:#fff; border:1px solid rgba(0,209,255,0.22); margin-bottom:0; padding:16px;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; color:#cbd5e1; font-size:0.82rem;">' +
+        '<span><b style="color:#fff;">' + esc(m.court) + '</b> • ' + esc(m.category) + ' • ' + esc(m.round) + '</span>' +
+        '<span style="color:#34d399; font-weight:800; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); padding:2px 10px; border-radius:999px; font-size:0.74rem;">● ' + esc(getThaiMatchStatusLabel_(m.status)) + '</span>' +
+      '</div>' +
+      '<div style="display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; text-align:center;">' +
+        '<div style="' + sideStyleA + '">' +
+          aA +
+          (clubA ? '<div class="bw-club-tag" data-club-patched="1">' + esc(clubA) + '</div>' : '') +
+          '<div data-club-patched="1" style="font-weight:700; font-size:0.96rem; line-height:1.25;">' + esc(stripSeedBadge_(m.teamA)) + '</div>' +
+          '<div class="live-score-num tabular-nums" style="font-size:3.2rem; font-weight:900; color:#00D1FF; line-height:1.05; margin:6px 0;">' + st.scoreA + '</div>' +
+          '<div style="font-size:0.76rem; color:#34d399; min-height:18px; font-weight:700;">' + (srvA ? '🏸 เสิร์ฟ (' + (st.scoreA % 2 === 0 ? 'ขวา' : 'ซ้าย') + ')' : '') + '</div>' +
+        '</div>' +
+        '<div style="padding:10px 12px; border-radius:16px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); min-width:78px;">' +
+          '<div style="font-size:0.68rem; color:#94a3b8; font-weight:700; letter-spacing:0.08em;">SETS</div>' +
+          '<div class="live-sets-num tabular-nums" style="font-size:1.75rem; font-weight:900; color:#FACC15; line-height:1.2;">' + st.setsA + ' - ' + st.setsB + '</div>' +
+          (showSummary ? '<div style="font-size:0.74rem; color:#cbd5e1; margin-top:4px; font-variant-numeric:tabular-nums;">' + esc(cleanSummary) + '</div>' : '') +
+        '</div>' +
+        '<div style="' + sideStyleB + '">' +
+          aB +
+          (clubB ? '<div class="bw-club-tag" data-club-patched="1">' + esc(clubB) + '</div>' : '') +
+          '<div data-club-patched="1" style="font-weight:700; font-size:0.96rem; line-height:1.25;">' + esc(stripSeedBadge_(m.teamB)) + '</div>' +
+          '<div class="live-score-num tabular-nums" style="font-size:3.2rem; font-weight:900; color:#FACC15; line-height:1.05; margin:6px 0;">' + st.scoreB + '</div>' +
+          '<div style="font-size:0.76rem; color:#34d399; min-height:18px; font-weight:700;">' + (srvB ? '🏸 เสิร์ฟ (' + (st.scoreB % 2 === 0 ? 'ขวา' : 'ซ้าย') + ')' : '') + '</div>' +
+        '</div>' +
       '</div></div>';
   }).join('');
 }
-
 /* ============================================================================
    5. PROTECTED UI — UMPIRE CONSOLE & OFFLINE QUEUE (คงรูปแบบเดิม 100%)
    ============================================================================ */
