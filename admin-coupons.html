@@ -4,144 +4,290 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ระบบคูปองลูกแบดออนไลน์ — BAD WEB PRO</title>
+  <link rel="icon" type="image/png" href="./logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --navy: #0b1120;
-      --navy-2: #1e3a8a;
-      --gold: #fbbf24;
-      --green: #059669;
-      --red: #dc2626;
-      --border: #e2e8f0;
-      --ink: #0f172a;
-      --muted: #64748b;
+      --navy: #08152E;
+      --navy-2: #132952;
+      --cyan: #00D1FF;
+      --gold: #FACC15;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --amber: #D97706;
+      --red: #DC2626;
+      --canvas: #F4F7FC;
+      --border: #E2E8F0;
+      --ink: #0F172A;
+      --muted: #64748B;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', 'Noto Sans Thai', sans-serif; }
-    body { background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 50px; }
 
+    body {
+      background-color: var(--canvas);
+      background-image:
+        radial-gradient(ellipse 65% 40% at 88% 0%, rgba(0, 209, 255, 0.11) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 35% at 8% 4%, rgba(250, 204, 21, 0.09) 0%, transparent 55%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: 64px;
+    }
+
+    /* ===== TOPBAR (BAD WEB SIGNATURE) ===== */
     .topbar {
-      background: #0b1120; color: #fff; padding: 14px 20px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-      position: sticky; top: 0; z-index: 40; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(8, 21, 46, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 24px rgba(8, 21, 46, 0.16);
     }
-    .topbar a {
-      color: #fbbf24; text-decoration: none; font-weight: 800; font-size: 0.86rem;
-      padding: 6px 12px; border-radius: 999px; background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.35);
+    .topbar::after {
+      content: ""; display: block; height: 3px;
+      background: linear-gradient(90deg, var(--cyan) 0%, rgba(0, 209, 255, 0.25) 50%, var(--gold) 100%);
     }
-    .wrap { max-width: 1040px; margin: 22px auto; padding: 0 16px; }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto; padding: 11px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .top-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px; object-fit: contain;
+      background: var(--navy); border: 1.5px solid rgba(0, 209, 255, 0.55); padding: 3px;
+    }
+    .brand-title { font-weight: 900; font-size: 1rem; line-height: 1.15; letter-spacing: 0.2px; }
+    .brand-title span { color: var(--gold); }
+    .brand-sub { font-size: 0.7rem; color: #94A3B8; font-weight: 600; }
 
-    .alert { padding: 12px 16px; border-radius: 14px; font-size: 0.88rem; font-weight: 700; margin-bottom: 16px; display: none; }
-    .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: #F8FAFC; text-decoration: none; font-weight: 800; font-size: 0.8rem;
+      padding: 7px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: all .16s ease;
+    }
+    .btn-back:hover { background: var(--gold); color: var(--navy); border-color: var(--gold); }
 
+    .staff-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 13px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.78rem; color: #E2E8F0; font-weight: 600;
+    }
+
+    .wrap { max-width: 1120px; margin: 24px auto; padding: 0 18px; }
+
+    /* ===== ALERT ===== */
+    .alert {
+      padding: 13px 18px; border-radius: 16px; font-size: 0.88rem; font-weight: 700;
+      margin-bottom: 18px; display: none; box-shadow: 0 6px 18px rgba(8, 21, 46, 0.06);
+    }
+    .alert-err { background: #FEF2F2; color: #991B1B; border: 1.5px solid #FCA5A5; }
+    .alert-ok { background: #ECFDF5; color: #065F46; border: 1.5px solid #6EE7B7; }
+
+    /* ===== FLOATING PILL TABS ===== */
     .tabs {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
-      background: #fff; padding: 8px; border-radius: 16px; border: 1px solid var(--border);
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px;
+      background: #FFFFFF; padding: 6px; border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(8, 21, 46, 0.05);
     }
     .tab-btn {
-      flex: 1; min-width: 180px; padding: 12px 16px; border: none; border-radius: 12px;
-      background: transparent; color: var(--muted); font-size: 0.9rem; font-weight: 800; cursor: pointer;
+      flex: 1; min-width: 190px; padding: 11px 18px; border: none; border-radius: 999px;
+      background: transparent; color: var(--muted); font-size: 0.88rem; font-weight: 800;
+      cursor: pointer; transition: all .18s ease;
     }
-    .tab-btn.active { background: var(--navy); color: var(--gold); }
+    .tab-btn:hover { color: var(--navy); background: #F1F5F9; }
+    .tab-btn.active {
+      background: var(--navy); color: var(--gold);
+      box-shadow: 0 6px 16px rgba(8, 21, 46, 0.2);
+    }
 
+    /* ===== CARDS & FORM ===== */
     .card {
-      background: #fff; border: 1px solid var(--border); border-radius: 20px;
-      padding: 20px; box-shadow: 0 8px 24px rgba(15,23,42,0.05); margin-bottom: 16px;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 24px;
+      padding: 24px; box-shadow: 0 12px 30px rgba(8, 21, 46, 0.05); margin-bottom: 18px;
     }
-    .card-title { font-size: 1.05rem; font-weight: 900; color: var(--navy); margin-bottom: 12px; }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .card-title { font-size: 1.06rem; font-weight: 900; color: var(--navy); }
+    .card-sub { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 
     input, select {
-      width: 100%; padding: 10px 13px; border: 1.5px solid #cbd5e1; border-radius: 11px;
-      font-size: 0.92rem; background: #f8fafc; color: var(--ink); outline: none;
+      width: 100%; padding: 11px 14px; border: 1.5px solid #CBD5E1; border-radius: 13px;
+      font-size: 0.92rem; background: #F8FAFC; color: var(--ink); outline: none;
+      transition: all .16s ease;
     }
-    input:focus, select:focus { background: #fff; border-color: var(--navy-2); }
-    label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
-    .form-group { margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    input:focus, select:focus {
+      background: #FFFFFF; border-color: #0284C7;
+      box-shadow: 0 0 0 3px rgba(0, 209, 255, 0.16);
+    }
+    label { display: block; font-size: 0.8rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
+    .form-group { margin-bottom: 13px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
 
+    /* ===== BUTTONS ===== */
     .btn {
-      padding: 10px 16px; border: none; border-radius: 11px; font-weight: 800;
-      font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 18px; border: none; border-radius: 13px; font-weight: 800;
+      font-size: 0.86rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
     }
-    .btn-primary { background: var(--navy); color: var(--gold); }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-amber { background: #d97706; color: #fff; }
-    .btn-outline { background: #f8fafc; color: var(--ink); border: 1px solid #cbd5e1; }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); }
+    .btn-primary { background: var(--navy); color: var(--gold); box-shadow: 0 6px 16px rgba(8, 21, 46, 0.18); }
+    .btn-green { background: linear-gradient(135deg, #10B981, #059669); color: #fff; box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28); }
+    .btn-red { background: linear-gradient(135deg, #EF4444, #DC2626); color: #fff; box-shadow: 0 8px 18px rgba(220, 38, 38, 0.26); }
+    .btn-amber { background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; box-shadow: 0 8px 18px rgba(217, 119, 6, 0.26); }
+    .btn-outline { background: #FFFFFF; color: var(--navy); border: 1.5px solid #CBD5E1; }
+    .btn-outline:hover:not(:disabled) { border-color: var(--navy); background: #F8FAFC; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .side-box {
-      border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 16px; background: #f8fafc;
+    /* Quick Preset Chips */
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .preset-chip {
+      padding: 7px 13px; border-radius: 999px; border: 1.5px solid #CBD5E1;
+      background: #FFFFFF; color: var(--navy); font-size: 0.8rem; font-weight: 800;
+      cursor: pointer; transition: all .15s ease;
     }
-    .side-box.is-a { border-top: 4px solid #1e3a8a; }
-    .side-box.is-b { border-top: 4px solid #059669; }
+    .preset-chip:hover { border-color: var(--emerald-dark); color: var(--emerald-dark); background: #ECFDF5; }
+
+    /* ===== ACTION PANELS ===== */
+    .side-box {
+      border: 1.5px solid #E2E8F0; border-radius: 20px; padding: 18px;
+      background: #F8FAFC; display: flex; flex-direction: column;
+    }
+    .side-box.is-a { border-top: 4px solid #1D4ED8; }
+    .side-box.is-b { border-top: 4px solid #10B981; }
+    .side-box.is-refund { border-top: 4px solid #F59E0B; }
+
+    .panel-title { font-weight: 900; font-size: 0.96rem; margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
     .lookup-row { display: flex; gap: 8px; }
     .lookup-row input { flex: 1; }
 
+    /* Live Cash Calculation Box */
+    .cash-calc {
+      margin: 4px 0 12px; padding: 11px 14px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.82rem; font-weight: 700;
+    }
+    .cash-calc.is-in { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+    .cash-calc.is-out { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; }
+    .cash-calc b { font-family: 'Inter', sans-serif; font-size: 1.15rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+    /* Owner Info Card */
     .owner-card {
-      margin-top: 10px; padding: 12px 14px; border-radius: 12px;
-      background: #ffffff; border: 1px solid #cbd5e1; display: none;
+      margin-top: 10px; padding: 14px 18px; border-radius: 16px;
+      background: linear-gradient(135deg, #08152E 0%, #132952 100%);
+      color: #FFFFFF; border: 1.5px solid #1E3A5F; display: none;
+      box-shadow: 0 10px 24px rgba(8, 21, 46, 0.16);
     }
     .owner-card.show { display: block; }
-    .bal-big { font-family: 'Inter', sans-serif; font-size: 1.45rem; font-weight: 900; color: var(--green); }
-    .bal-big.is-low { color: var(--red); }
-
-    .kpi-card {
-      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px;
-      box-shadow: 0 4px 14px rgba(15,23,42,0.04);
+    .bal-big {
+      font-family: 'Inter', sans-serif; font-size: 1.6rem; font-weight: 900;
+      color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1.1;
     }
+    .bal-big.is-low { color: #F87171; }
+
+    /* ===== KPI CARDS ===== */
+    .kpi-card {
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px 18px; border-left: 4px solid var(--cyan);
+      box-shadow: 0 6px 18px rgba(8, 21, 46, 0.04);
+    }
+    .kpi-card.k-green { border-left-color: #10B981; }
+    .kpi-card.k-navy { border-left-color: #1D4ED8; }
+    .kpi-card.k-amber { border-left-color: #F59E0B; }
+    .kpi-card.k-red { border-left-color: #EF4444; }
     .kpi-lbl { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
-    .kpi-val { font-family: 'Inter', sans-serif; font-size: 1.65rem; font-weight: 900; margin-top: 4px; }
+    .kpi-val {
+      font-family: 'Inter', sans-serif; font-size: 1.75rem; font-weight: 900;
+      margin-top: 4px; font-variant-numeric: tabular-nums;
+    }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; text-align: left; }
-    th { background: #f8fafc; color: #475569; font-weight: 800; font-size: 0.78rem; }
+    /* ===== TABLE & BADGES ===== */
     .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid #F1F5F9; text-align: left; }
+    th {
+      background: #F8FAFC; color: #475569; font-weight: 800; font-size: 0.76rem;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    tr:hover td { background: #FAFBFD; }
 
-    .pill-pos { color: #059669; font-weight: 900; }
-    .pill-neg { color: #dc2626; font-weight: 900; }
+    .tx-badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 800; white-space: nowrap;
+    }
+    .tx-topup { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+    .tx-deduct { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+    .tx-refund { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+    .tx-reverse { background: #F5F3FF; color: #6D28D9; border: 1px solid #DDD6FE; }
 
-    @media (max-width: 760px) {
+    .pill-pos { color: #059669; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .pill-neg { color: #DC2626; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+    .search-inline {
+      max-width: 260px; padding: 8px 13px; border-radius: 999px; font-size: 0.82rem;
+    }
+
+    @media (max-width: 820px) {
       .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .tabs { border-radius: 18px; }
+      .tab-btn { border-radius: 12px; }
+      .card { padding: 18px; }
     }
   </style>
 </head>
 <body>
 
 <header class="topbar">
-  <div style="display:flex; align-items:center; gap:12px;">
-    <a href="./index.html">← กลับหน้าแอดมินหลัก</a>
-    <div style="font-weight:900; font-size:1rem;">🎟️ ระบบคูปองลูกแบดออนไลน์ (E-Shuttle Coupon)</div>
+  <div class="topbar-inner">
+    <div class="top-left">
+      <a href="./index.html" class="btn-back">← กลับหน้าแอดมินหลัก</a>
+      <img src="./logo.png" alt="BAD WEB" class="brand-logo" onerror="this.style.display='none'">
+      <div>
+        <div class="brand-title">ระบบคูปองลูกแบดออนไลน์ <span>E-SHUTTLE</span></div>
+        <div class="brand-sub">1 คูปอง = 10 ลูก • โต๊ะกลางแอดมิน</div>
+      </div>
+    </div>
+    <div id="staffUserText" class="staff-pill">⏳ กำลังตรวจสอบสิทธิ์...</div>
   </div>
-  <div id="staffUserText" style="font-size:0.82rem; color:#cbd5e1;">กำลังตรวจสอบสิทธิ์...</div>
 </header>
 
 <main class="wrap">
   <div id="alertBox" class="alert"></div>
 
-  <div id="authGuardBox" class="card" style="display:none; text-align:center; padding:36px 20px;">
-    <div style="font-size:2.4rem; margin-bottom:10px;">🔐</div>
-    <h2 style="margin-bottom:8px;">กรุณาเข้าสู่ระบบเจ้าหน้าที่ก่อน</h2>
-    <p style="color:#64748b; font-size:0.88rem; margin-bottom:16px;">หน้านี้ใช้งานได้เฉพาะแอดมินและเจ้าหน้าที่ที่ได้รับสิทธิ์</p>
+  <div id="authGuardBox" class="card" style="display:none; text-align:center; padding:42px 20px;">
+    <div style="font-size:2.6rem; margin-bottom:10px;">🔐</div>
+    <h2 style="margin-bottom:8px; color:var(--navy);">กรุณาเข้าสู่ระบบเจ้าหน้าที่ก่อน</h2>
+    <p style="color:#64748b; font-size:0.88rem; margin-bottom:18px;">หน้านี้ใช้งานได้เฉพาะแอดมินและเจ้าหน้าที่ที่ได้รับสิทธิ์</p>
     <a href="./index.html" class="btn btn-primary" style="text-decoration:none;">ไปหน้าเข้าสู่ระบบ</a>
   </div>
 
   <div id="couponApp" style="display:none;">
     <div class="tabs">
-      <button type="button" id="tabDesk" class="tab-btn active" onclick="switchTab('desk')">➕ เติมคูปอง / แลกเงินคืน (แอดมิน)</button>
+      <button type="button" id="tabDesk" class="tab-btn active" onclick="switchTab('desk')">➕ เติมลูกแบด / แลกเงินคืน</button>
       <button type="button" id="tabReport" class="tab-btn" onclick="switchTab('report')">📊 สรุปยอด & คืนคูปองตัดเกิน</button>
-      <button type="button" id="tabDeduct" class="tab-btn" onclick="switchTab('deduct')">✂️ ตัดคูปองนอกรอบ (โต๊ะกลาง)</button>
+      <button type="button" id="tabDeduct" class="tab-btn" onclick="switchTab('deduct')">✂️ ตัดลูกแบดนอกรอบ (โต๊ะกลาง)</button>
     </div>
 
-    <!-- TAB 1: เติมคูปอง / แลกเงินคืน (แอดมินโต๊ะกลาง) -->
+    <!-- TAB 1: เติมคูปอง / แลกเงินคืน -->
     <section id="secDesk">
       <div class="card">
-        <div class="card-title">➕ เติมคูปอง / 💸 แลกคูปองคืนเป็นเงิน (โต๊ะกลางแอดมิน)</div>
+        <div class="card-head">
+          <div>
+            <div class="card-title">🎟️ เติมลูกแบด / แลกคืนเป็นเงิน (โต๊ะกลางแอดมิน)</div>
+            <div class="card-sub">ค้นหาด้วยเบอร์โทร 10 หลัก • อ้างอิง 1 คูปอง = 10 ลูก</div>
+          </div>
+        </div>
 
         <div class="grid-2" style="margin-bottom:14px;">
           <div class="form-group" style="margin-bottom:0;">
@@ -152,43 +298,51 @@
             </div>
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label for="couponPriceInput">ราคาคูปองต่อใบ (บาท — ใช้คำนวณเงินทอน/เงินคืน)</label>
-            <input type="number" id="couponPriceInput" min="1" value="50" oninput="renderDeskOwnerCard()">
+            <label for="couponPriceInput">ราคาต่อลูก (บาท — ใช้คำนวณเงินรับ/เงินคืน)</label>
+            <input type="number" id="couponPriceInput" min="1" value="50" oninput="updateCashPreviews()">
           </div>
         </div>
 
-        <div id="deskOwnerCard" class="owner-card" style="margin-bottom:16px;"></div>
+        <div id="deskOwnerCard" class="owner-card" style="margin-bottom:18px;"></div>
 
         <div class="grid-2">
           <!-- กล่องเติมคูปอง -->
           <div class="side-box is-b">
-            <div style="font-weight:900; color:#065f46; margin-bottom:10px;">➕ เติมคูปอง (ซื้อชุดเริ่มต้น / ซื้อเพิ่ม)</div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-              <button type="button" class="btn btn-outline" onclick="$('topupQty').value=10">+10 ใบ (ชุดเริ่มต้น)</button>
-              <button type="button" class="btn btn-outline" onclick="$('topupQty').value=5">+5 ใบ</button>
-              <button type="button" class="btn btn-outline" onclick="$('topupQty').value=2">+2 ใบ</button>
+            <div class="panel-title" style="color:#065F46;">➕ เติมคูปอง (ซื้อชุดเริ่มต้น / ซื้อเพิ่ม)</div>
+            <div class="preset-row">
+              <button type="button" class="preset-chip" onclick="setTopupQty(10)">+10 ลูก (1 ใบ / ชุดเริ่มต้น)</button>
+              <button type="button" class="preset-chip" onclick="setTopupQty(5)">+5 ลูก</button>
+              <button type="button" class="preset-chip" onclick="setTopupQty(2)">+2 ลูก</button>
             </div>
             <div class="form-group">
-              <label>จำนวนคูปองที่เติม</label>
-              <input type="number" id="topupQty" min="1" value="10">
+              <label>จำนวนลูกที่เติม</label>
+              <input type="number" id="topupQty" min="1" value="10" oninput="updateCashPreviews()">
             </div>
             <div class="form-group">
               <label>หมายเหตุ (เช่น จ่ายเงินสด / โอนแล้ว)</label>
-              <input type="text" id="topupNote" placeholder="ซื้อคูปองชุดเริ่มต้น 10 ใบ">
+              <input type="text" id="topupNote" placeholder="ซื้อคูปองชุดเริ่มต้น 10 ลูก (1 ใบ)">
             </div>
-            <button type="button" id="btnTopup" class="btn btn-green" style="width:100%;" onclick="handleTopup()">✅ ยืนยันเติมคูปอง</button>
+            <div class="cash-calc is-in">
+              <span>💵 ยอดรับเงินที่ต้องเก็บ</span>
+              <b id="topupCashPreview">500 บาท</b>
+            </div>
+            <button type="button" id="btnTopup" class="btn btn-green" style="width:100%; margin-top:auto;" onclick="handleTopup()">✅ ยืนยันเติมคูปอง</button>
           </div>
 
           <!-- กล่องแลกคืน -->
-          <div class="side-box" style="border-top:4px solid #d97706;">
-            <div style="font-weight:900; color:#b45309; margin-bottom:10px;">💸 แลกคูปองคืนเป็นเงิน (หลังจบการแข่งขัน)</div>
+          <div class="side-box is-refund">
+            <div class="panel-title" style="color:#B45309;">💸 แลกคูปองคืนเป็นเงิน (หลังจบการแข่งขัน)</div>
             <div class="form-group">
-              <label>จำนวนที่แลกคืน (เว้นว่าง = คืนทั้งหมดที่คงเหลือ)</label>
-              <input type="number" id="refundQty" min="1" placeholder="เว้นว่างเพื่อเคลียร์คืนทั้งหมด">
+              <label>จำนวนลูกที่แลกคืน (เว้นว่าง = คืนทั้งหมดที่คงเหลือ)</label>
+              <input type="number" id="refundQty" min="1" placeholder="เว้นว่างเพื่อเคลียร์คืนทั้งหมด" oninput="updateCashPreviews()">
             </div>
             <div class="form-group">
               <label>หมายเหตุการคืนเงิน</label>
               <input type="text" id="refundNote" placeholder="แลกคืนเงินสดที่โต๊ะกลาง">
+            </div>
+            <div class="cash-calc is-out" style="margin-top:auto;">
+              <span>💸 ยอดเงินที่ต้องคืนให้ลูกค้า</span>
+              <b id="refundCashPreview">-</b>
             </div>
             <button type="button" id="btnRefund" class="btn btn-amber" style="width:100%;" onclick="handleRefund()">💸 ยืนยันแลกคูปองคืน</button>
           </div>
@@ -198,22 +352,26 @@
 
     <!-- TAB 2: สรุปยอด & ประวัติ + คืนคูปองตัดเกิน -->
     <section id="secReport" style="display:none;">
-      <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <input type="search" id="reportSearchInput" class="search-inline" placeholder="🔍 ค้นหาเบอร์โทร หรือชื่อเจ้าของ..." oninput="renderReportTables()">
         <button type="button" class="btn btn-outline" onclick="loadCouponDashboard()">🔄 รีเฟรชข้อมูลสรุป</button>
       </div>
+
       <div class="grid-4">
-        <div class="kpi-card"><div class="kpi-lbl">เติมคูปองรวม (ใบ)</div><div id="kpiTopup" class="kpi-val" style="color:#059669;">0</div></div>
-        <div class="kpi-card"><div class="kpi-lbl">ตัดใช้จริงในสนาม (ใบ)</div><div id="kpiDeduct" class="kpi-val" style="color:#1e3a8a;">0</div></div>
-        <div class="kpi-card"><div class="kpi-lbl">แลกเงินคืนแล้ว (ใบ)</div><div id="kpiRefund" class="kpi-val" style="color:#d97706;">0</div></div>
-        <div class="kpi-card"><div class="kpi-lbl">คงเหลือในระบบ (ใบ)</div><div id="kpiRemain" class="kpi-val" style="color:#dc2626;">0</div></div>
+        <div class="kpi-card k-green"><div class="kpi-lbl">เติมรวมทั้งหมด (ลูก)</div><div id="kpiTopup" class="kpi-val" style="color:#059669;">0</div></div>
+        <div class="kpi-card k-navy"><div class="kpi-lbl">ตัดใช้จริงในสนาม (ลูก)</div><div id="kpiDeduct" class="kpi-val" style="color:#1D4ED8;">0</div></div>
+        <div class="kpi-card k-amber"><div class="kpi-lbl">แลกเงินคืนแล้ว (ลูก)</div><div id="kpiRefund" class="kpi-val" style="color:#D97706;">0</div></div>
+        <div class="kpi-card k-red"><div class="kpi-lbl">คงเหลือในระบบ (ลูก)</div><div id="kpiRemain" class="kpi-val" style="color:#DC2626;">0</div></div>
       </div>
 
       <div class="card">
-        <div class="card-title">👥 ยอดคูปองคงเหลือรายบุคคล</div>
+        <div class="card-head">
+          <div class="card-title">👥 ยอดคูปองคงเหลือรายบุคคล</div>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>เบอร์โทร (รหัสคูปอง)</th><th>ชื่อเจ้าของ</th><th>คงเหลือ (ใบ)</th><th>มูลค่าคืนโดยประมาณ</th><th>อัปเดตล่าสุด</th></tr>
+              <tr><th>เบอร์โทร (รหัสคูปอง)</th><th>ชื่อเจ้าของ</th><th>คงเหลือ (ลูก)</th><th>มูลค่าคืนโดยประมาณ</th><th>อัปเดตล่าสุด</th></tr>
             </thead>
             <tbody id="accTableBody"></tbody>
           </table>
@@ -221,11 +379,16 @@
       </div>
 
       <div class="card">
-        <div class="card-title">📋 ประวัติธุรกรรมคูปองล่าสุด (60 รายการ) — กดคืนคูปองได้หากตัดเกิน</div>
+        <div class="card-head">
+          <div>
+            <div class="card-title">📋 ประวัติธุรกรรมล่าสุด (60 รายการ)</div>
+            <div class="card-sub">สามารถกดคืนลูกแบดได้ทันทีหากกรรมการตัดเกิน</div>
+          </div>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>เวลา</th><th>ประเภท</th><th>เจ้าของ / เบอร์</th><th>จำนวน</th><th>คงเหลือ</th><th>คิว / หมายเหตุ</th><th>ผู้ดำเนินการ / จัดการ</th></tr>
+              <tr><th>เวลา</th><th>ประเภท</th><th>เจ้าของ / เบอร์</th><th>จำนวน (ลูก)</th><th>คงเหลือ</th><th>คิว / หมายเหตุ</th><th>ผู้ดำเนินการ / จัดการ</th></tr>
             </thead>
             <tbody id="txTableBody"></tbody>
           </table>
@@ -233,10 +396,15 @@
       </div>
     </section>
 
-    <!-- TAB 3: ตัดคูปองนอกรอบ (โต๊ะกลาง / สำรอง) -->
+    <!-- TAB 3: ตัดคูปองนอกรอบ -->
     <section id="secDeduct" style="display:none;">
       <div class="card">
-        <div class="card-title">✂️ ตัดคูปองนอกรอบที่โต๊ะกลาง (สำหรับจ่ายส่วนที่ค้าง หรือตัดย้อนหลัง)</div>
+        <div class="card-head">
+          <div>
+            <div class="card-title">✂️ ตัดลูกแบดนอกรอบที่โต๊ะกลาง</div>
+            <div class="card-sub">สำหรับจ่ายส่วนที่ค้าง หรือตัดย้อนหลังกรณีกรรมการไม่ได้ตัดในสนาม</div>
+          </div>
+        </div>
 
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="form-group" style="margin-bottom:0;">
@@ -252,7 +420,7 @@
         <div class="grid-2" style="margin-bottom:16px;">
           <!-- ฝ่าย A -->
           <div class="side-box is-a">
-            <div style="font-weight:900; color:#1e3a8a; margin-bottom:10px;">🔵 ฝ่าย A (เบอร์โทรเจ้าของคูปอง)</div>
+            <div class="panel-title" style="color:#1E3A8A;">🔵 ฝ่าย A (เบอร์โทรเจ้าของคูปอง)</div>
             <div class="form-group">
               <label>เบอร์โทรรหัสคูปอง (จ่ายแทนทีมอื่นได้)</label>
               <div class="lookup-row">
@@ -261,15 +429,15 @@
               </div>
             </div>
             <div id="ownerCardA" class="owner-card"></div>
-            <div class="form-group" style="margin-top:10px; margin-bottom:0;">
-              <label>จำนวนคูปองที่ตัดฝ่าย A</label>
+            <div class="form-group" style="margin-top:12px; margin-bottom:0;">
+              <label>จำนวนลูกที่ตัดฝ่าย A</label>
               <input type="number" id="qtyA" min="0" max="30" value="1">
             </div>
           </div>
 
           <!-- ฝ่าย B -->
           <div class="side-box is-b">
-            <div style="font-weight:900; color:#065f46; margin-bottom:10px;">🟢 ฝ่าย B (เบอร์โทรเจ้าของคูปอง)</div>
+            <div class="panel-title" style="color:#065F46;">🟢 ฝ่าย B (เบอร์โทรเจ้าของคูปอง)</div>
             <div class="form-group">
               <label>เบอร์โทรรหัสคูปอง (จ่ายแทนทีมอื่นได้)</label>
               <div class="lookup-row">
@@ -278,15 +446,15 @@
               </div>
             </div>
             <div id="ownerCardB" class="owner-card"></div>
-            <div class="form-group" style="margin-top:10px; margin-bottom:0;">
-              <label>จำนวนคูปองที่ตัดฝ่าย B</label>
+            <div class="form-group" style="margin-top:12px; margin-bottom:0;">
+              <label>จำนวนลูกที่ตัดฝ่าย B</label>
               <input type="number" id="qtyB" min="0" max="30" value="1">
             </div>
           </div>
         </div>
 
         <button type="button" id="btnDeductBoth" class="btn btn-red" style="width:100%; padding:14px; font-size:0.96rem;" onclick="handleDeductBoth()">
-          ✂️ ยืนยันตัดคูปองทั้ง 2 ฝ่าย (หรือฝ่ายที่กรอกเบอร์)
+          ✂️ ยืนยันตัดลูกแบดทั้ง 2 ฝ่าย (หรือฝ่ายที่กรอกเบอร์)
         </button>
       </div>
     </section>
@@ -303,6 +471,8 @@
 
   let sideState = { A: null, B: null };
   let deskOwner = null;
+  let cachedAccounts = [];
+  let cachedTxs = [];
 
   function showAlert(msg, type = 'err') {
     const el = $('alertBox');
@@ -320,6 +490,26 @@
       $('sec' + t[0].toUpperCase() + t.slice(1)).style.display = t === tab ? 'block' : 'none';
     });
     if (tab === 'report') loadCouponDashboard();
+  }
+
+  function setTopupQty(n) {
+    $('topupQty').value = n;
+    updateCashPreviews();
+  }
+
+  function updateCashPreviews() {
+    const price = Math.max(0, parseFloat($('couponPriceInput').value || '0') || 0);
+    const tQty = Math.max(0, parseInt($('topupQty').value || '0', 10) || 0);
+    $('topupCashPreview').textContent = (tQty * price).toLocaleString('th-TH') + ' บาท';
+
+    const rRaw = $('refundQty').value.trim();
+    const rQty = rRaw ? Math.max(0, parseInt(rRaw, 10) || 0) : (deskOwner ? Math.max(0, Number(deskOwner.balance || 0)) : null);
+    if (rQty === null) {
+      $('refundCashPreview').textContent = 'ค้นหาเบอร์ก่อน';
+    } else {
+      $('refundCashPreview').textContent = `${(rQty * price).toLocaleString('th-TH')} บาท (${rQty} ลูก)`;
+    }
+    renderDeskOwnerCard();
   }
 
   function syncShuttlesToBothSides(val) {
@@ -343,19 +533,19 @@
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div>
-            <div style="font-size:0.75rem; color:#64748b;">เจ้าของคูปอง (${esc(data.phone)})</div>
-            <div style="font-weight:900; font-size:0.98rem;">${esc(data.owner_name)}</div>
+            <div style="font-size:0.74rem; color:#94A3B8;">เจ้าของคูปอง (${esc(data.phone)})</div>
+            <div style="font-weight:900; font-size:0.98rem; color:#FFFFFF;">${esc(data.owner_name)}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:0.72rem; color:#64748b;">คงเหลือ</div>
-            <div class="bal-big ${isLow ? 'is-low' : ''}">${data.balance} ใบ</div>
+            <div style="font-size:0.72rem; color:#94A3B8;">คงเหลือ</div>
+            <div class="bal-big ${isLow ? 'is-low' : ''}">${data.balance} ลูก</div>
           </div>
         </div>
-        ${isLow ? '<div style="margin-top:6px; font-size:0.78rem; color:#dc2626; font-weight:700;">⚠️ คูปองไม่พอตัด สามารถลดจำนวนลงก่อนตัดได้</div>' : ''}
+        ${isLow ? '<div style="margin-top:8px; font-size:0.78rem; color:#FCA5A5; font-weight:700;">⚠️ คงเหลือไม่พอตัด สามารถลดจำนวนลงก่อนตัดได้</div>' : ''}
       `;
       card.classList.add('show');
     } catch (err) {
-      card.innerHTML = `<div style="color:#dc2626; font-size:0.82rem; font-weight:700;">❌ ${esc(err.message)}</div>`;
+      card.innerHTML = `<div style="color:#FCA5A5; font-size:0.82rem; font-weight:700;">❌ ${esc(err.message)}</div>`;
       card.classList.add('show');
     }
   }
@@ -369,33 +559,33 @@
     const queueLabel = $('dedMatchCode').value.trim();
 
     if ((!pA || qA <= 0) && (!pB || qB <= 0)) {
-      return showAlert('กรุณากรอกเบอร์โทรศัพท์และจำนวนคูปองอย่างน้อย 1 ฝ่าย');
+      return showAlert('กรุณากรอกเบอร์โทรศัพท์และจำนวนลูกแบดอย่างน้อย 1 ฝ่าย');
     }
 
-    const btn = $('btnDeductBoth'); btn.disabled = true; btn.textContent = '⏳ กำลังตัดคูปอง...';
+    const btn = $('btnDeductBoth'); btn.disabled = true; btn.textContent = '⏳ กำลังตัดลูกแบด...';
     const results = [];
     try {
       if (pA && qA > 0) {
         const { data, error } = await sb.rpc('umpire_coupon_deduct', {
-          p_phone: pA, p_amount: qA, p_match_code: queueLabel, p_note: 'ตัดคูปองฝ่าย A (โต๊ะกลาง)'
+          p_phone: pA, p_amount: qA, p_match_code: queueLabel, p_note: 'ตัดลูกแบดฝ่าย A (โต๊ะกลาง)'
         });
         if (error) throw new Error('ฝ่าย A: ' + error.message);
-        results.push(`ฝ่าย A (${data.owner_name}) -${data.deducted} ใบ (เหลือ ${data.balance})`);
+        results.push(`ฝ่าย A (${data.owner_name}) -${data.deducted} ลูก (เหลือ ${data.balance})`);
       }
       if (pB && qB > 0) {
         const { data, error } = await sb.rpc('umpire_coupon_deduct', {
-          p_phone: pB, p_amount: qB, p_match_code: queueLabel, p_note: 'ตัดคูปองฝ่าย B (โต๊ะกลาง)'
+          p_phone: pB, p_amount: qB, p_match_code: queueLabel, p_note: 'ตัดลูกแบดฝ่าย B (โต๊ะกลาง)'
         });
         if (error) throw new Error('ฝ่าย B: ' + error.message);
-        results.push(`ฝ่าย B (${data.owner_name}) -${data.deducted} ใบ (เหลือ ${data.balance})`);
+        results.push(`ฝ่าย B (${data.owner_name}) -${data.deducted} ลูก (เหลือ ${data.balance})`);
       }
-      showAlert('✅ ตัดคูปองสำเร็จ: ' + results.join(' | '), 'ok');
+      showAlert('✅ ตัดลูกแบดสำเร็จ: ' + results.join(' | '), 'ok');
       if (pA) await lookupSide('A');
       if (pB) await lookupSide('B');
     } catch (err) {
       showAlert(err.message || String(err));
     } finally {
-      btn.disabled = false; btn.textContent = '✂️ ยืนยันตัดคูปองทั้ง 2 ฝ่าย (หรือฝ่ายที่กรอกเบอร์)';
+      btn.disabled = false; btn.textContent = '✂️ ยืนยันตัดลูกแบดทั้ง 2 ฝ่าย (หรือฝ่ายที่กรอกเบอร์)';
     }
   }
 
@@ -407,13 +597,13 @@
     card.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
         <div>
-          <div style="font-size:0.78rem; color:#64748b;">รหัสคูปอง: <b>${esc(deskOwner.phone)}</b></div>
-          <div style="font-weight:900; font-size:1.1rem; color:#0f172a;">${esc(deskOwner.owner_name)}</div>
+          <div style="font-size:0.76rem; color:#94A3B8;">รหัสคูปอง: <b style="color:#00D1FF;">${esc(deskOwner.phone)}</b></div>
+          <div style="font-weight:900; font-size:1.15rem; color:#FFFFFF; margin-top:2px;">${esc(deskOwner.owner_name)}</div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:0.75rem; color:#64748b;">คงเหลือปัจจุบัน</div>
-          <div class="bal-big">${deskOwner.balance} คูปอง</div>
-          <div style="font-size:0.78rem; color:#b45309; font-weight:700;">มูลค่าแลกคืนทั้งหมด: ${estMoney} บาท</div>
+          <div style="font-size:0.74rem; color:#94A3B8;">คงเหลือปัจจุบัน</div>
+          <div class="bal-big">${deskOwner.balance} ลูก</div>
+          <div style="font-size:0.78rem; color:#6EE7B7; font-weight:700; margin-top:2px;">มูลค่าแลกคืนทั้งหมด: ${estMoney} บาท</div>
         </div>
       </div>`;
     card.classList.add('show');
@@ -428,9 +618,10 @@
       const { data, error } = await sb.rpc('coupon_lookup_by_phone', { p_phone: phone });
       if (error) throw error;
       deskOwner = data;
-      renderDeskOwnerCard();
+      updateCashPreviews();
     } catch (err) {
       $('deskOwnerCard').classList.remove('show');
+      updateCashPreviews();
       showAlert(err.message);
     }
   }
@@ -439,7 +630,7 @@
     hideAlert();
     const phone = cleanPhone($('deskPhone').value);
     const qty = parseInt($('topupQty').value || '0', 10) || 0;
-    if (!phone || qty <= 0) return showAlert('กรุณากรอกเบอร์โทรและจำนวนคูปองที่ต้องการเติม');
+    if (!phone || qty <= 0) return showAlert('กรุณากรอกเบอร์โทรและจำนวนลูกที่ต้องการเติม');
     const btn = $('btnTopup'); btn.disabled = true; btn.textContent = '⏳ กำลังเติม...';
     try {
       const { data, error } = await sb.rpc('admin_coupon_topup', {
@@ -447,8 +638,8 @@
       });
       if (error) throw error;
       deskOwner = { phone: data.phone, owner_name: data.owner_name, balance: data.balance };
-      renderDeskOwnerCard();
-      showAlert(`✅ เติมคูปองให้ ${data.owner_name} (+${data.added} ใบ) เรียบร้อย — คงเหลือ ${data.balance} ใบ`, 'ok');
+      updateCashPreviews();
+      showAlert(`✅ เติมให้ ${data.owner_name} (+${data.added} ลูก) เรียบร้อย — คงเหลือ ${data.balance} ลูก`, 'ok');
     } catch (err) {
       showAlert('เติมคูปองไม่สำเร็จ: ' + err.message);
     } finally {
@@ -473,14 +664,60 @@
       const price = parseFloat($('couponPriceInput').value || '0') || 0;
       const money = (data.refunded * price).toLocaleString('th-TH');
       deskOwner = { phone: data.phone, owner_name: data.owner_name, balance: data.balance };
-      renderDeskOwnerCard();
       $('refundQty').value = '';
-      showAlert(`💸 แลกคืน ${data.refunded} คูปองให้ ${data.owner_name} (ยอดคืน ${money} บาท) เรียบร้อย — คงเหลือ ${data.balance} ใบ`, 'ok');
+      updateCashPreviews();
+      showAlert(`💸 แลกคืน ${data.refunded} ลูก ให้ ${data.owner_name} (ยอดคืน ${money} บาท) เรียบร้อย — คงเหลือ ${data.balance} ลูก`, 'ok');
     } catch (err) {
       showAlert('แลกคืนไม่สำเร็จ: ' + err.message);
     } finally {
       btn.disabled = false; btn.textContent = '💸 ยืนยันแลกคูปองคืน';
     }
+  }
+
+  function formatTxBadge(type) {
+    const t = String(type || '').toUpperCase();
+    if (t === 'TOPUP') return '<span class="tx-badge tx-topup">เติมคูปอง</span>';
+    if (t === 'DEDUCT') return '<span class="tx-badge tx-deduct">ตัดใช้สนาม</span>';
+    if (t === 'REFUND') return '<span class="tx-badge tx-refund">แลกเงินคืน</span>';
+    if (t.includes('REV')) return '<span class="tx-badge tx-reverse">คืนคูปองตัดเกิน</span>';
+    return `<span class="tx-badge">${esc(t)}</span>`;
+  }
+
+  function renderReportTables() {
+    const q = ($('reportSearchInput').value || '').trim().toLowerCase();
+    const price = parseFloat($('couponPriceInput').value || '0') || 0;
+
+    const accs = cachedAccounts.filter(a => !q || `${a.phone || ''} ${a.owner_name || ''}`.toLowerCase().includes(q));
+    $('accTableBody').innerHTML = accs.map(a => `
+      <tr>
+        <td><b>${esc(a.phone)}</b></td>
+        <td>${esc(a.owner_name)}</td>
+        <td><b style="color:${a.balance > 0 ? '#059669' : '#64748b'};">${a.balance} ลูก</b></td>
+        <td>${(a.balance * price).toLocaleString('th-TH')} บาท</td>
+        <td style="font-size:0.76rem; color:#64748b;">${a.updated_at ? new Date(a.updated_at).toLocaleString('th-TH') : '-'}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:22px;">ไม่พบข้อมูลคูปอง</td></tr>';
+
+    const txs = cachedTxs.filter(t => !q || `${t.phone || ''} ${t.owner_name || ''} ${t.match_code || ''} ${t.note || ''}`.toLowerCase().includes(q));
+    $('txTableBody').innerHTML = txs.map(t => {
+      const isDeduct = t.tx_type === 'DEDUCT';
+      const origQty = Math.abs(Number(t.amount || 0));
+      const revQty = Number(t.reversed_qty || 0);
+      const maxRev = Math.max(0, origQty - revQty);
+      const actionBtn = (isDeduct && maxRev > 0)
+        ? `<div style="margin-top:5px;"><button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.73rem;" onclick="handleReverseTx('${t.id}', ${maxRev}, '${esc(t.owner_name || t.phone)}')">↩️ คืนลูกแบด (สูงสุด ${maxRev})</button></div>`
+        : (isDeduct && revQty > 0 ? '<div style="margin-top:4px; font-size:0.73rem; color:#059669; font-weight:700;">✓ คืนครบแล้ว</div>' : '');
+      return `
+      <tr>
+        <td style="font-size:0.76rem; color:#64748b;">${t.created_at ? new Date(t.created_at).toLocaleString('th-TH') : '-'}</td>
+        <td>${formatTxBadge(t.tx_type)}</td>
+        <td><b>${esc(t.owner_name || '-')}</b> <span style="color:#64748b;">(${esc(t.phone)})</span></td>
+        <td class="${t.amount > 0 ? 'pill-pos' : 'pill-neg'}">${t.amount > 0 ? '+' : ''}${t.amount}</td>
+        <td><b>${t.balance_after}</b></td>
+        <td>${t.match_code ? `[${esc(t.match_code)}] ` : ''}${esc(t.note || '')}</td>
+        <td style="font-size:0.76rem; color:#64748b;">${esc(t.actor_email || '-')}${actionBtn}</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="7" style="text-align:center; color:#64748b; padding:22px;">ไม่พบประวัติธุรกรรม</td></tr>';
   }
 
   async function loadCouponDashboard() {
@@ -494,48 +731,21 @@
       $('kpiRefund').textContent = s.total_refund || 0;
       $('kpiRemain').textContent = s.total_remain || 0;
 
-      const price = parseFloat($('couponPriceInput').value || '0') || 0;
-      $('accTableBody').innerHTML = (data.accounts || []).map(a => `
-        <tr>
-          <td><b>${esc(a.phone)}</b></td>
-          <td>${esc(a.owner_name)}</td>
-          <td><b style="color:${a.balance > 0 ? '#059669' : '#64748b'};">${a.balance}</b></td>
-          <td>${(a.balance * price).toLocaleString('th-TH')} บาท</td>
-          <td style="font-size:0.76rem; color:#64748b;">${a.updated_at ? new Date(a.updated_at).toLocaleString('th-TH') : '-'}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="5" style="text-align:center; color:#64748b;">ยังไม่มีข้อมูลคูปอง</td></tr>';
-
-      $('txTableBody').innerHTML = (data.transactions || []).map(t => {
-        const isDeduct = t.tx_type === 'DEDUCT';
-        const origQty = Math.abs(Number(t.amount || 0));
-        const revQty = Number(t.reversed_qty || 0);
-        const maxRev = Math.max(0, origQty - revQty);
-        const actionBtn = (isDeduct && maxRev > 0)
-          ? `<div style="margin-top:4px;"><button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.74rem;" onclick="handleReverseTx('${t.id}', ${maxRev}, '${esc(t.owner_name || t.phone)}')">↩️ คืนคูปอง (สูงสุด ${maxRev})</button></div>`
-          : (isDeduct && revQty > 0 ? '<div style="margin-top:4px; font-size:0.74rem; color:#059669; font-weight:700;">✓ คืนครบแล้ว</div>' : '');
-        return `
-        <tr>
-          <td style="font-size:0.76rem; color:#64748b;">${t.created_at ? new Date(t.created_at).toLocaleString('th-TH') : '-'}</td>
-          <td><b>${esc(t.tx_type)}</b></td>
-          <td>${esc(t.owner_name || '-')} <span style="color:#64748b;">(${esc(t.phone)})</span></td>
-          <td class="${t.amount > 0 ? 'pill-pos' : 'pill-neg'}">${t.amount > 0 ? '+' : ''}${t.amount}</td>
-          <td>${t.balance_after}</td>
-          <td>${t.match_code ? `[${esc(t.match_code)}] ` : ''}${esc(t.note || '')}</td>
-          <td style="font-size:0.76rem; color:#64748b;">${esc(t.actor_email || '-')}${actionBtn}</td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="7" style="text-align:center; color:#64748b;">ยังไม่มีประวัติธุรกรรม</td></tr>';
+      cachedAccounts = data.accounts || [];
+      cachedTxs = data.transactions || [];
+      renderReportTables();
     } catch (err) {
-      showAlert('โหลดข้อมูลสรุปไม่สำเร็จ (เฉพาะอีเมลแอดมินที่กำหนด): ' + err.message);
+      showAlert('โหลดข้อมูลสรุปไม่สำเร็จ: ' + err.message);
     }
   }
 
   async function handleReverseTx(txId, maxQty, ownerLabel) {
     hideAlert();
-    const raw = prompt(`ระบุจำนวนคูปองที่จะคืนให้ ${ownerLabel} (คืนได้สูงสุด ${maxQty} ใบ):`, String(maxQty));
+    const raw = prompt(`ระบุจำนวนลูกแบดที่จะคืนให้ ${ownerLabel} (คืนได้สูงสุด ${maxQty} ลูก):`, String(maxQty));
     if (raw === null) return;
     const qty = parseInt(raw, 10);
-    if (!qty || qty <= 0 || qty > maxQty) return showAlert(`กรุณากรอกจำนวนระหว่าง 1 ถึง ${maxQty} คูปอง`);
-    const note = prompt('เหตุผลการคืนคูปอง (เช่น กรรมการตัดเกิน / ตัดผิดเบอร์):', 'คืนคูปอง (ตัดเกิน)');
+    if (!qty || qty <= 0 || qty > maxQty) return showAlert(`กรุณากรอกจำนวนระหว่าง 1 ถึง ${maxQty} ลูก`);
+    const note = prompt('เหตุผลการคืน (เช่น กรรมการตัดเกิน / ตัดผิดเบอร์):', 'คืนคูปอง (ตัดเกิน)');
     if (note === null) return;
     try {
       const { data, error } = await sb.rpc('admin_coupon_reverse_tx', {
@@ -545,7 +755,7 @@
       });
       if (error) throw error;
       await loadCouponDashboard();
-      showAlert(`✅ คืนคูปอง +${data.returned} ใบ ให้เบอร์ ${data.phone} เรียบร้อย (คงเหลือ ${data.balance} ใบ)`, 'ok');
+      showAlert(`✅ คืน +${data.returned} ลูก ให้เบอร์ ${data.phone} เรียบร้อย (คงเหลือ ${data.balance} ลูก)`, 'ok');
     } catch (err) {
       showAlert('คืนคูปองไม่สำเร็จ: ' + err.message);
     }
@@ -554,14 +764,26 @@
   async function init() {
     const { data: { session } } = await sb.auth.getSession();
     const user = session?.user;
-    const role = String(user?.user_metadata?.role || '').toUpperCase();
-    if (!user || role === 'MANAGER') {
+    if (!user) {
+      $('staffUserText').textContent = 'ไม่ได้เข้าสู่ระบบ';
+      $('authGuardBox').style.display = 'block';
+      return;
+    }
+
+    let role = String(user.user_metadata?.role || '').toUpperCase();
+    try {
+      const { data: prof } = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
+      if (prof && prof.role) role = String(prof.role).toUpperCase();
+    } catch (e) {}
+
+    if (role === 'MANAGER') {
       $('staffUserText').textContent = 'ไม่มีสิทธิ์เข้าใช้งาน';
       $('authGuardBox').style.display = 'block';
       return;
     }
     $('staffUserText').textContent = '👤 ' + user.email;
     $('couponApp').style.display = 'block';
+    updateCashPreviews();
   }
 
   init();
