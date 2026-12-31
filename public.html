@@ -4,20 +4,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BAD WEB — หน้าสาธารณะรายการแข่งขัน</title>
+  <link rel="icon" type="image/png" href="./logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>window.BADWEB_PUBLIC_MODE = true;</script>
   <style>
+    :root {
+      --bw-navy: #08152E;
+      --bw-navy-mid: #132952;
+      --bw-cyan: #00D1FF;
+      --bw-gold: #FACC15;
+      --bw-emerald: #10B981;
+      --bw-canvas: #F8FAFC;
+    }
+
+    body {
+      background-color: var(--bw-canvas);
+      background-image:
+        radial-gradient(ellipse 65% 40% at 88% 0%, rgba(0, 209, 255, 0.09) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 35% at 10% 5%, rgba(250, 204, 21, 0.08) 0%, transparent 55%);
+    }
+
+    .sidebar-brand-logo {
+      width: 52px; height: 52px; border-radius: 14px;
+      object-fit: contain; background: #08152E;
+      border: 1.5px solid rgba(0, 209, 255, 0.5);
+      padding: 4px; margin-bottom: 6px;
+      box-shadow: 0 6px 18px rgba(0, 209, 255, 0.2);
+    }
+
     .pub-back-btn {
       display: flex; align-items: center; justify-content: center; gap: 6px;
       width: 100%; margin-top: 12px; padding: 8px 12px; border-radius: 10px;
       background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
       color: #fff; font-size: 0.82rem; font-weight: 700; text-decoration: none;
+      transition: background .15s ease;
     }
-    .pub-back-btn:hover { background: rgba(255,255,255,0.16); }
+    .pub-back-btn:hover { background: rgba(0, 209, 255, 0.18); border-color: rgba(0, 209, 255, 0.45); }
     .pub-apply-btn {
       margin: 6px 0; justify-content: center; font-weight: 800 !important;
       background: linear-gradient(135deg, #10b981, #059669) !important; color: #fff !important;
@@ -26,229 +52,242 @@
     .pub-apply-btn.is-closed { background: #334155 !important; color: #94a3b8 !important; pointer-events: none; }
     .pub-mgr-btn {
       margin: 2px 0 8px; justify-content: center; font-weight: 800 !important;
-      background: rgba(251, 191, 36, 0.14) !important;
-      border: 1px solid rgba(251, 191, 36, 0.45) !important;
-      color: #fbbf24 !important;
+      background: rgba(250, 204, 21, 0.14) !important;
+      border: 1px solid rgba(250, 204, 21, 0.45) !important;
+      color: #FACC15 !important;
       text-decoration: none;
     }
-    .pub-mgr-btn:hover {
-      background: rgba(251, 191, 36, 0.24) !important;
-      color: #fde68a !important;
-    }
+    .pub-mgr-btn:hover { background: rgba(250, 204, 21, 0.24) !important; color: #FEF08A !important; }
     .pub-ath-btn {
-      margin-top: 10px;
-      padding-top: 10px;
+      margin-top: 10px; padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), rgba(16, 185, 129, 0.14)) !important;
-      border: 1px solid rgba(251, 191, 36, 0.35) !important;
-      color: #fef3c7 !important;
-      font-weight: 800 !important;
-      text-decoration: none;
+      background: linear-gradient(135deg, rgba(0, 209, 255, 0.14), rgba(250, 204, 21, 0.14)) !important;
+      border: 1px solid rgba(0, 209, 255, 0.35) !important;
+      color: #E0F2FE !important; font-weight: 800 !important; text-decoration: none;
     }
     .pub-ath-btn:hover {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(16, 185, 129, 0.22)) !important;
-      color: #ffffff !important;
-      border-color: #fbbf24 !important;
-    }
-    .pub-poster-wrap {
-      width: 100%; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden;
-      background: linear-gradient(135deg, #0f172a, #1e3a8a, #065f46);
-      display: flex; align-items: center; justify-content: center; color: #fff;
+      background: linear-gradient(135deg, rgba(0, 209, 255, 0.26), rgba(250, 204, 21, 0.22)) !important;
+      color: #ffffff !important; border-color: #00D1FF !important;
     }
     [data-role="manager-only"], [data-role="admin-only"], .pl-tm-admin-note { display: none !important; }
     button[onclick*="window.print"], #stPrintBtn { display: none !important; }
 
-    /* === LUXURY PUBLIC HOME V2 === */
-    .lux-home-wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    /* =========================================================================
+       BAD WEB MODERN BENTO PUBLIC HOME (Clean Split Hero + Signature Palette)
+       ========================================================================= */
+    .bw-home-wrap {
+      max-width: 1180px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 20px;
+    }
 
-    /* 1. Poster 16:9 */
-    .lux-poster-frame {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      max-height: 430px;
-      border-radius: 22px;
+    /* 1. CLEAN SPLIT HERO CARD */
+    .bw-hero-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.95fr);
+      gap: 28px;
+      align-items: center;
+      background: #FFFFFF;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 28px;
+      padding: 28px 30px;
+      box-shadow: 0 18px 44px rgba(8, 21, 46, 0.06);
+      position: relative;
       overflow: hidden;
-      background: linear-gradient(135deg, #0b1120 0%, #1e293b 50%, #0f172a 100%);
-      box-shadow: 0 20px 45px rgba(11, 17, 32, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      isolation: isolate;
     }
-    .lux-poster-frame::before {
+    .bw-hero-card::before {
       content: "";
-      position: absolute;
-      inset: -24px;
+      position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--bw-navy) 0%, var(--bw-cyan) 50%, var(--bw-gold) 100%);
+    }
+
+    .bw-hero-left {
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .bw-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+      padding: 5px 13px; border-radius: 999px;
+      background: #F0F9FF; border: 1px solid #BAE6FD;
+      color: #0369A1; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .bw-eyebrow .dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--bw-cyan);
+      box-shadow: 0 0 8px var(--bw-cyan);
+    }
+
+    .bw-hero-title {
+      font-size: clamp(1.65rem, 3.2vw, 2.45rem);
+      font-weight: 900; line-height: 1.15; letter-spacing: -0.02em;
+      color: var(--bw-navy);
+    }
+    .bw-hero-meta {
+      display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 0.88rem; color: #475569; font-weight: 600;
+      padding: 10px 14px; border-radius: 14px;
+      background: #F8FAFC; border: 1px solid #E2E8F0;
+    }
+
+    /* CTA Row */
+    .bw-cta-row {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px;
+    }
+    .bw-btn-apply {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 13px 26px; border-radius: 999px;
+      background: linear-gradient(135deg, #08152E 0%, #1D4ED8 100%);
+      color: #FFFFFF !important; text-decoration: none;
+      font-size: 0.98rem; font-weight: 900;
+      box-shadow: 0 12px 26px rgba(29, 78, 216, 0.28);
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .bw-btn-apply:hover {
+      transform: translateY(-2px); filter: brightness(1.08);
+      box-shadow: 0 16px 32px rgba(29, 78, 216, 0.36);
+    }
+    .bw-btn-apply .cta-arrow {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--bw-gold); color: var(--bw-navy);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 900;
+    }
+
+    .bw-btn-manager {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 12px 20px; border-radius: 999px;
+      background: #FFFFFF; color: var(--bw-navy) !important;
+      border: 1.5px solid #CBD5E1; text-decoration: none;
+      font-size: 0.88rem; font-weight: 800;
+      transition: all .18s ease;
+    }
+    .bw-btn-manager:hover {
+      border-color: var(--bw-navy); background: #F8FAFC; transform: translateY(-1px);
+    }
+
+    /* Bento Mini Stats Strip (Inspired by Ref 1 & 2) */
+    .bw-stats-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      margin-top: 6px; padding-top: 14px; border-top: 1px solid #F1F5F9;
+    }
+    .bw-stat-pill {
+      padding: 10px 12px; border-radius: 14px;
+      background: #F8FAFC; border: 1px solid #E2E8F0;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .bw-stat-val {
+      font-family: 'Inter', sans-serif; font-size: 1.32rem; font-weight: 900;
+      color: var(--bw-navy); line-height: 1.1; font-variant-numeric: tabular-nums;
+    }
+    .bw-stat-val.is-live { color: #DC2626; }
+    .bw-stat-val.is-cyan { color: #0284C7; }
+    .bw-stat-lbl { font-size: 0.72rem; color: #64748B; font-weight: 700; }
+
+    /* Right Column: Modern Poster Showcase */
+    .bw-poster-frame {
+      width: 100%; aspect-ratio: 16 / 10; max-height: 360px;
+      border-radius: 22px; overflow: hidden;
+      background: linear-gradient(145deg, #08152E 0%, #163168 60%, #0E4B5A 100%);
+      border: 1.5px solid #E2E8F0;
+      box-shadow: 0 18px 38px rgba(8, 21, 46, 0.16);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; isolation: isolate;
+    }
+    .bw-poster-frame::before {
+      content: ""; position: absolute; inset: -24px;
       background-image: var(--poster-bg, none);
-      background-size: cover;
-      background-position: center;
-      filter: blur(26px) brightness(0.52) saturate(1.25);
-      transform: scale(1.08);
-      z-index: 0;
-      pointer-events: none;
+      background-size: cover; background-position: center;
+      filter: blur(24px) brightness(0.55) saturate(1.2);
+      transform: scale(1.08); z-index: 0; pointer-events: none;
     }
-    .lux-poster-frame img {
-      position: relative;
-      z-index: 1;
-      width: auto;
-      height: 100%;
-      max-width: 100%;
-      object-fit: contain;
-      display: block;
+    .bw-poster-frame img {
+      position: relative; z-index: 1;
+      width: auto; height: 100%; max-width: 100%;
+      object-fit: contain; display: block;
     }
 
-    /* 2. Horizontal Compact Title Bar */
-    .lux-info-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-      padding: 16px 24px; border-radius: 18px;
-      background: linear-gradient(135deg, #0b1120 0%, #172554 100%);
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14); color: #fff;
+    /* 2. BENTO 4 QUICK-NAV CARDS */
+    .bw-nav-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px;
     }
-    .lux-info-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .lux-gold-tag {
-      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-      padding: 4px 10px; border-radius: 999px;
-      background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35);
+    .bw-nav-card {
+      display: flex; align-items: center; gap: 13px;
+      padding: 16px 18px; border-radius: 20px;
+      background: #FFFFFF; border: 1.5px solid #E2E8F0;
+      cursor: pointer; text-align: left;
+      box-shadow: 0 6px 18px rgba(8, 21, 46, 0.04);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
     }
-    .lux-tour-title { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.01em; color: #ffffff; }
-    .lux-tour-meta { font-size: 0.84rem; color: #cbd5e1; font-weight: 500; }
+    .bw-nav-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(8, 21, 46, 0.09);
+      border-color: var(--bw-cyan);
+    }
+    .bw-nav-ico {
+      width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
+    }
+    .bw-nav-card.c-cyan .bw-nav-ico { background: #E0F2FE; color: #0284C7; }
+    .bw-nav-card.c-gold .bw-nav-ico { background: #FEF9C3; color: #CA8A04; }
+    .bw-nav-card.c-navy .bw-nav-ico { background: #E0E7FF; color: #1E3A8A; }
+    .bw-nav-card.c-emerald .bw-nav-ico { background: #D1FAE5; color: #059669; }
 
-    /* 3. Prominent Center CTA Buttons */
-    .lux-cta-zone {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 0 4px;
+    .bw-nav-body { min-width: 0; flex: 1; }
+    .bw-nav-title { font-size: 0.94rem; font-weight: 800; color: var(--bw-navy); line-height: 1.25; }
+    .bw-nav-sub { font-size: 0.74rem; color: #64748B; font-weight: 600; margin-top: 2px; }
+    .bw-nav-arrow {
+      font-size: 0.9rem; font-weight: 900; color: #94A3B8; transition: transform .18s ease, color .18s ease;
     }
-    .lux-apply-hero {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      width: 100%;
-      max-width: 640px;
-      min-height: 68px;
-      padding: 18px 48px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #047857 0%, #10b981 52%, #059669 100%);
-      color: #ffffff !important;
-      font-size: 1.38rem;
-      font-weight: 900;
-      letter-spacing: 0.01em;
-      text-decoration: none;
-      box-shadow:
-        0 16px 36px rgba(16, 185, 129, 0.38),
-        0 0 0 2px rgba(251, 191, 36, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-    }
-    .lux-apply-hero:hover {
-      transform: translateY(-3px) scale(1.01);
-      filter: brightness(1.06);
-      box-shadow:
-        0 22px 44px rgba(16, 185, 129, 0.48),
-        0 0 0 3px rgba(251, 191, 36, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.45);
-    }
-    .lux-manager-hero {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-width: 240px;
-      min-height: 48px;
-      padding: 12px 32px;
-      border-radius: 999px;
-      background: #0b1120;
-      color: #fbbf24 !important;
-      border: 1.5px solid rgba(251, 191, 36, 0.55);
-      font-size: 0.98rem;
-      font-weight: 800;
-      text-decoration: none;
-      box-shadow: 0 10px 24px rgba(11, 17, 32, 0.16);
-      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-    .lux-manager-hero:hover {
-      transform: translateY(-2px);
-      background: #172554;
-      border-color: #fbbf24;
-    }
-    @media (max-width: 640px) {
-      .lux-apply-hero {
-        max-width: 100%;
-        min-height: 60px;
-        padding: 15px 24px;
-        font-size: 1.15rem;
-      }
-      .lux-manager-hero {
-        width: 100%;
-      }
-    }
+    .bw-nav-card:hover .bw-nav-arrow { transform: translateX(3px); color: var(--bw-navy); }
 
-    /* 4. 4 Quick-Nav Cards */
-    .lux-nav-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-    @media (max-width: 900px) { .lux-nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
-    .lux-nav-card {
-      position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 10px; padding: 24px 16px; border-radius: 20px;
-      background: #ffffff; border: 1.5px solid #e2e8f0; cursor: pointer; text-align: center;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    /* 3. LIVE SCOREBOARD BROADCAST CARD */
+    .bw-live-section {
+      background: linear-gradient(155deg, #08152E 0%, #0F2347 100%);
+      border-radius: 24px; padding: 22px; color: #FFFFFF;
+      border: 1.5px solid #1E3A5F;
+      box-shadow: 0 18px 40px rgba(8, 21, 46, 0.16);
+      position: relative; overflow: hidden;
     }
-    .lux-nav-card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1); }
-    .lux-nav-icon {
-      width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center;
-      justify-content: center; font-size: 1.5rem; transition: transform 0.2s ease;
+    .bw-live-section::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, #EF4444 0%, var(--bw-gold) 50%, var(--bw-cyan) 100%);
     }
-    .lux-nav-card:hover .lux-nav-icon { transform: scale(1.08); }
-    .lux-nav-title { font-size: 0.98rem; font-weight: 800; color: #0f172a; }
-    .lux-nav-sub { font-size: 0.76rem; color: #64748b; font-weight: 500; }
-
-    .lux-nav-card.c-cyan:hover { border-color: #06b6d4; }
-    .lux-nav-card.c-cyan .lux-nav-icon { background: #ecfeff; color: #0891b2; }
-    .lux-nav-card.c-amber:hover { border-color: #f59e0b; }
-    .lux-nav-card.c-amber .lux-nav-icon { background: #fffbeb; color: #d97706; }
-    .lux-nav-card.c-blue:hover { border-color: #3b82f6; }
-    .lux-nav-card.c-blue .lux-nav-icon { background: #eff6ff; color: #2563eb; }
-    .lux-nav-card.c-rose:hover { border-color: #f43f5e; }
-    .lux-nav-card.c-rose .lux-nav-icon { background: #fff1f2; color: #e11d48; }
-
-    /* 5. Live Scoreboard Section on Home */
-    .lux-live-section {
-      background: #0b1120; border-radius: 22px; padding: 22px; color: #fff;
-      border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 18px 40px rgba(11, 17, 32, 0.18);
-    }
-    .lux-live-head {
+    .bw-live-head {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 14px;
+      flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 14px;
       border-bottom: 1px solid rgba(255,255,255,0.1);
     }
-    .lux-live-title { display: flex; align-items: center; gap: 10px; font-size: 1.08rem; font-weight: 800; }
-    .lux-live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-    .lux-live-card {
-      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 16px; padding: 16px; transition: border-color 0.2s ease;
+    .bw-live-title { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; font-weight: 800; }
+    .bw-live-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .bw-live-card {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px; padding: 16px; transition: border-color .18s ease, transform .18s ease;
     }
-    .lux-live-card:hover { border-color: rgba(251, 191, 36, 0.45); }
-    .lux-live-meta {
+    .bw-live-card:hover { border-color: var(--bw-cyan); transform: translateY(-2px); }
+    .bw-live-meta {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.76rem; color: #94a3b8; margin-bottom: 12px; font-weight: 700;
+      font-size: 0.76rem; color: #94A3B8; margin-bottom: 12px; font-weight: 700;
     }
-    .lux-live-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
-    .lux-live-row + .lux-live-row { border-top: 1px dashed rgba(255,255,255,0.1); }
-    .lux-live-team { font-size: 0.92rem; font-weight: 700; color: #f8fafc; }
-    .lux-live-score {
-      font-family: 'Inter', sans-serif; font-size: 1.45rem; font-weight: 900;
-      color: #fbbf24; min-width: 38px; text-align: right;
+    .bw-live-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; }
+    .bw-live-row + .bw-live-row { border-top: 1px dashed rgba(255,255,255,0.12); }
+    .bw-live-team { font-size: 0.92rem; font-weight: 700; color: #F8FAFC; }
+    .bw-live-score {
+      font-family: 'Inter', sans-serif; font-size: 1.48rem; font-weight: 900;
+      color: var(--bw-gold); min-width: 38px; text-align: right; font-variant-numeric: tabular-nums;
     }
-    .lux-live-empty {
-      text-align: center; padding: 34px 16px; color: #94a3b8; font-size: 0.9rem;
-      background: rgba(255,255,255,0.03); border-radius: 14px; border: 1px dashed rgba(255,255,255,0.12);
+    .bw-live-empty {
+      text-align: center; padding: 32px 16px; color: #A3B3CC; font-size: 0.9rem;
+      background: rgba(255,255,255,0.03); border-radius: 16px;
+      border: 1px dashed rgba(255,255,255,0.16);
+    }
+
+    @media (max-width: 960px) {
+      .bw-hero-card { grid-template-columns: 1fr; padding: 20px; gap: 20px; }
+      .bw-poster-frame { order: -1; max-height: 290px; }
+      .bw-nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .bw-nav-grid { grid-template-columns: 1fr; }
+      .bw-btn-apply, .bw-btn-manager { width: 100%; }
+      .bw-stats-strip { gap: 8px; }
     }
   </style>
 </head>
@@ -262,12 +301,8 @@
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">
       <button type="button" class="close-sidebar-btn" onclick="toggleSidebar()">✕</button>
-      <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
-        <rect width="64" height="64" rx="14" fill="rgba(251,191,36,0.14)"/>
-        <path d="M21 43L44 18L50 24L27 48L21 43Z" fill="#fbbf24"/>
-        <circle cx="22" cy="46" r="7" fill="#10b981"/>
-        <path d="M22 42V50M18 46H26" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
-      </svg>
+      <img src="./logo.png" alt="BAD WEB" class="sidebar-brand-logo"
+           onerror="if(!this.dataset.t){this.dataset.t='1';this.src='./logo.jpg';}else{this.style.display='none';}">
       <div class="sidebar-brand-title" id="sideTourName">BAD WEB PRO</div>
       <div class="sidebar-brand-sub" id="sideTourVenue">หน้าสาธารณะ (อ่านอย่างเดียว)</div>
       <a href="./hub.html" class="pub-back-btn">← กลับไปหน้าเลือกรายการ</a>
@@ -286,7 +321,7 @@
       <div style="display:flex; align-items:center; gap:10px;">
         <button type="button" id="btnSidebarToggle" class="btn btn-outline btn-sm" onclick="toggleSidebar()">☰ เมนู</button>
         <div>
-          <div id="topbarTitle" style="font-weight:800; font-size:1rem; color:#0b1120;">ภาพรวมรายการ</div>
+          <div id="topbarTitle" style="font-weight:800; font-size:1rem; color:#08152E;">ภาพรวมรายการ</div>
           <div id="topbarTournamentName" style="font-size:0.74rem; color:#64748b;">BAD WEB Tournament</div>
         </div>
       </div>
@@ -298,75 +333,102 @@
 
     <main class="content-area">
 
-      <!-- 1. ภาพรวมรายการ (Luxury Modern Home) -->
+      <!-- 1. ภาพรวมรายการ (Clean Bento Split Hero) -->
       <section id="overviewPage" class="page-section active">
-        <div class="lux-home-wrap">
+        <div class="bw-home-wrap">
 
-          <!-- 1) โปสเตอร์ 16:9 ด้านบนสุด -->
-          <div class="lux-poster-frame" id="pubPosterBox">
-            <div style="text-align:center; padding:20px; position:relative; z-index:1;">
-              <div style="font-size:3rem; margin-bottom:6px;">🏸</div>
-              <div style="font-weight:800; font-size:1.15rem; letter-spacing:0.06em; color:#fbbf24;">BAD WEB TOURNAMENT</div>
-              <div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">แนะนำขนาดโปสเตอร์ 16:9 แนวนอน (1920 × 1080 px)</div>
+          <!-- 1) SPLIT HERO: ซ้ายข้อมูล+ปุ่มสมัคร+สถิติ | ขวาโปสเตอร์ -->
+          <div class="bw-hero-card">
+            <div class="bw-hero-left">
+              <span class="bw-eyebrow"><span class="dot"></span> BAD WEB · OFFICIAL TOURNAMENT PORTAL</span>
+              <h1 id="ovTName" class="bw-hero-title">BAD WEB Tournament</h1>
+              <div id="ovTMeta" class="bw-hero-meta">📍 - • 📅 - • 🏟️ -</div>
+
+              <div class="bw-cta-row">
+                <a href="./register.html" id="heroApplyLink" class="bw-btn-apply">
+                  <span>✍️ สมัครแข่งขันทันที</span>
+                  <span class="cta-arrow">→</span>
+                </a>
+                <a href="./register.html?tab=my" id="heroManagerLink" class="bw-btn-manager">
+                  <span>👔 ผู้จัดการทีม</span>
+                </a>
+              </div>
+
+              <div class="bw-stats-strip">
+                <div class="bw-stat-pill">
+                  <div class="bw-stat-val" id="pubStatTeams">0</div>
+                  <div class="bw-stat-lbl">ทีมที่สมัครแล้ว</div>
+                </div>
+                <div class="bw-stat-pill">
+                  <div class="bw-stat-val is-cyan" id="pubStatCats">0</div>
+                  <div class="bw-stat-lbl">ประเภทการแข่งขัน</div>
+                </div>
+                <div class="bw-stat-pill">
+                  <div class="bw-stat-val is-live" id="pubStatLive">0</div>
+                  <div class="bw-stat-lbl">คู่กำลังแข่งสด</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bw-poster-frame" id="pubPosterBox">
+              <div style="text-align:center; padding:20px; position:relative; z-index:1;">
+                <img src="./logo.png" alt="BAD WEB" style="width:86px; height:86px; object-fit:contain; margin:0 auto 10px; display:block;"
+                     onerror="this.style.display='none';">
+                <div style="font-weight:800; font-size:1.1rem; letter-spacing:0.05em; color:#FACC15;">BAD WEB TOURNAMENT</div>
+                <div style="font-size:0.78rem; color:#A3B3CC; margin-top:4px;">ระบบจัดการแข่งขันแบดมินตันและคะแนนสด</div>
+              </div>
             </div>
           </div>
 
-          <!-- 2) แถบชื่อรายการและรายละเอียดแนวนอนยาว -->
-          <div class="lux-info-bar">
-            <div class="lux-info-left">
-              <span class="lux-gold-tag">🏆 OFFICIAL PORTAL</span>
-              <div id="ovTName" class="lux-tour-title">BAD WEB Tournament</div>
-            </div>
-            <div id="ovTMeta" class="lux-tour-meta">📍 - • 📅 - • 🏟️ -</div>
-          </div>
-
-          <!-- 3) ปุ่มสมัครแข่งขันเด่นตรงกลาง + ปุ่มผู้จัดการทีมอยู่ด้านล่างตรงกลาง -->
-          <div class="lux-cta-zone">
-            <a href="./register.html" id="heroApplyLink" class="lux-apply-hero">
-              <span>✍️</span><span>สมัครแข่งขันทันที</span>
-            </a>
-            <a href="./register.html?tab=my" id="heroManagerLink" class="lux-manager-hero">
-              <span>👔</span><span>ผู้จัดการทีม</span>
-            </a>
-          </div>
-
-          <!-- 4) ปุ่มนำทาง 4 หน้าหลัก -->
-          <div class="lux-nav-grid">
-            <button type="button" class="lux-nav-card c-cyan" onclick="navigateTo('playersPage')">
-              <div class="lux-nav-icon">👥</div>
-              <div class="lux-nav-title">รายชื่อนักกีฬา</div>
-              <div class="lux-nav-sub">ตรวจสอบรายชื่อและสถานะ</div>
+          <!-- 2) BENTO 4 QUICK-NAV CARDS -->
+          <div class="bw-nav-grid">
+            <button type="button" class="bw-nav-card c-cyan" onclick="navigateTo('playersPage')">
+              <div class="bw-nav-ico">👥</div>
+              <div class="bw-nav-body">
+                <div class="bw-nav-title">รายชื่อนักกีฬา</div>
+                <div class="bw-nav-sub">เช็กชื่อ รุ่น และสถานะ</div>
+              </div>
+              <span class="bw-nav-arrow">→</span>
             </button>
 
-            <button type="button" class="lux-nav-card c-amber" onclick="navigateTo('schedulePage')">
-              <div class="lux-nav-icon">📅</div>
-              <div class="lux-nav-title">ตารางแข่งขัน</div>
-              <div class="lux-nav-sub">เช็กคิว สนาม และเวลาแข่ง</div>
+            <button type="button" class="bw-nav-card c-gold" onclick="navigateTo('schedulePage')">
+              <div class="bw-nav-ico">📅</div>
+              <div class="bw-nav-body">
+                <div class="bw-nav-title">ตารางแข่งขัน</div>
+                <div class="bw-nav-sub">เช็กคิว สนาม และเวลา</div>
+              </div>
+              <span class="bw-nav-arrow">→</span>
             </button>
 
-            <button type="button" class="lux-nav-card c-blue" onclick="navigateTo('standingsPage')">
-              <div class="lux-nav-icon">📈</div>
-              <div class="lux-nav-title">ตารางคะแนน</div>
-              <div class="lux-nav-sub">อันดับคะแนนรอบแบ่งกลุ่ม</div>
+            <button type="button" class="bw-nav-card c-navy" onclick="navigateTo('standingsPage')">
+              <div class="bw-nav-ico">📈</div>
+              <div class="bw-nav-body">
+                <div class="bw-nav-title">ตารางคะแนน</div>
+                <div class="bw-nav-sub">อันดับรอบแบ่งกลุ่ม</div>
+              </div>
+              <span class="bw-nav-arrow">→</span>
             </button>
 
-            <button type="button" class="lux-nav-card c-rose" onclick="navigateTo('bracketPage')">
-              <div class="lux-nav-icon">🗂️</div>
-              <div class="lux-nav-title">สายการแข่งขัน</div>
-              <div class="lux-nav-sub">แผนผังสายรอบน็อกเอาต์</div>
+            <button type="button" class="bw-nav-card c-emerald" onclick="navigateTo('bracketPage')">
+              <div class="bw-nav-ico">🗂️</div>
+              <div class="bw-nav-body">
+                <div class="bw-nav-title">สายการแข่งขัน</div>
+                <div class="bw-nav-sub">แผนผังรอบน็อกเอาต์</div>
+              </div>
+              <span class="bw-nav-arrow">→</span>
             </button>
           </div>
 
-          <!-- 5) โซนจอคะแนนสด -->
-          <div class="lux-live-section">
-            <div class="lux-live-head">
-              <div class="lux-live-title">
+          <!-- 3) โซนจอคะแนนสด -->
+          <div class="bw-live-section">
+            <div class="bw-live-head">
+              <div class="bw-live-title">
                 <span class="pulse-dot"></span>
                 <span>จอคะแนนสด (Live Scoreboard)</span>
               </div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm" style="background:rgba(251,191,36,0.16); color:#fbbf24; border:1px solid rgba(251,191,36,0.35);" onclick="navigateTo('liveScorePage')">📺 เปิดจอใหญ่ (Live TV)</button>
-                <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.08); color:#e2e8f0; border:1px solid rgba(255,255,255,0.16);" onclick="navigateTo('resultsPage')">🥇 สรุปผล</button>
+                <button type="button" class="btn btn-sm" style="background:rgba(250,204,21,0.16); color:#FACC15; border:1px solid rgba(250,204,21,0.4);" onclick="navigateTo('liveScorePage')">📺 เปิดจอใหญ่ (Live TV)</button>
+                <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.08); color:#E2E8F0; border:1px solid rgba(255,255,255,0.18);" onclick="navigateTo('resultsPage')">🥇 สรุปผล</button>
               </div>
             </div>
             <div id="homeLiveBoardContainer"></div>
@@ -595,7 +657,7 @@
     const posterBox = document.getElementById('pubPosterBox');
     if (!posterBox) return;
     const img = posterBox.querySelector('img');
-    if (img && img.src) {
+    if (img && img.src && img.src.indexOf('logo.png') === -1) {
       posterBox.style.setProperty('--poster-bg', 'url("' + img.src.replace(/"/g, '%22') + '")');
     } else {
       posterBox.style.removeProperty('--poster-bg');
@@ -611,7 +673,6 @@
     const nav = document.getElementById('sidebarMenuContainer');
     if (!nav || !nav.children.length) return;
 
-    // 1) ปุ่มผู้จัดการทีม ต่อจากปุ่มสมัครแข่งขัน
     const applyBtn = nav.querySelector('.pub-apply-btn');
     if (applyBtn && !document.getElementById('sideManagerLink')) {
       const mgrBtn = document.createElement('a');
@@ -622,7 +683,6 @@
       applyBtn.insertAdjacentElement('afterend', mgrBtn);
     }
 
-    // 2) ปุ่มโปรไฟล์นักกีฬา ด้านล่างสุดของแถบซ้าย (ต่อจาก สรุปผล)
     let athBtn = document.getElementById('sideAthleteLink');
     if (!athBtn) {
       athBtn = document.createElement('a');
@@ -656,6 +716,16 @@
     });
   }
 
+  function updatePublicHeroStats_() {
+    if (typeof DB === 'undefined') return;
+    const teamsEl = document.getElementById('pubStatTeams');
+    const catsEl = document.getElementById('pubStatCats');
+    const liveEl = document.getElementById('pubStatLive');
+    if (teamsEl) teamsEl.textContent = (DB.players || []).length;
+    if (catsEl) catsEl.textContent = (DB.categories || []).length;
+    if (liveEl) liveEl.textContent = (DB.matches || []).filter(m => m.status === 'Live').length;
+  }
+
   new MutationObserver(() => {
     document.querySelectorAll('button').forEach(btn => {
       if (btn.textContent.trim() === 'เปิดสนาม') btn.style.display = 'none';
@@ -670,29 +740,29 @@
     const liveMatches = (DB.matches || []).filter(m => m.status === 'Live');
     if (!liveMatches.length) {
       box.innerHTML =
-        '<div class="lux-live-empty">' +
+        '<div class="bw-live-empty">' +
           '<div style="font-size:1.5rem; margin-bottom:6px;">🏟️</div>' +
           '<div>ยังไม่มีคู่ที่กำลังแข่งขันสดในขณะนี้</div>' +
-          '<div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.25);" onclick="navigateTo(\'schedulePage\')">ดูคิวแข่งขันถัดไป →</button></div>' +
+          '<div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.28);" onclick="navigateTo(\'schedulePage\')">ดูคิวแข่งขันถัดไป →</button></div>' +
         '</div>';
       return;
     }
-    box.innerHTML = '<div class="lux-live-grid">' + liveMatches.map(m => {
-      const st = (typeof safeParseState === 'function') ? safeParseState(m.scoreStateJson) : { scoreA: 0, scoreB: 0, setsA: 0, setsB: 0 };
-      return '<div class="lux-live-card" style="cursor:pointer;" onclick="navigateTo(\'liveScorePage\')">' +
-        '<div class="lux-live-meta">' +
-          '<span style="color:#10b981;">● LIVE • ' + esc(m.court || 'สนามแข่งขัน') + '</span>' +
+    box.innerHTML = '<div class="bw-live-grid">' + liveMatches.map(m => {
+      const st = (typeof safeParseState === 'function') ? safeParseState(m.scoreStateJson || m.liveJson) : { scoreA: 0, scoreB: 0, setsA: 0, setsB: 0 };
+      return '<div class="bw-live-card" style="cursor:pointer;" onclick="navigateTo(\'liveScorePage\')">' +
+        '<div class="bw-live-meta">' +
+          '<span style="color:#34D399;">● LIVE • ' + esc(m.court || 'สนามแข่งขัน') + '</span>' +
           '<span>' + esc(m.category) + ' • ' + esc(m.matchId) + '</span>' +
         '</div>' +
-        '<div class="lux-live-row">' +
-          '<div class="lux-live-team">' + esc(m.teamA) + '</div>' +
-          '<div class="lux-live-score">' + st.scoreA + '</div>' +
+        '<div class="bw-live-row">' +
+          '<div class="bw-live-team">' + esc(m.teamA) + '</div>' +
+          '<div class="bw-live-score">' + st.scoreA + '</div>' +
         '</div>' +
-        '<div class="lux-live-row">' +
-          '<div class="lux-live-team">' + esc(m.teamB) + '</div>' +
-          '<div class="lux-live-score">' + st.scoreB + '</div>' +
+        '<div class="bw-live-row">' +
+          '<div class="bw-live-team">' + esc(m.teamB) + '</div>' +
+          '<div class="bw-live-score">' + st.scoreB + '</div>' +
         '</div>' +
-        '<div style="margin-top:8px; font-size:0.75rem; color:#94a3b8; display:flex; justify-content:space-between;">' +
+        '<div style="margin-top:8px; font-size:0.75rem; color:#94A3B8; display:flex; justify-content:space-between;">' +
           '<span>' + esc(m.round || '') + '</span>' +
           '<span>เซต: <b style="color:#fff;">' + st.setsA + ' - ' + st.setsB + '</b></span>' +
         '</div>' +
@@ -702,10 +772,12 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     syncPublicTourLinks_();
+    updatePublicHeroStats_();
     if (typeof window.renderOverviewDashboard === 'function') {
       const origOv = window.renderOverviewDashboard;
       window.renderOverviewDashboard = function() {
         origOv.apply(this, arguments);
+        updatePublicHeroStats_();
         renderHomeLiveBoard_();
         syncPosterBackdrop_();
         syncPublicTourLinks_();
