@@ -11,145 +11,228 @@
   <link rel="icon" type="image/png" href="./logo.png">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style id="bwAdminModernStyle">
-  :root {
-    --bw-navy: #08152E;
-    --bw-navy-2: #132952;
-    --bw-cyan: #00D1FF;
-    --bw-gold: #FACC15;
-    --bw-line: rgba(0, 209, 255, 0.22);
-  }
+    :root {
+      --bw-navy: #08152E;
+      --bw-navy-2: #132952;
+      --bw-cyan: #00D1FF;
+      --bw-gold: #FACC15;
+      --bw-line: rgba(0, 209, 255, 0.22);
+    }
 
-  /* Sidebar: กรมท่า + โลโก้ + เส้นขอบ Cyan/Gold */
-  .sidebar {
-    background: linear-gradient(180deg, #08152E 0%, #0B1B3A 100%) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
-  }
-  .sidebar .nav-item,
-  .sidebar .footer-link {
-    border-radius: 12px !important;
-    transition: all .16s ease !important;
-  }
-  .sidebar .nav-item.active,
-  .sidebar .nav-item:hover {
-    border-left: 3px solid var(--bw-cyan) !important;
-    box-shadow: inset 0 0 0 1px rgba(0, 209, 255, 0.18) !important;
-  }
+    /* ===== SIDEBAR & COLLAPSE DESKTOP ===== */
+    .sidebar {
+      background: linear-gradient(180deg, #08152E 0%, #0B1B3A 100%) !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+      transition: transform .22s ease, width .22s ease !important;
+    }
+    .sidebar .nav-item,
+    .sidebar .footer-link {
+      border-radius: 12px !important;
+      transition: all .16s ease !important;
+    }
+    .sidebar .nav-item.active,
+    .sidebar .nav-item:hover {
+      border-left: 3px solid var(--bw-cyan) !important;
+      box-shadow: inset 0 0 0 1px rgba(0, 209, 255, 0.18) !important;
+    }
+    /* แก้ปุ่มจัดการโปรไฟล์ & คูปองใน Sidebar ไม่ให้ทับกัน */
+    .sidebar-footer a.footer-link {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      margin-bottom: 10px !important;
+      padding: 10px 12px !important;
+      line-height: 1.25 !important;
+      position: relative !important;
+      z-index: 1 !important;
+    }
+    @media (min-width: 961px) {
+      body.bw-sidebar-collapsed .sidebar {
+        transform: translateX(-100%) !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        border-right: none !important;
+      }
+      body.bw-sidebar-collapsed .main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+      }
+    }
 
-  /* Topbar: ถอดแถบเส้นหนาเดิม แล้วจัดเป็น Floating Dock สไตล์หน้าสาธารณะ */
-  header.topbar {
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 60 !important;
-    background: linear-gradient(180deg, rgba(244, 247, 252, 0.96) 65%, rgba(244, 247, 252, 0) 100%) !important;
-    backdrop-filter: blur(10px) !important;
-    -webkit-backdrop-filter: blur(10px) !important;
-    border-bottom: none !important;
-    box-shadow: none !important;
-    padding: 0 18px 12px !important;
-    display: flex !important;
-    align-items: flex-start !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    flex-wrap: wrap !important;
-  }
-  header.topbar::after {
-    display: none !important;
-  }
+    /* ===== TOPBAR: ปุ่มเมนูมุมบนซ้าย + DOCK 3 ปุ่มกลางสไตล์หน้าสาธารณะ ===== */
+    header.topbar {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 60 !important;
+      background: linear-gradient(180deg, rgba(244, 247, 252, 0.96) 65%, rgba(244, 247, 252, 0) 100%) !important;
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+      padding: 0 18px 12px !important;
+      min-height: 62px !important;
+      display: flex !important;
+      align-items: flex-start !important;
+      justify-content: center !important;
+      gap: 12px !important;
+    }
+    header.topbar::after {
+      display: none !important;
+    }
+    .bw-topbar-hidden {
+      display: none !important;
+    }
 
-  /* ฝั่งซ้าย: เมนู + ชื่อหน้า */
-  header.topbar > div:first-child {
-    padding-top: 10px !important;
-  }
+    /* ปุ่มเปิด-ปิด Sidebar มุมบนซ้าย */
+    .bw-corner-menu-btn {
+      position: absolute !important;
+      left: 16px !important;
+      top: 10px !important;
+      z-index: 65 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      padding: 8px 14px !important;
+      border-radius: 999px !important;
+      background: var(--bw-navy) !important;
+      color: var(--bw-gold) !important;
+      border: 1px solid rgba(0, 209, 255, 0.4) !important;
+      font-weight: 800 !important;
+      font-size: 0.8rem !important;
+      box-shadow: 0 6px 16px rgba(8, 21, 46, 0.16) !important;
+      cursor: pointer !important;
+    }
+    .bw-corner-menu-btn:hover {
+      background: var(--bw-navy-2) !important;
+      border-color: var(--bw-cyan) !important;
+      transform: translateY(-1px);
+    }
 
-  /* กลุ่มกลาง/ขวา: ทำเป็น Dock โค้งมนห้อยลงมาเหมือนหน้าสาธารณะ */
-  header.topbar > div:last-child {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    scrollbar-width: none !important;
-    max-width: 100% !important;
-    padding: 10px 14px 12px !important;
-    border-radius: 0 0 26px 26px !important;
-    background: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-    border-top: none !important;
-    box-shadow: 0 12px 28px rgba(8, 21, 46, 0.08) !important;
-  }
-  header.topbar > div:last-child::-webkit-scrollbar {
-    display: none !important;
-  }
+    /* แถบ 3 ปุ่มตรงกลางสไตล์ Floating Dock หน้าสาธารณะ */
+    .bw-public-dock {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      scrollbar-width: none !important;
+      max-width: calc(100% - 190px) !important;
+      padding: 10px 18px 12px !important;
+      border-radius: 0 0 26px 26px !important;
+      background: #FFFFFF !important;
+      border: 1px solid #E2E8F0 !important;
+      border-top: none !important;
+      box-shadow: 0 12px 28px rgba(8, 21, 46, 0.08) !important;
+    }
+    .bw-public-dock::-webkit-scrollbar {
+      display: none !important;
+    }
+    .bw-public-dock .btn,
+    .bw-public-dock select,
+    .bw-public-dock a,
+    .bw-public-dock button {
+      border-radius: 999px !important;
+      border: 1px solid #E2E8F0 !important;
+      background: #F8FAFC !important;
+      color: var(--bw-navy) !important;
+      font-weight: 700 !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+      padding: 7px 14px !important;
+      font-size: 0.82rem !important;
+      text-decoration: none !important;
+      transition: all .15s ease !important;
+    }
+    .bw-public-dock .btn:hover,
+    .bw-public-dock a:hover,
+    .bw-public-dock button:hover,
+    .bw-public-dock select:focus {
+      border-color: var(--bw-cyan) !important;
+      background: #F0F9FF !important;
+      color: var(--bw-navy) !important;
+    }
+    @media (max-width: 768px) {
+      header.topbar {
+        justify-content: flex-end !important;
+        padding: 0 12px 10px !important;
+      }
+      .bw-public-dock {
+        max-width: calc(100% - 95px) !important;
+        padding: 8px 12px 10px !important;
+      }
+    }
 
-  header.topbar .btn,
-  header.topbar select,
-  header.topbar a,
-  header.topbar .sync-badge {
-    border-radius: 999px !important;
-    border: 1px solid #E2E8F0 !important;
-    background: #F8FAFC !important;
-    color: var(--bw-navy) !important;
-    font-weight: 700 !important;
-    white-space: nowrap !important;
-    flex-shrink: 0 !important;
-    padding: 7px 13px !important;
-    font-size: 0.8rem !important;
-    box-shadow: none !important;
-  }
-  header.topbar .btn:hover,
-  header.topbar a:hover {
-    border-color: var(--bw-cyan) !important;
-    background: #F0F9FF !important;
-  }
+    /* ===== ปุ่ม เส้น การ์ด ทันสมัยสไตล์ BAD WEB ===== */
+    .card, .kpi-card, .bento-card {
+      border-radius: 22px !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 12px 28px rgba(8, 21, 46, 0.05) !important;
+    }
+    .btn {
+      border-radius: 12px !important;
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease !important;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #08152E 0%, #163168 100%) !important;
+      color: var(--bw-gold) !important;
+      border: 1px solid rgba(0, 209, 255, 0.35) !important;
+      box-shadow: 0 6px 16px rgba(8, 21, 46, 0.16) !important;
+    }
+    .btn-outline {
+      border: 1px solid #CBD5E1 !important;
+    }
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--bw-cyan) !important;
+      box-shadow: 0 4px 12px rgba(0, 209, 255, 0.14) !important;
+    }
+    .tl-progress-track, .progress-track {
+      height: 9px !important;
+      border-radius: 999px !important;
+      background: #E2E8F0 !important;
+      overflow: hidden !important;
+    }
+    .tl-progress-fill, .progress-fill {
+      border-radius: 999px !important;
+      background: linear-gradient(90deg, var(--bw-cyan) 0%, #10B981 100%) !important;
+    }
 
-  /* ปุ่มและเส้นในหน้า Dashboard / การ์ด */
-  .card, .kpi-card, .bento-card {
-    border-radius: 22px !important;
-    border: 1px solid #E2E8F0 !important;
-    box-shadow: 0 12px 28px rgba(8, 21, 46, 0.05) !important;
-  }
-  .btn-primary {
-    background: linear-gradient(135deg, #08152E 0%, #163168 100%) !important;
-    color: var(--bw-gold) !important;
-    border: 1px solid rgba(0, 209, 255, 0.35) !important;
-    border-radius: 12px !important;
-  }
-  .tl-progress-track, .progress-track {
-    height: 9px !important;
-    border-radius: 999px !important;
-    background: #E2E8F0 !important;
-    overflow: hidden !important;
-  }
-  .tl-progress-fill, .progress-fill {
-    border-radius: 999px !important;
-    background: linear-gradient(90deg, var(--bw-cyan) 0%, #10B981 100%) !important;
-  }
-
-  /* แก้ปุ่มซ้อน/ทับกันในโซนคะแนนสด */
-  .lux-live-head,
-  .bw-live-head,
-  [id*="live"] .card-head,
-  [id*="live"] .bento-card-header {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    flex-wrap: wrap !important;
-    gap: 10px !important;
-    position: relative !important;
-    z-index: 2 !important;
-  }
-  .lux-live-head > div:last-child,
-  .bw-live-head > div:last-child {
-    display: flex !important;
-    align-items: center !important;
-    flex-wrap: wrap !important;
-    gap: 8px !important;
-    position: static !important;
-  }
-  .bw-admin-zero-hide {
-    display: none !important;
-  }
-</style>
+    /* ===== แก้ปุ่มซ้อนกันในโซนคะแนนสด + ชื่อทีม ===== */
+    .lux-live-head,
+    .bw-live-head,
+    [id*="live"] .card-head,
+    [id*="live"] .bento-card-header {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+      position: relative !important;
+      z-index: 2 !important;
+    }
+    .lux-live-head > div:last-child,
+    .bw-live-head > div:last-child {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      position: static !important;
+    }
+    .bw-club-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--bw-cyan);
+      letter-spacing: 0.2px;
+      margin-bottom: 2px;
+    }
+    .bw-admin-zero-hide {
+      display: none !important;
+    }
+  </style>
 </head>
 <body>
 
@@ -214,8 +297,8 @@
     <nav class="nav-list" id="sidebarMenuContainer"></nav>
 
     <div class="sidebar-footer">
-      <a href="./admin-athletes.html" class="footer-link" data-role="manager-only" style="text-decoration:none; display:block; margin-bottom:8px; background:rgba(251,191,36,0.16); border:1px solid rgba(251,191,36,0.45); color:#fbbf24; font-weight:800; text-align:center;">🛠️ จัดการโปรไฟล์นักกีฬา</a>
-      <a href="./admin-coupons.html" class="footer-link" style="text-decoration:none; display:block; margin-bottom:8px; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-weight:800; text-align:center;">🎟️ คูปองลูกแบดออนไลน์</a>
+      <a href="./admin-athletes.html" class="footer-link" data-role="manager-only" style="text-decoration:none; background:rgba(251,191,36,0.16); border:1px solid rgba(251,191,36,0.45); color:#fbbf24; font-weight:800; text-align:center;">🛠️ จัดการโปรไฟล์นักกีฬา</a>
+      <a href="./admin-coupons.html" class="footer-link" style="text-decoration:none; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.45); color:#6ee7b7; font-weight:800; text-align:center;">🎟️ คูปองลูกแบดออนไลน์</a>
       <div class="footer-link" onclick="navigateTo('accountPage')">🔑 บัญชีส่วนตัว / เปลี่ยนรหัสผ่าน</div>
       <div class="footer-link" style="color:#f87171; font-weight:700;" onclick="logout()">🚪 ออกจากระบบ</div>
       <div class="profile-box">
@@ -231,14 +314,12 @@
 
   <div class="main-wrapper">
     <header class="topbar">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <button type="button" id="btnSidebarToggle" class="btn btn-outline btn-sm" onclick="toggleSidebar()">☰ เมนู</button>
-        <div>
-          <div id="topbarTitle" style="font-weight:800; font-size:1rem; color:#0b1120;">ภาพรวมการแข่งขัน</div>
-          <div id="topbarTournamentName" style="font-size:0.74rem; color:#64748b;">BAD WEB Tournament</div>
-        </div>
+      <button type="button" id="btnSidebarToggle" class="bw-corner-menu-btn" onclick="bwToggleSidebarSmart()">☰ เมนู</button>
+      <div class="bw-topbar-hidden">
+        <div id="topbarTitle">ภาพรวมการแข่งขัน</div>
+        <div id="topbarTournamentName">BAD WEB Tournament</div>
       </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="bw-topbar-hidden">
         <span class="sync-badge" id="syncStatusBadge">🟢 Supabase Realtime</span>
         <button type="button" class="btn btn-outline btn-sm" onclick="forceSyncNow()">🔄 ซิงค์ข้อมูล</button>
       </div>
@@ -609,8 +690,7 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
           </div>
         </div>
       </section>
-
-      <!-- =================================================================
+<!-- =================================================================
            กลุ่มที่ 3: จัดการแข่งขัน
            ================================================================= -->
       <section id="drawPage" class="page-section">
@@ -1403,7 +1483,21 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 <script src="./court-console-skin.js"></script>
 <script src="./bracket-category-switcher.js?v=1"></script>
 <script id="bwAdminModernScript">
+  /* เปิด/ปิดแถบเมนูด้านซ้ายทั้งบนคอมและมือถือ */
+  window.bwToggleSidebarSmart = function() {
+    if (window.innerWidth > 960) {
+      document.body.classList.toggle('bw-sidebar-collapsed');
+    } else if (typeof toggleSidebar === 'function') {
+      toggleSidebar();
+    } else {
+      const sb = document.getElementById('sidebar');
+      if (sb) sb.classList.toggle('open');
+    }
+  };
+
   (function() {
+    let rafId = null;
+
     function injectAdminSidebarLogo_() {
       const brandBox = document.querySelector('.sidebar .sidebar-brand, .sidebar-brand');
       if (!brandBox || brandBox.querySelector('.bw-side-logo-img')) return;
@@ -1416,36 +1510,103 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
       brandBox.prepend(img);
     }
 
-    function patchAdminLiveCards_() {
-      injectAdminSidebarLogo_();
+    /* จัดระเบียบ Topbar: เหลือเฉพาะปุ่มเมนูมุมบนซ้าย + Dock 3 ปุ่มกลาง ซ่อนส่วนอื่นทั้งหมด */
+    function organizeAdminTopbar_() {
+      const topbar = document.querySelector('header.topbar');
+      if (!topbar) return;
 
-      const players = (typeof DB !== 'undefined' && Array.isArray(DB.players)) ? DB.players : [];
-      document.querySelectorAll('.lux-live-card, .bw-live-card, .live-match-card').forEach(card => {
-        card.querySelectorAll('.lux-live-team, .bw-live-team, .team-name').forEach(el => {
-          const txt = (el.textContent || '').trim();
-          if (!txt || el.dataset.clubPatched) return;
-          const p1 = txt.split('/')[0].trim();
-          const hit = players.find(p =>
-            (p.teamName && p.teamName === txt) ||
-            (p.player1 && p1 && String(p.player1).trim() === p1)
-          );
-          const club = hit && (hit.club || hit.clubName || hit.org);
-          if (club && txt.indexOf(club) === -1) {
-            el.dataset.clubPatched = '1';
-            el.innerHTML = `<div style="font-weight:900;">${club}</div><div style="font-size:0.78rem;opacity:.82;">${txt}</div>`;
-          }
-        });
+      const menuBtn = document.getElementById('btnSidebarToggle');
+      if (menuBtn) {
+        menuBtn.classList.add('bw-corner-menu-btn');
+        if (menuBtn.parentElement !== topbar) {
+          topbar.prepend(menuBtn);
+        }
+      }
 
-        const txtAll = (card.textContent || '').replace(/\s+/g, ' ');
-        if (/\b0\s*-\s*0\b/.test(txtAll) && !/LIVE|กำลังแข่ง/i.test(txtAll)) {
-          card.querySelectorAll('.sets-zero, .score-zero').forEach(n => n.classList.add('bw-admin-zero-hide'));
+      ['topbarTitle', 'topbarTournamentName', 'syncStatusBadge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.parentElement && el.parentElement !== topbar) {
+          el.parentElement.classList.add('bw-topbar-hidden');
+        }
+      });
+
+      Array.from(topbar.children).forEach(child => {
+        if (child === menuBtn) return;
+        if (child.classList.contains('bw-topbar-hidden')) return;
+        if (child.querySelector('#topbarTitle, #syncStatusBadge')) {
+          child.classList.add('bw-topbar-hidden');
+          return;
+        }
+        const hasHubControls =
+          child.matches('a, select, button') ||
+          child.querySelector('select, a[href*="public"], a[href*="hub"], a[href*="poster"]') ||
+          /ศูนย์รวมรายการ|โปสเตอร์|หน้าสาธารณะ/.test(child.textContent || '');
+
+        if (hasHubControls) {
+          child.classList.add('bw-public-dock');
         }
       });
     }
 
-    const obs = new MutationObserver(patchAdminLiveCards_);
+    /* เติมชื่อทีม/สโมสรในการ์ดคะแนนสด และซ่อน 0-0 ส่วนเกิน */
+    function patchAdminLiveCards_() {
+      injectAdminSidebarLogo_();
+      organizeAdminTopbar_();
+
+      const players = (typeof DB !== 'undefined' && Array.isArray(DB.players)) ? DB.players : [];
+      const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+      const cards = document.querySelectorAll(
+        '#liveScoreboardContainer > div, .lux-live-card, .bw-live-card, .live-match-card, [class*="live-card"]'
+      );
+
+      cards.forEach(card => {
+        if (players.length) {
+          card.querySelectorAll('*').forEach(el => {
+            if (el.children.length > 0 || el.dataset.clubPatched) return;
+            const raw = (el.textContent || '').trim();
+            if (!raw || raw.length < 3 || raw.length > 120) return;
+            if (/^Court\s*\d+|SETS|เสิร์ฟ|กำลังแข่ง|^\d+\s*-\s*\d+$|^\d+$/.test(raw)) return;
+
+            const parts = raw.split('/').map(x => norm(x)).filter(Boolean);
+            const hit = players.find(p => {
+              const tn = norm(p.teamName);
+              const p1 = norm(p.player1);
+              const p2 = norm(p.player2);
+              return (tn && tn === norm(raw)) ||
+                     (p1 && parts.includes(p1)) ||
+                     (p2 && parts.includes(p2));
+            });
+
+            const club = hit && String(hit.club || hit.clubName || hit.org || '').trim();
+            if (club && !norm(raw).includes(norm(club))) {
+              el.dataset.clubPatched = '1';
+              el.innerHTML = `<div class="bw-club-tag">${club}</div><div>${raw}</div>`;
+            }
+          });
+        }
+
+        // ซ่อนบรรทัดสกอร์ย่อย 0-0 ที่ซ้ำใต้ SETS 0 - 0
+        card.querySelectorAll('div, span').forEach(n => {
+          if (n.children.length > 0) return;
+          const t = (n.textContent || '').trim();
+          if (t === '0-0') {
+            n.classList.add('bw-admin-zero-hide');
+          }
+        });
+      });
+    }
+
+    function schedulePatch_() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(patchAdminLiveCards_);
+    }
+
+    const obs = new MutationObserver(schedulePatch_);
     window.addEventListener('DOMContentLoaded', () => {
       patchAdminLiveCards_();
+      setTimeout(patchAdminLiveCards_, 400);
+      setTimeout(patchAdminLiveCards_, 1200);
       obs.observe(document.body, { childList: true, subtree: true });
     });
   })();
