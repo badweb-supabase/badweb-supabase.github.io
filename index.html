@@ -61,21 +61,23 @@
 
     /* ===== TOPBAR: เหลือเฉพาะปุ่มเมนูมุมบนซ้าย + DOCK 3 ปุ่มกลาง ===== */
     header.topbar {
-      position: sticky !important;
-      top: 0 !important;
-      z-index: 60 !important;
-      background: linear-gradient(180deg, rgba(244, 247, 252, 0.96) 65%, rgba(244, 247, 252, 0) 100%) !important;
-      backdrop-filter: blur(10px) !important;
-      -webkit-backdrop-filter: blur(10px) !important;
-      border-bottom: none !important;
-      box-shadow: none !important;
-      padding: 0 18px 12px !important;
-      min-height: 62px !important;
-      display: flex !important;
-      align-items: flex-start !important;
-      justify-content: center !important;
-      gap: 12px !important;
-    }
+   position: sticky !important;
+   top: 0 !important;
+   z-index: 60 !important;
+   width: 100% !important;
+   box-sizing: border-box !important;
+   background: linear-gradient(180deg, rgba(244, 247, 252, 0.96) 65%, rgba(244, 247, 252, 0) 100%) !important;
+   backdrop-filter: blur(10px) !important;
+   -webkit-backdrop-filter: blur(10px) !important;
+   border-bottom: none !important;
+   box-shadow: none !important;
+   padding: 0 110px 12px !important;
+   min-height: 62px !important;
+   display: flex !important;
+   align-items: flex-start !important;
+   justify-content: center !important;
+   gap: 12px !important;
+ }
     header.topbar::after {
       display: none !important;
     }
@@ -116,21 +118,22 @@
 
     /* แถบ 3 ปุ่มตรงกลางสไตล์ Floating Dock หน้าสาธารณะ */
     header.topbar > .bw-public-dock {
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 8px !important;
-      flex-wrap: nowrap !important;
-      overflow-x: auto !important;
-      scrollbar-width: none !important;
-      max-width: calc(100% - 190px) !important;
-      padding: 10px 18px 12px !important;
-      border-radius: 0 0 26px 26px !important;
-      background: #FFFFFF !important;
-      border: 1px solid #E2E8F0 !important;
-      border-top: none !important;
-      box-shadow: 0 12px 28px rgba(8, 21, 46, 0.08) !important;
-    }
+   display: inline-flex !important;
+   align-items: center !important;
+   justify-content: center !important;
+   gap: 8px !important;
+   flex-wrap: nowrap !important;
+   overflow-x: auto !important;
+   scrollbar-width: none !important;
+   margin: 0 auto !important;
+   max-width: 100% !important;
+   padding: 10px 18px 12px !important;
+   border-radius: 0 0 26px 26px !important;
+   background: #FFFFFF !important;
+   border: 1px solid #E2E8F0 !important;
+   border-top: none !important;
+   box-shadow: 0 12px 28px rgba(8, 21, 46, 0.08) !important;
+ }
     header.topbar > .bw-public-dock::-webkit-scrollbar {
       display: none !important;
     }
@@ -159,15 +162,16 @@
       color: var(--bw-navy) !important;
     }
     @media (max-width: 768px) {
-      header.topbar {
-        justify-content: flex-end !important;
-        padding: 0 12px 10px !important;
-      }
-      header.topbar > .bw-public-dock {
-        max-width: calc(100% - 95px) !important;
-        padding: 8px 12px 10px !important;
-      }
-    }
+   header.topbar {
+     justify-content: flex-start !important;
+     padding: 0 12px 10px 96px !important;
+   }
+   header.topbar > .bw-public-dock {
+     max-width: 100% !important;
+     margin: 0 !important;
+     padding: 8px 12px 10px !important;
+   }
+ }
 
     /* ===== ปุ่ม เส้น การ์ด ทันสมัยสไตล์ BAD WEB ===== */
     .card, .kpi-card, .bento-card {
