@@ -37,7 +37,7 @@
       padding-bottom: 64px;
     }
 
-    /* ===== TOPBAR (BAD WEB SIGNATURE) ===== */
+    /* ===== TOPBAR ===== */
     .topbar {
       position: sticky; top: 0; z-index: 50;
       background: rgba(8, 21, 46, 0.96);
@@ -158,15 +158,17 @@
       cursor: pointer; transition: all .15s ease;
     }
     .preset-chip:hover { border-color: var(--emerald-dark); color: var(--emerald-dark); background: #ECFDF5; }
+    .preset-chip.is-red:hover { border-color: var(--red); color: var(--red); background: #FEF2F2; }
 
     /* ===== ACTION PANELS ===== */
     .side-box {
       border: 1.5px solid #E2E8F0; border-radius: 20px; padding: 18px;
       background: #F8FAFC; display: flex; flex-direction: column;
     }
-    .side-box.is-a { border-top: 4px solid #1D4ED8; }
     .side-box.is-b { border-top: 4px solid #10B981; }
     .side-box.is-refund { border-top: 4px solid #F59E0B; }
+    .side-box.is-queue { border-top: 4px solid #0284C7; }
+    .side-box.is-deduct { border-top: 4px solid #DC2626; }
 
     .panel-title { font-weight: 900; font-size: 0.96rem; margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
     .lookup-row { display: flex; gap: 8px; }
@@ -195,6 +197,24 @@
       color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1.1;
     }
     .bal-big.is-low { color: #F87171; }
+
+    /* Queue Check Box */
+    .queue-info-box {
+      margin-top: 12px; padding: 14px 16px; border-radius: 16px;
+      background: #FFFFFF; border: 1.5px solid #BAE6FD; display: none;
+    }
+    .queue-info-box.show { display: block; }
+    .q-match-teams {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center;
+      padding: 10px 12px; border-radius: 12px; background: #F0F9FF; margin: 8px 0 10px;
+      font-size: 0.86rem; font-weight: 800; color: var(--navy);
+    }
+    .q-vs { font-size: 0.72rem; font-weight: 900; color: #0284C7; background: #E0F2FE; padding: 3px 8px; border-radius: 999px; }
+    .q-tx-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 10px; border-radius: 10px; background: #F8FAFC; border: 1px solid #E2E8F0;
+      font-size: 0.8rem; margin-top: 6px;
+    }
 
     /* ===== KPI CARDS ===== */
     .kpi-card {
@@ -233,9 +253,48 @@
 
     .pill-pos { color: #059669; font-weight: 900; font-variant-numeric: tabular-nums; }
     .pill-neg { color: #DC2626; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .search-inline { max-width: 260px; padding: 8px 13px; border-radius: 999px; font-size: 0.82rem; }
 
-    .search-inline {
-      max-width: 260px; padding: 8px 13px; border-radius: 999px; font-size: 0.82rem;
+    /* ===== CONFIRMATION MODAL ===== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(8, 21, 46, 0.72); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 440px; background: #FFFFFF; border-radius: 24px;
+      overflow: hidden; box-shadow: 0 24px 60px rgba(8, 21, 46, 0.4);
+      animation: popIn .18s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-head {
+      padding: 18px 22px; background: var(--navy); color: #FFFFFF;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .modal-head-ico {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+      background: rgba(255,255,255,0.12);
+    }
+    .modal-title { font-size: 1.02rem; font-weight: 900; }
+    .modal-body { padding: 20px 22px; }
+    .confirm-rows {
+      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .confirm-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 0.86rem;
+    }
+    .confirm-row + .confirm-row { padding-top: 8px; border-top: 1px dashed #E2E8F0; }
+    .confirm-lbl { color: var(--muted); font-weight: 600; }
+    .confirm-val { color: var(--navy); font-weight: 800; text-align: right; }
+    .modal-foot {
+      padding: 0 22px 20px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px;
     }
 
     @media (max-width: 820px) {
@@ -243,6 +302,7 @@
       .tabs { border-radius: 18px; }
       .tab-btn { border-radius: 12px; }
       .card { padding: 18px; }
+      .q-match-teams { grid-template-columns: 1fr; text-align: center; }
     }
   </style>
 </head>
@@ -326,7 +386,7 @@
               <span>💵 ยอดรับเงินที่ต้องเก็บ</span>
               <b id="topupCashPreview">500 บาท</b>
             </div>
-            <button type="button" id="btnTopup" class="btn btn-green" style="width:100%; margin-top:auto;" onclick="handleTopup()">✅ ยืนยันเติมคูปอง</button>
+            <button type="button" id="btnTopup" class="btn btn-green" style="width:100%; margin-top:auto;" onclick="requestTopupConfirm()">✅ ยืนยันเติมคูปอง</button>
           </div>
 
           <!-- กล่องแลกคืน -->
@@ -342,9 +402,9 @@
             </div>
             <div class="cash-calc is-out" style="margin-top:auto;">
               <span>💸 ยอดเงินที่ต้องคืนให้ลูกค้า</span>
-              <b id="refundCashPreview">-</b>
+              <b id="refundCashPreview">ค้นหาเบอร์ก่อน</b>
             </div>
-            <button type="button" id="btnRefund" class="btn btn-amber" style="width:100%;" onclick="handleRefund()">💸 ยืนยันแลกคูปองคืน</button>
+            <button type="button" id="btnRefund" class="btn btn-amber" style="width:100%;" onclick="requestRefundConfirm()">💸 ยืนยันแลกคูปองคืน</button>
           </div>
         </div>
       </div>
@@ -396,70 +456,90 @@
       </div>
     </section>
 
-    <!-- TAB 3: ตัดคูปองนอกรอบ -->
+    <!-- TAB 3: ตัดลูกแบดนอกรอบ (ฝั่งเดียว + เช็กคิวค้างจ่าย) -->
     <section id="secDeduct" style="display:none;">
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">✂️ ตัดลูกแบดนอกรอบที่โต๊ะกลาง</div>
-            <div class="card-sub">สำหรับจ่ายส่วนที่ค้าง หรือตัดย้อนหลังกรณีกรรมการไม่ได้ตัดในสนาม</div>
+            <div class="card-title">✂️ ตัดลูกแบดนอกรอบ (โต๊ะกลาง)</div>
+            <div class="card-sub">กรอกเลขคิวเพื่อตรวจสอบคู่แข่งและประวัติการตัดลูก แล้วกรอกเบอร์โทรเจ้าของคูปองเพื่อตัดลูก</div>
           </div>
         </div>
 
-        <div class="grid-2" style="margin-bottom:16px;">
-          <div class="form-group" style="margin-bottom:0;">
-            <label for="dedMatchCode">เลขคิว (เช่น คิวที่ 12)</label>
-            <input type="text" id="dedMatchCode" placeholder="ระบุคิวที่เพื่อเก็บเป็นประวัติ">
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label for="dedShuttles">จำนวนลูกแบดที่ใช้ (ตั้งค่าให้ทั้ง 2 ฝ่ายอัตโนมัติ)</label>
-            <input type="number" id="dedShuttles" min="1" max="30" value="1" oninput="syncShuttlesToBothSides(this.value)">
-          </div>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:16px;">
-          <!-- ฝ่าย A -->
-          <div class="side-box is-a">
-            <div class="panel-title" style="color:#1E3A8A;">🔵 ฝ่าย A (เบอร์โทรเจ้าของคูปอง)</div>
-            <div class="form-group">
-              <label>เบอร์โทรรหัสคูปอง (จ่ายแทนทีมอื่นได้)</label>
+        <div class="grid-2">
+          <!-- ซ้าย: เช็กคิวและประวัติการตัดลูกในคิวนี้ -->
+          <div class="side-box is-queue">
+            <div class="panel-title" style="color:#0369A1;">🔎 1. ระบุคิวแข่งขัน & เช็กค้างจ่าย</div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="dedQueueInput">เลขคิว (เช่น 12 หรือ คิวที่ 12)</label>
               <div class="lookup-row">
-                <input type="tel" id="phoneA" placeholder="08xxxxxxxx" onkeydown="if(event.key==='Enter'){ event.preventDefault(); lookupSide('A'); }">
-                <button type="button" class="btn btn-primary" onclick="lookupSide('A')">🔍 ตรวจสอบ</button>
+                <input type="text" id="dedQueueInput" placeholder="กรอกเลขคิวเพื่อบันทึกประวัติและตรวจสอบ" onkeydown="if(event.key==='Enter'){ event.preventDefault(); lookupQueueInfo(); }">
+                <button type="button" class="btn btn-primary" onclick="lookupQueueInfo()">🔍 เช็กคิวนี้</button>
               </div>
             </div>
-            <div id="ownerCardA" class="owner-card"></div>
-            <div class="form-group" style="margin-top:12px; margin-bottom:0;">
-              <label>จำนวนลูกที่ตัดฝ่าย A</label>
-              <input type="number" id="qtyA" min="0" max="30" value="1">
-            </div>
+
+            <div id="queueInfoBox" class="queue-info-box"></div>
           </div>
 
-          <!-- ฝ่าย B -->
-          <div class="side-box is-b">
-            <div class="panel-title" style="color:#065F46;">🟢 ฝ่าย B (เบอร์โทรเจ้าของคูปอง)</div>
+          <!-- ขวา: กรอกเบอร์โทรเจ้าของคูปอง -> ชื่อเจ้าของ -> จำนวนลูก -> ตัด -->
+          <div class="side-box is-deduct">
+            <div class="panel-title" style="color:#B91C1C;">✂️ 2. ตัดลูกแบดจากเบอร์เจ้าของคูปอง</div>
             <div class="form-group">
-              <label>เบอร์โทรรหัสคูปอง (จ่ายแทนทีมอื่นได้)</label>
+              <label for="dedPhone">เบอร์โทรเจ้าของคูปอง (10 หลัก)</label>
               <div class="lookup-row">
-                <input type="tel" id="phoneB" placeholder="08xxxxxxxx" onkeydown="if(event.key==='Enter'){ event.preventDefault(); lookupSide('B'); }">
-                <button type="button" class="btn btn-green" onclick="lookupSide('B')">🔍 ตรวจสอบ</button>
+                <input type="tel" id="dedPhone" placeholder="08xxxxxxxx" onkeydown="if(event.key==='Enter'){ event.preventDefault(); lookupDeductOwner(); }">
+                <button type="button" class="btn btn-primary" onclick="lookupDeductOwner()">🔍 ตรวจสอบ</button>
               </div>
             </div>
-            <div id="ownerCardB" class="owner-card"></div>
-            <div class="form-group" style="margin-top:12px; margin-bottom:0;">
-              <label>จำนวนลูกที่ตัดฝ่าย B</label>
-              <input type="number" id="qtyB" min="0" max="30" value="1">
+
+            <div id="dedOwnerCard" class="owner-card" style="margin-bottom:14px;"></div>
+
+            <div class="preset-row">
+              <button type="button" class="preset-chip is-red" onclick="$('dedQty').value=1">1 ลูก</button>
+              <button type="button" class="preset-chip is-red" onclick="$('dedQty').value=2">2 ลูก</button>
+              <button type="button" class="preset-chip is-red" onclick="$('dedQty').value=3">3 ลูก</button>
+              <button type="button" class="preset-chip is-red" onclick="$('dedQty').value=4">4 ลูก</button>
             </div>
+
+            <div class="form-group">
+              <label for="dedQty">จำนวนลูกแบดที่ต้องการตัด</label>
+              <input type="number" id="dedQty" min="1" max="30" value="1">
+            </div>
+
+            <div class="form-group">
+              <label for="dedNote">หมายเหตุ (เช่น ทีม A จ่ายค้าง / ตัดย้อนหลัง)</label>
+              <input type="text" id="dedNote" placeholder="ตัดลูกแบดนอกรอบ (โต๊ะกลาง)">
+            </div>
+
+            <button type="button" id="btnDeductSingle" class="btn btn-red" style="width:100%; padding:13px; font-size:0.95rem; margin-top:auto;" onclick="requestDeductConfirm()">
+              ✂️ ตัดลูกแบด
+            </button>
           </div>
         </div>
-
-        <button type="button" id="btnDeductBoth" class="btn btn-red" style="width:100%; padding:14px; font-size:0.96rem;" onclick="handleDeductBoth()">
-          ✂️ ยืนยันตัดลูกแบดทั้ง 2 ฝ่าย (หรือฝ่ายที่กรอกเบอร์)
-        </button>
       </div>
     </section>
   </div>
 </main>
+
+<!-- CONFIRMATION MODAL (กันกดพลาดทุกปุ่ม) -->
+<div id="confirmModal" class="modal-backdrop" onclick="if(event.target===this) closeConfirmModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div id="cmIcon" class="modal-head-ico">✅</div>
+      <div>
+        <div id="cmTitle" class="modal-title">ยืนยันการทำรายการ</div>
+        <div id="cmSub" style="font-size:0.74rem; color:#94A3B8;">กรุณาตรวจสอบข้อมูลก่อนกดยืนยัน</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div id="cmRows" class="confirm-rows"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeConfirmModal()">ยกเลิก</button>
+      <button type="button" id="cmOkBtn" class="btn btn-green">ยืนยันทำรายการ</button>
+    </div>
+  </div>
+</div>
 
 <script src="./supabase-config.js"></script>
 <script>
@@ -469,10 +549,11 @@
   const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
   const cleanPhone = s => String(s || '').replace(/[^0-9]/g, '');
 
-  let sideState = { A: null, B: null };
   let deskOwner = null;
+  let dedOwner = null;
   let cachedAccounts = [];
   let cachedTxs = [];
+  let pendingConfirmAction = null;
 
   function showAlert(msg, type = 'err') {
     const el = $('alertBox');
@@ -492,6 +573,40 @@
     if (tab === 'report') loadCouponDashboard();
   }
 
+  /* ===== CONFIRMATION MODAL ===== */
+  function openConfirmModal({ icon, title, sub, rows, btnText, btnClass, onConfirm }) {
+    $('cmIcon').textContent = icon || '✅';
+    $('cmTitle').textContent = title || 'ยืนยันการทำรายการ';
+    $('cmSub').textContent = sub || 'กรุณาตรวจสอบข้อมูลให้ถูกต้องก่อนยืนยัน';
+    $('cmRows').innerHTML = (rows || []).map(r => `
+      <div class="confirm-row">
+        <span class="confirm-lbl">${esc(r.label)}</span>
+        <span class="confirm-val" style="${r.style || ''}">${esc(r.value)}</span>
+      </div>
+    `).join('');
+    const okBtn = $('cmOkBtn');
+    okBtn.textContent = btnText || 'ยืนยัน';
+    okBtn.className = 'btn ' + (btnClass || 'btn-green');
+    pendingConfirmAction = onConfirm;
+    $('confirmModal').classList.add('show');
+  }
+
+  function closeConfirmModal() {
+    $('confirmModal').classList.remove('show');
+    pendingConfirmAction = null;
+  }
+
+  $('cmOkBtn').addEventListener('click', async () => {
+    const fn = pendingConfirmAction;
+    closeConfirmModal();
+    if (typeof fn === 'function') await fn();
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeConfirmModal();
+  });
+
+  /* ===== TAB 1: TOPUP & REFUND ===== */
   function setTopupQty(n) {
     $('topupQty').value = n;
     updateCashPreviews();
@@ -510,83 +625,6 @@
       $('refundCashPreview').textContent = `${(rQty * price).toLocaleString('th-TH')} บาท (${rQty} ลูก)`;
     }
     renderDeskOwnerCard();
-  }
-
-  function syncShuttlesToBothSides(val) {
-    const n = Math.max(0, parseInt(val || '0', 10) || 0);
-    $('qtyA').value = n;
-    $('qtyB').value = n;
-  }
-
-  async function lookupSide(side) {
-    hideAlert();
-    const phone = cleanPhone($(`phone${side}`).value);
-    const card = $(`ownerCard${side}`);
-    sideState[side] = null;
-    if (!phone) { card.classList.remove('show'); return; }
-    try {
-      const { data, error } = await sb.rpc('coupon_lookup_by_phone', { p_phone: phone });
-      if (error) throw error;
-      sideState[side] = data;
-      const qty = parseInt($(`qty${side}`).value || '0', 10) || 0;
-      const isLow = data.balance < qty;
-      card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div>
-            <div style="font-size:0.74rem; color:#94A3B8;">เจ้าของคูปอง (${esc(data.phone)})</div>
-            <div style="font-weight:900; font-size:0.98rem; color:#FFFFFF;">${esc(data.owner_name)}</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:0.72rem; color:#94A3B8;">คงเหลือ</div>
-            <div class="bal-big ${isLow ? 'is-low' : ''}">${data.balance} ลูก</div>
-          </div>
-        </div>
-        ${isLow ? '<div style="margin-top:8px; font-size:0.78rem; color:#FCA5A5; font-weight:700;">⚠️ คงเหลือไม่พอตัด สามารถลดจำนวนลงก่อนตัดได้</div>' : ''}
-      `;
-      card.classList.add('show');
-    } catch (err) {
-      card.innerHTML = `<div style="color:#FCA5A5; font-size:0.82rem; font-weight:700;">❌ ${esc(err.message)}</div>`;
-      card.classList.add('show');
-    }
-  }
-
-  async function handleDeductBoth() {
-    hideAlert();
-    const pA = cleanPhone($('phoneA').value);
-    const pB = cleanPhone($('phoneB').value);
-    const qA = parseInt($('qtyA').value || '0', 10) || 0;
-    const qB = parseInt($('qtyB').value || '0', 10) || 0;
-    const queueLabel = $('dedMatchCode').value.trim();
-
-    if ((!pA || qA <= 0) && (!pB || qB <= 0)) {
-      return showAlert('กรุณากรอกเบอร์โทรศัพท์และจำนวนลูกแบดอย่างน้อย 1 ฝ่าย');
-    }
-
-    const btn = $('btnDeductBoth'); btn.disabled = true; btn.textContent = '⏳ กำลังตัดลูกแบด...';
-    const results = [];
-    try {
-      if (pA && qA > 0) {
-        const { data, error } = await sb.rpc('umpire_coupon_deduct', {
-          p_phone: pA, p_amount: qA, p_match_code: queueLabel, p_note: 'ตัดลูกแบดฝ่าย A (โต๊ะกลาง)'
-        });
-        if (error) throw new Error('ฝ่าย A: ' + error.message);
-        results.push(`ฝ่าย A (${data.owner_name}) -${data.deducted} ลูก (เหลือ ${data.balance})`);
-      }
-      if (pB && qB > 0) {
-        const { data, error } = await sb.rpc('umpire_coupon_deduct', {
-          p_phone: pB, p_amount: qB, p_match_code: queueLabel, p_note: 'ตัดลูกแบดฝ่าย B (โต๊ะกลาง)'
-        });
-        if (error) throw new Error('ฝ่าย B: ' + error.message);
-        results.push(`ฝ่าย B (${data.owner_name}) -${data.deducted} ลูก (เหลือ ${data.balance})`);
-      }
-      showAlert('✅ ตัดลูกแบดสำเร็จ: ' + results.join(' | '), 'ok');
-      if (pA) await lookupSide('A');
-      if (pB) await lookupSide('B');
-    } catch (err) {
-      showAlert(err.message || String(err));
-    } finally {
-      btn.disabled = false; btn.textContent = '✂️ ยืนยันตัดลูกแบดทั้ง 2 ฝ่าย (หรือฝ่ายที่กรอกเบอร์)';
-    }
   }
 
   function renderDeskOwnerCard() {
@@ -626,11 +664,36 @@
     }
   }
 
-  async function handleTopup() {
+  async function requestTopupConfirm() {
     hideAlert();
     const phone = cleanPhone($('deskPhone').value);
     const qty = parseInt($('topupQty').value || '0', 10) || 0;
     if (!phone || qty <= 0) return showAlert('กรุณากรอกเบอร์โทรและจำนวนลูกที่ต้องการเติม');
+    if (!deskOwner || cleanPhone(deskOwner.phone) !== phone) {
+      await lookupDesk();
+    }
+    const price = Math.max(0, parseFloat($('couponPriceInput').value || '0') || 0);
+    const money = (qty * price).toLocaleString('th-TH');
+    const note = $('topupNote').value.trim() || '-';
+
+    openConfirmModal({
+      icon: '➕',
+      title: 'ยืนยันการเติมลูกแบด',
+      sub: 'ตรวจสอบชื่อเจ้าของและยอดเงินก่อนบันทึก',
+      btnText: '✅ ยืนยันเติมคูปอง',
+      btnClass: 'btn-green',
+      rows: [
+        { label: 'เจ้าของคูปอง', value: deskOwner ? deskOwner.owner_name : 'สมาชิกใหม่ / ตามเบอร์โทร' },
+        { label: 'เบอร์โทร', value: phone },
+        { label: 'จำนวนที่เติม', value: `+${qty} ลูก`, style: 'color:#059669; font-size:1.05rem;' },
+        { label: 'ยอดรับเงิน', value: `${money} บาท`, style: 'color:#059669;' },
+        { label: 'หมายเหตุ', value: note }
+      ],
+      onConfirm: () => executeTopup(phone, qty)
+    });
+  }
+
+  async function executeTopup(phone, qty) {
     const btn = $('btnTopup'); btn.disabled = true; btn.textContent = '⏳ กำลังเติม...';
     try {
       const { data, error } = await sb.rpc('admin_coupon_topup', {
@@ -647,14 +710,40 @@
     }
   }
 
-  async function handleRefund() {
+  async function requestRefundConfirm() {
     hideAlert();
     const phone = cleanPhone($('deskPhone').value);
-    const rawQty = $('refundQty').value.trim();
-    const qty = rawQty ? parseInt(rawQty, 10) : null;
     if (!phone) return showAlert('กรุณากรอกเบอร์โทรก่อน');
-    if (!confirm('ยืนยันการแลกคูปองคืนเป็นเงิน?')) return;
+    if (!deskOwner || cleanPhone(deskOwner.phone) !== phone) {
+      await lookupDesk();
+      if (!deskOwner) return;
+    }
+    const rawQty = $('refundQty').value.trim();
+    const qty = rawQty ? parseInt(rawQty, 10) : Number(deskOwner.balance || 0);
+    if (!qty || qty <= 0) return showAlert('ไม่มีลูกแบดคงเหลือสำหรับแลกคืน');
 
+    const price = Math.max(0, parseFloat($('couponPriceInput').value || '0') || 0);
+    const money = (qty * price).toLocaleString('th-TH');
+    const note = $('refundNote').value.trim() || '-';
+
+    openConfirmModal({
+      icon: '💸',
+      title: 'ยืนยันการแลกคูปองคืนเป็นเงิน',
+      sub: 'ตรวจสอบจำนวนลูกและยอดเงินคืนให้ถูกต้อง',
+      btnText: '💸 ยืนยันแลกคืน',
+      btnClass: 'btn-amber',
+      rows: [
+        { label: 'เจ้าของคูปอง', value: deskOwner.owner_name },
+        { label: 'เบอร์โทร', value: phone },
+        { label: 'จำนวนที่แลกคืน', value: `${qty} ลูก ${rawQty ? '' : '(คืนทั้งหมด)'}`, style: 'color:#B45309; font-size:1.05rem;' },
+        { label: 'ยอดเงินที่ต้องคืน', value: `${money} บาท`, style: 'color:#B45309;' },
+        { label: 'หมายเหตุ', value: note }
+      ],
+      onConfirm: () => executeRefund(phone, rawQty ? parseInt(rawQty, 10) : null)
+    });
+  }
+
+  async function executeRefund(phone, qty) {
     const btn = $('btnRefund'); btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...';
     try {
       const { data, error } = await sb.rpc('admin_coupon_refund', {
@@ -674,6 +763,170 @@
     }
   }
 
+  /* ===== TAB 3: SINGLE-SIDE DEDUCT + QUEUE CHECK ===== */
+  async function lookupQueueInfo() {
+    hideAlert();
+    const raw = $('dedQueueInput').value.trim();
+    const box = $('queueInfoBox');
+    if (!raw) { box.classList.remove('show'); return; }
+
+    const qNum = parseInt(raw.replace(/[^0-9]/g, ''), 10);
+    box.innerHTML = '<div style="font-size:0.82rem; color:#64748B;">⏳ กำลังตรวจสอบข้อมูลคิว...</div>';
+    box.classList.add('show');
+
+    let matchHtml = '';
+    let txHtml = '';
+
+    // 1. ค้นหาข้อมูลแมตช์จากตาราง matches
+    try {
+      const activeTid = localStorage.getItem('BADWEB_ACTIVE_TOURNAMENT_ID') || '';
+      if (qNum) {
+        let q = sb.from('matches').select('*').eq('queue_no', qNum).limit(3);
+        if (activeTid) q = q.eq('tournament_id', activeTid);
+        const { data: ms } = await q;
+        if (ms && ms.length) {
+          const m = ms[0];
+          const tA = m.team_a || m.teamA || '-';
+          const tB = m.team_b || m.teamB || '-';
+          const cat = m.category || m.category_code || '';
+          const court = m.court ? `สนาม ${m.court}` : 'ยังไม่ลงสนาม';
+          matchHtml = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-weight:900; color:#0369A1;">🏸 คิวที่ ${qNum} ${cat ? '• รุ่น ' + esc(cat) : ''}</span>
+              <span style="font-size:0.75rem; color:#64748B; font-weight:700;">${esc(court)} (${esc(m.status || '-')})</span>
+            </div>
+            <div class="q-match-teams">
+              <div>${esc(tA)}</div>
+              <span class="q-vs">VS</span>
+              <div style="text-align:right;">${esc(tB)}</div>
+            </div>
+          `;
+        } else {
+          matchHtml = `<div style="font-size:0.82rem; color:#64748B; margin-bottom:8px;">ไม่พบตารางแมตช์ของคิวที่ ${qNum} (ยังสามารถบันทึกคิวนี้ตอนตัดลูกได้ปกติ)</div>`;
+        }
+      }
+    } catch (e) {
+      matchHtml = '';
+    }
+
+    // 2. เช็กประวัติการตัดลูกแบดของคิวนี้ (จาก cachedTxs หรือดึงตรงจากตาราง)
+    try {
+      let txs = [];
+      const searchKeys = [raw.toLowerCase()];
+      if (qNum) searchKeys.push(String(qNum), `คิว ${qNum}`, `คิวที่ ${qNum}`);
+
+      if (cachedTxs.length) {
+        txs = cachedTxs.filter(t => t.tx_type === 'DEDUCT' && searchKeys.some(k => String(t.match_code || '').toLowerCase().includes(k)));
+      } else {
+        const { data: dbTxs } = await sb
+          .from('coupon_transactions')
+          .select('*')
+          .eq('tx_type', 'DEDUCT')
+          .ilike('match_code', `%${qNum || raw}%`)
+          .order('created_at', { ascending: false })
+          .limit(10);
+        txs = dbTxs || [];
+      }
+
+      if (txs.length) {
+        txHtml = `<div style="font-size:0.76rem; font-weight:800; color:#065F46; margin-top:6px;">✅ ประวัติที่ตัดลูกแบดแล้วในคิวนี้ (${txs.length} รายการ):</div>` +
+          txs.map(t => `
+            <div class="q-tx-item">
+              <div><b>${esc(t.owner_name || t.phone || '-')}</b> <span style="color:#64748B;">(${esc(t.note || 'ตัดลูกแบด')})</span></div>
+              <b style="color:#DC2626;">${t.amount} ลูก</b>
+            </div>
+          `).join('');
+      } else {
+        txHtml = `<div style="font-size:0.8rem; color:#B45309; font-weight:700; background:#FFFBEB; padding:8px 10px; border-radius:10px; border:1px solid #FDE68A;">⚠️ ยังไม่มีประวัติการตัดลูกแบดในคิวนี้</div>`;
+      }
+    } catch (e) {
+      txHtml = `<div style="font-size:0.76rem; color:#64748B;">พร้อมบันทึกเลขคิว "${esc(raw)}" ลงประวัติเมื่อตัดลูกแบด</div>`;
+    }
+
+    box.innerHTML = matchHtml + txHtml;
+  }
+
+  async function lookupDeductOwner() {
+    hideAlert();
+    const phone = cleanPhone($('dedPhone').value);
+    const card = $('dedOwnerCard');
+    dedOwner = null;
+    if (!phone) { card.classList.remove('show'); return; }
+    try {
+      const { data, error } = await sb.rpc('coupon_lookup_by_phone', { p_phone: phone });
+      if (error) throw error;
+      dedOwner = data;
+      const qty = parseInt($('dedQty').value || '1', 10) || 1;
+      const isLow = data.balance < qty;
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div style="font-size:0.74rem; color:#94A3B8;">เจ้าของคูปอง (${esc(data.phone)})</div>
+            <div style="font-weight:900; font-size:1.05rem; color:#FFFFFF;">${esc(data.owner_name)}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.72rem; color:#94A3B8;">คงเหลือ</div>
+            <div class="bal-big ${isLow ? 'is-low' : ''}">${data.balance} ลูก</div>
+          </div>
+        </div>
+        ${isLow ? '<div style="margin-top:8px; font-size:0.78rem; color:#FCA5A5; font-weight:700;">⚠️ คงเหลือไม่พอตัด กรุณาเติมลูกแบดหรือลดจำนวนลง</div>' : ''}
+      `;
+      card.classList.add('show');
+    } catch (err) {
+      card.innerHTML = `<div style="color:#FCA5A5; font-size:0.82rem; font-weight:700;">❌ ${esc(err.message)}</div>`;
+      card.classList.add('show');
+    }
+  }
+
+  async function requestDeductConfirm() {
+    hideAlert();
+    const phone = cleanPhone($('dedPhone').value);
+    const qty = parseInt($('dedQty').value || '0', 10) || 0;
+    const queueLabel = $('dedQueueInput').value.trim();
+    const note = $('dedNote').value.trim() || 'ตัดลูกแบดนอกรอบ (โต๊ะกลาง)';
+
+    if (!phone || qty <= 0) return showAlert('กรุณากรอกเบอร์โทรศัพท์และจำนวนลูกแบดที่ต้องการตัด');
+    if (!dedOwner || cleanPhone(dedOwner.phone) !== phone) {
+      await lookupDeductOwner();
+      if (!dedOwner) return;
+    }
+
+    openConfirmModal({
+      icon: '✂️',
+      title: 'ยืนยันการตัดลูกแบด',
+      sub: 'ตรวจสอบชื่อเจ้าของและจำนวนลูกก่อนกดตัด',
+      btnText: '✂️ ยืนยันตัดลูกแบด',
+      btnClass: 'btn-red',
+      rows: [
+        { label: 'เจ้าของคูปอง', value: dedOwner.owner_name },
+        { label: 'เบอร์โทร', value: phone },
+        { label: 'คงเหลือปัจจุบัน', value: `${dedOwner.balance} ลูก` },
+        { label: 'จำนวนที่ตัด', value: `-${qty} ลูก`, style: 'color:#DC2626; font-size:1.05rem;' },
+        { label: 'คิวแข่งขัน', value: queueLabel || 'ไม่ระบุคิว' },
+        { label: 'หมายเหตุ', value: note }
+      ],
+      onConfirm: () => executeDeductSingle(phone, qty, queueLabel, note)
+    });
+  }
+
+  async function executeDeductSingle(phone, qty, queueLabel, note) {
+    const btn = $('btnDeductSingle'); btn.disabled = true; btn.textContent = '⏳ กำลังตัดลูกแบด...';
+    try {
+      const { data, error } = await sb.rpc('umpire_coupon_deduct', {
+        p_phone: phone, p_amount: qty, p_match_code: queueLabel, p_note: note
+      });
+      if (error) throw error;
+      showAlert(`✅ ตัดลูกแบด ${data.owner_name} (-${data.deducted} ลูก) เรียบร้อย — คงเหลือ ${data.balance} ลูก`, 'ok');
+      await lookupDeductOwner();
+      if (queueLabel) await lookupQueueInfo();
+    } catch (err) {
+      showAlert('ตัดลูกแบดไม่สำเร็จ: ' + (err.message || err));
+    } finally {
+      btn.disabled = false; btn.textContent = '✂️ ตัดลูกแบด';
+    }
+  }
+
+  /* ===== TAB 2: REPORT ===== */
   function formatTxBadge(type) {
     const t = String(type || '').toUpperCase();
     if (t === 'TOPUP') return '<span class="tx-badge tx-topup">เติมคูปอง</span>';
