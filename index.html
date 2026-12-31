@@ -1591,7 +1591,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 <script src="./court-console-skin.js"></script>
 <script src="./bracket-category-switcher.js?v=1"></script>
 <script id="bwAdminModernScript">
-  /* เปิด/ปิดแถบเมนูด้านซ้ายทั้งบนคอมและมือถือ */
   window.bwToggleSidebarSmart = function() {
     if (window.innerWidth > 960) {
       document.body.classList.toggle('bw-sidebar-collapsed');
@@ -1606,6 +1605,38 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
   (function() {
     let rafId = null;
 
+    /* แทรก CSS สำหรับ Grid 2 คอลัมน์ของการ์ดคะแนนสดไว้ท้าย <head> เพื่อไม่ให้โดนทับ */
+    function ensureLateStyles_() {
+      if (document.getElementById('bwLateOverrideStyle')) return;
+      const st = document.createElement('style');
+      st.id = 'bwLateOverrideStyle';
+      st.textContent = `
+        header.topbar {
+          background: transparent !important;
+          background-color: transparent !important;
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+          border-bottom: none !important;
+          box-shadow: none !important;
+        }
+        .bw-live-2col {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 16px !important;
+          align-items: stretch !important;
+        }
+        .bw-live-2col > :not(.live-match-card):not(.lux-live-card):not(.bw-live-card) {
+          grid-column: 1 / -1 !important;
+        }
+        @media (max-width: 1120px) {
+          .bw-live-2col {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `;
+      document.head.appendChild(st);
+    }
+
     function injectAdminSidebarLogo_() {
       const brandBox = document.querySelector('.sidebar .sidebar-brand, .sidebar-brand');
       if (!brandBox || brandBox.querySelector('.bw-side-logo-img')) return;
@@ -1613,35 +1644,36 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
       img.src = './logo.png';
       img.alt = 'BAD WEB';
       img.className = 'bw-side-logo-img';
-      img.style.cssText = 'width:52px;height:52px;object-fit:contain;border-radius:14px;background:#08152E;border:1.5px solid rgba(0,209,255,0.55);padding:4px;margin:0 auto 8px;display:block;';
+      img.style.cssText = 'width:44px;height:44px;object-fit:contain;border-radius:12px;background:#08152E;border:1.5px solid rgba(0,209,255,0.45);padding:3px;display:block;';
       img.onerror = () => { img.style.display = 'none'; };
       brandBox.prepend(img);
     }
 
-    /* จัด Topbar: เหลือเฉพาะปุ่มเมนูมุมบนซ้าย + Dock 3 ปุ่มกลาง ซ่อนส่วนเกินทั้งหมด */
     function organizeAdminTopbar_() {
       const topbar = document.querySelector('header.topbar');
       if (!topbar) return;
 
+      /* บังคับโปร่งใสระดับ Inline !important ชนะทุกสคริปต์ */
+      topbar.style.setProperty('background', 'transparent', 'important');
+      topbar.style.setProperty('background-color', 'transparent', 'important');
+      topbar.style.setProperty('box-shadow', 'none', 'important');
+      topbar.style.setProperty('border-bottom', 'none', 'important');
+      topbar.style.setProperty('backdrop-filter', 'none', 'important');
+      topbar.style.setProperty('-webkit-backdrop-filter', 'none', 'important');
+
       const menuBtn = document.getElementById('btnSidebarToggle');
       if (menuBtn) {
         menuBtn.classList.add('bw-corner-menu-btn');
-        if (menuBtn.parentElement !== topbar) {
-          topbar.prepend(menuBtn);
-        }
+        if (menuBtn.parentElement !== topbar) topbar.prepend(menuBtn);
       }
 
       Array.from(topbar.children).forEach(child => {
         if (child === menuBtn) return;
-
-        // ถ้ามีชื่อหน้า หรือ Realtime / ซิงค์ข้อมูล ให้ซ่อนทันที
         if (child.querySelector('#topbarTitle, #topbarTournamentName, #syncStatusBadge, button[onclick*="forceSyncNow"]')) {
           child.classList.remove('bw-public-dock');
           child.classList.add('bw-topbar-hidden');
           return;
         }
-
-        // จับกลุ่ม 3 ปุ่มกลาง (ศูนย์รวมรายการ / ตัวเลือกรายการ / โปสเตอร์ & หน้าสาธารณะ)
         const isHubDock =
           child.querySelector('select, a[href*="public"], a[href*="hub"], a[href*="poster"]') ||
           /ศูนย์รวมรายการ|โปสเตอร์|หน้าสาธารณะ/.test(child.textContent || '');
@@ -1656,10 +1688,29 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
       });
     }
 
-    /* เติมชื่อทีม/สโมสรในการ์ดคะแนนสด (ไม่วนลูปซ้ำ) และซ่อน 0-0 ส่วนเกิน */
+    /* ซ่อนแถบความคืบหน้าซ้ำซ้อน + จัดการ์ดคะแนนสดบน Dashboard เป็น 2 คอลัมน์ */
+    function tidyOverviewDashboard_() {
+      const ov = document.getElementById('overviewPage');
+      if (!ov) return;
+
+      ov.querySelectorAll('.bento-card, .card').forEach(box => {
+        const txt = (box.textContent || '').trim();
+        if (txt.includes('ความคืบหน้าการแข่งขันทั้งหมด') && txt.includes('แข่งจบแล้ว') && !box.querySelector('#overviewMatchesTable')) {
+          box.style.setProperty('display', 'none', 'important');
+        }
+      });
+
+      const liveCards = ov.querySelectorAll('.live-match-card, .lux-live-card, .bw-live-card');
+      if (liveCards.length > 0 && liveCards[0].parentElement) {
+        liveCards[0].parentElement.classList.add('bw-live-2col');
+      }
+    }
+
     function patchAdminLiveCards_() {
+      ensureLateStyles_();
       injectAdminSidebarLogo_();
       organizeAdminTopbar_();
+      tidyOverviewDashboard_();
 
       const players = (typeof DB !== 'undefined' && Array.isArray(DB.players)) ? DB.players : [];
       const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -1704,7 +1755,6 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
           });
         }
 
-        // ซ่อนบรรทัดสกอร์ย่อย 0-0 ที่ซ้ำใต้ SETS 0 - 0
         card.querySelectorAll('div, span').forEach(n => {
           if (n.children.length > 0) return;
           if ((n.textContent || '').trim() === '0-0') {
