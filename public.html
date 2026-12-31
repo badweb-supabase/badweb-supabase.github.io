@@ -1109,11 +1109,14 @@
       ? (pickFirstStr_(found, ['nick2', 'nickname2', 'p2Nick', 'p2Nickname', 'player2Nick', 'player2_nickname', 'player2_nick', 'partnerNick', 'partner_nickname']) || p2Full.split(/\s+/)[0])
       : '';
 
-    const clubOrTeam = pickFirstStr_(found, ['teamName', 'team_name', 'club', 'clubName', 'club_name']);
-    const nicksLine = [p1Nick, p2Nick].filter(Boolean).join(' / ');
+    // ดึงชื่อทีม/สโมสร (club) ขึ้นก่อนเสมอ
+    const clubName = pickFirstStr_(found, ['club', 'clubName', 'club_name', 'team', 'school', 'org']);
+    const rawTeamName = pickFirstStr_(found, ['teamName', 'team_name']);
+    const validTeamName = (rawTeamName && rawTeamName.indexOf('/') === -1) ? rawTeamName : '';
 
-    const title = clubOrTeam || nicksLine || raw;
-    const sub = clubOrTeam ? nicksLine : '';
+    const nicksLine = [p1Nick, p2Nick].filter(Boolean).join(' / ');
+    const title = clubName || validTeamName || nicksLine || raw;
+    const sub = (clubName || validTeamName) ? nicksLine : '';
 
     const av1 = pickFirstStr_(found, ['photo1', 'photo_1', 'p1Photo', 'p1_photo', 'player1Photo', 'player1_photo', 'avatar1', 'avatar_1', 'p1Avatar', 'p1_avatar', 'photoUrl1', 'p1PhotoUrl', 'img1', 'photo']) || makeFallbackAvatar_(p1Nick || p1Full);
     const av2 = p2Full
@@ -1144,7 +1147,7 @@
       return;
     }
 
-    const renderTeamRow = (t, sets, score) =>
+    const renderTeamRow = (t, sets, score, hasSetScore, hasAnyScore) =>
       '<div class="bw-live-row">' +
         '<div class="bw-live-team-wrap">' +
           '<div class="bw-live-avs">' +
@@ -1156,14 +1159,21 @@
             (t.sub ? '<div class="bw-live-tplayers">' + esc(t.sub) + '</div>' : '') +
           '</div>' +
         '</div>' +
-        '<div class="bw-score-boxes">' +
-          '<span class="bw-set-box" title="เซต">' + sets + '</span>' +
-          '<span class="bw-pt-box" title="คะแนน">' + score + '</span>' +
-        '</div>' +
+        (hasAnyScore
+          ? '<div class="bw-score-boxes">' +
+              (hasSetScore ? '<span class="bw-set-box" title="เซต">' + sets + '</span>' : '') +
+              '<span class="bw-pt-box" title="คะแนน">' + score + '</span>' +
+            '</div>'
+          : '') +
       '</div>';
 
     box.innerHTML = '<div class="bw-live-grid">' + liveMatches.map(m => {
       const st = (typeof safeParseState === 'function') ? safeParseState(m.scoreStateJson || m.liveJson) : { scoreA: 0, scoreB: 0, setsA: 0, setsB: 0 };
+      const sA = Number(st.setsA || 0), sB = Number(st.setsB || 0);
+      const pA = Number(st.scoreA || 0), pB = Number(st.scoreB || 0);
+      const hasSetScore = (sA + sB) > 0;
+      const hasAnyScore = (sA + sB + pA + pB) > 0;
+
       const tA = resolvePubTeamInfo_(m.teamAId, m.teamA, m.category);
       const tB = resolvePubTeamInfo_(m.teamBId, m.teamB, m.category);
       const qNo = getPubMatchQueueNo_(m);
@@ -1175,11 +1185,11 @@
             '<span class="bw-cat-badge">' + esc(m.category) + '</span>' +
           '</span>' +
         '</div>' +
-        renderTeamRow(tA, st.setsA || 0, st.scoreA || 0) +
-        renderTeamRow(tB, st.setsB || 0, st.scoreB || 0) +
+        renderTeamRow(tA, sA, pA, hasSetScore, hasAnyScore) +
+        renderTeamRow(tB, sB, pB, hasSetScore, hasAnyScore) +
         '<div style="margin-top:8px; font-size:0.74rem; color:#94A3B8; display:flex; justify-content:space-between;">' +
           '<span>' + esc(m.round || '') + '</span>' +
-          '<span>เซต · แต้ม</span>' +
+          '<span>' + (hasAnyScore ? (hasSetScore ? 'เซต · แต้ม' : 'แต้ม') : 'รอเริ่มคะแนน') + '</span>' +
         '</div>' +
       '</div>';
     }).join('') + '</div>';
