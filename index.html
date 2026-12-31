@@ -35,7 +35,6 @@
       border-left: 3px solid var(--bw-cyan) !important;
       box-shadow: inset 0 0 0 1px rgba(0, 209, 255, 0.18) !important;
     }
-    /* แก้ปุ่มจัดการโปรไฟล์ & คูปองใน Sidebar ไม่ให้ทับกัน */
     .sidebar-footer a.footer-link {
       display: flex !important;
       align-items: center !important;
@@ -60,7 +59,7 @@
       }
     }
 
-    /* ===== TOPBAR: ปุ่มเมนูมุมบนซ้าย + DOCK 3 ปุ่มกลางสไตล์หน้าสาธารณะ ===== */
+    /* ===== TOPBAR: เหลือเฉพาะปุ่มเมนูมุมบนซ้าย + DOCK 3 ปุ่มกลาง ===== */
     header.topbar {
       position: sticky !important;
       top: 0 !important;
@@ -80,12 +79,18 @@
     header.topbar::after {
       display: none !important;
     }
-    .bw-topbar-hidden {
+    /* ซ่อนส่วนเกินทั้งหมดใน Topbar แบบเด็ดขาด */
+    header.topbar .bw-topbar-hidden,
+    header.topbar #topbarTitle,
+    header.topbar #topbarTournamentName,
+    header.topbar #syncStatusBadge,
+    header.topbar button[onclick*="forceSyncNow"],
+    header.topbar > div:not(.bw-public-dock) {
       display: none !important;
     }
 
     /* ปุ่มเปิด-ปิด Sidebar มุมบนซ้าย */
-    .bw-corner-menu-btn {
+    header.topbar #btnSidebarToggle.bw-corner-menu-btn {
       position: absolute !important;
       left: 16px !important;
       top: 10px !important;
@@ -103,14 +108,14 @@
       box-shadow: 0 6px 16px rgba(8, 21, 46, 0.16) !important;
       cursor: pointer !important;
     }
-    .bw-corner-menu-btn:hover {
+    header.topbar #btnSidebarToggle.bw-corner-menu-btn:hover {
       background: var(--bw-navy-2) !important;
       border-color: var(--bw-cyan) !important;
       transform: translateY(-1px);
     }
 
     /* แถบ 3 ปุ่มตรงกลางสไตล์ Floating Dock หน้าสาธารณะ */
-    .bw-public-dock {
+    header.topbar > .bw-public-dock {
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -126,7 +131,7 @@
       border-top: none !important;
       box-shadow: 0 12px 28px rgba(8, 21, 46, 0.08) !important;
     }
-    .bw-public-dock::-webkit-scrollbar {
+    header.topbar > .bw-public-dock::-webkit-scrollbar {
       display: none !important;
     }
     .bw-public-dock .btn,
@@ -158,7 +163,7 @@
         justify-content: flex-end !important;
         padding: 0 12px 10px !important;
       }
-      .bw-public-dock {
+      header.topbar > .bw-public-dock {
         max-width: calc(100% - 95px) !important;
         padding: 8px 12px 10px !important;
       }
@@ -201,7 +206,7 @@
       background: linear-gradient(90deg, var(--bw-cyan) 0%, #10B981 100%) !important;
     }
 
-    /* ===== แก้ปุ่มซ้อนกันในโซนคะแนนสด + ชื่อทีม ===== */
+    /* ===== โซนคะแนนสด + ชื่อทีม ===== */
     .lux-live-head,
     .bw-live-head,
     [id*="live"] .card-head,
@@ -223,11 +228,12 @@
       position: static !important;
     }
     .bw-club-tag {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 800;
       color: var(--bw-cyan);
       letter-spacing: 0.2px;
       margin-bottom: 2px;
+      text-align: center;
     }
     .bw-admin-zero-hide {
       display: none !important;
@@ -315,11 +321,11 @@
   <div class="main-wrapper">
     <header class="topbar">
       <button type="button" id="btnSidebarToggle" class="bw-corner-menu-btn" onclick="bwToggleSidebarSmart()">☰ เมนู</button>
-      <div class="bw-topbar-hidden">
+      <div class="bw-topbar-hidden" aria-hidden="true">
         <div id="topbarTitle">ภาพรวมการแข่งขัน</div>
         <div id="topbarTournamentName">BAD WEB Tournament</div>
       </div>
-      <div class="bw-topbar-hidden">
+      <div class="bw-topbar-hidden" aria-hidden="true">
         <span class="sync-badge" id="syncStatusBadge">🟢 Supabase Realtime</span>
         <button type="button" class="btn btn-outline btn-sm" onclick="forceSyncNow()">🔄 ซิงค์ข้อมูล</button>
       </div>
@@ -449,8 +455,7 @@
           </div>
         </div>
       </section>
-
-      <!-- =================================================================
+<!-- =================================================================
            กลุ่มที่ 2: เตรียมการแข่งขัน
            ================================================================= -->
       <section id="settingsPage" class="page-section">
@@ -690,7 +695,8 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
           </div>
         </div>
       </section>
-<!-- =================================================================
+
+      <!-- =================================================================
            กลุ่มที่ 3: จัดการแข่งขัน
            ================================================================= -->
       <section id="drawPage" class="page-section">
@@ -862,8 +868,7 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 
         <div id="standingsGroupsGrid" class="st-groups-grid" style="display:none;"></div>
       </section>
-
-      <!-- =================================================================
+<!-- =================================================================
            กลุ่มที่ 4: ควบคุมการแข่งขัน
            ================================================================= -->
       <section id="liveScorePage" class="page-section">
@@ -1510,7 +1515,7 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
       brandBox.prepend(img);
     }
 
-    /* จัดระเบียบ Topbar: เหลือเฉพาะปุ่มเมนูมุมบนซ้าย + Dock 3 ปุ่มกลาง ซ่อนส่วนอื่นทั้งหมด */
+    /* จัด Topbar: เหลือเฉพาะปุ่มเมนูมุมบนซ้าย + Dock 3 ปุ่มกลาง ซ่อนส่วนเกินทั้งหมด */
     function organizeAdminTopbar_() {
       const topbar = document.querySelector('header.topbar');
       if (!topbar) return;
@@ -1523,32 +1528,32 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
         }
       }
 
-      ['topbarTitle', 'topbarTournamentName', 'syncStatusBadge'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && el.parentElement && el.parentElement !== topbar) {
-          el.parentElement.classList.add('bw-topbar-hidden');
-        }
-      });
-
       Array.from(topbar.children).forEach(child => {
         if (child === menuBtn) return;
-        if (child.classList.contains('bw-topbar-hidden')) return;
-        if (child.querySelector('#topbarTitle, #syncStatusBadge')) {
+
+        // ถ้ามีชื่อหน้า หรือ Realtime / ซิงค์ข้อมูล ให้ซ่อนทันที
+        if (child.querySelector('#topbarTitle, #topbarTournamentName, #syncStatusBadge, button[onclick*="forceSyncNow"]')) {
+          child.classList.remove('bw-public-dock');
           child.classList.add('bw-topbar-hidden');
           return;
         }
-        const hasHubControls =
-          child.matches('a, select, button') ||
+
+        // จับกลุ่ม 3 ปุ่มกลาง (ศูนย์รวมรายการ / ตัวเลือกรายการ / โปสเตอร์ & หน้าสาธารณะ)
+        const isHubDock =
           child.querySelector('select, a[href*="public"], a[href*="hub"], a[href*="poster"]') ||
           /ศูนย์รวมรายการ|โปสเตอร์|หน้าสาธารณะ/.test(child.textContent || '');
 
-        if (hasHubControls) {
+        if (isHubDock) {
+          child.classList.remove('bw-topbar-hidden');
           child.classList.add('bw-public-dock');
+        } else {
+          child.classList.remove('bw-public-dock');
+          child.classList.add('bw-topbar-hidden');
         }
       });
     }
 
-    /* เติมชื่อทีม/สโมสรในการ์ดคะแนนสด และซ่อน 0-0 ส่วนเกิน */
+    /* เติมชื่อทีม/สโมสรในการ์ดคะแนนสด (ไม่วนลูปซ้ำ) และซ่อน 0-0 ส่วนเกิน */
     function patchAdminLiveCards_() {
       injectAdminSidebarLogo_();
       organizeAdminTopbar_();
@@ -1563,7 +1568,14 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
       cards.forEach(card => {
         if (players.length) {
           card.querySelectorAll('*').forEach(el => {
-            if (el.children.length > 0 || el.dataset.clubPatched) return;
+            if (el.children.length > 0) return;
+            if (el.classList.contains('bw-club-tag')) return;
+            if (el.dataset.clubPatched === '1') return;
+            if (el.previousElementSibling && el.previousElementSibling.classList.contains('bw-club-tag')) {
+              el.dataset.clubPatched = '1';
+              return;
+            }
+
             const raw = (el.textContent || '').trim();
             if (!raw || raw.length < 3 || raw.length > 120) return;
             if (/^Court\s*\d+|SETS|เสิร์ฟ|กำลังแข่ง|^\d+\s*-\s*\d+$|^\d+$/.test(raw)) return;
@@ -1581,7 +1593,10 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
             const club = hit && String(hit.club || hit.clubName || hit.org || '').trim();
             if (club && !norm(raw).includes(norm(club))) {
               el.dataset.clubPatched = '1';
-              el.innerHTML = `<div class="bw-club-tag">${club}</div><div>${raw}</div>`;
+              const tag = document.createElement('div');
+              tag.className = 'bw-club-tag';
+              tag.textContent = club;
+              el.parentNode.insertBefore(tag, el);
             }
           });
         }
@@ -1589,8 +1604,7 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
         // ซ่อนบรรทัดสกอร์ย่อย 0-0 ที่ซ้ำใต้ SETS 0 - 0
         card.querySelectorAll('div, span').forEach(n => {
           if (n.children.length > 0) return;
-          const t = (n.textContent || '').trim();
-          if (t === '0-0') {
+          if ((n.textContent || '').trim() === '0-0') {
             n.classList.add('bw-admin-zero-hide');
           }
         });
