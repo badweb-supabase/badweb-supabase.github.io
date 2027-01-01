@@ -341,6 +341,112 @@
       text-align: center;
     }
     .bw-admin-zero-hide { display: none !important; }
+/* ===== 5. SCHEDULE PAGE: กระชับแถบบน + จัดปุ่มท้ายการ์ด + เว้นระยะปุ่มลอย ===== */
+    #schedulePage {
+      padding-bottom: 84px !important; /* เว้นพื้นที่ด้านล่างไม่ให้ปุ่มลอยทับการ์ดแถวสุดท้าย */
+    }
+    #schedulePage .page-header {
+      margin-bottom: 10px !important;
+      gap: 8px !important;
+    }
+    #schedulePage .page-header .btn {
+      padding: 6px 11px !important;
+      font-size: 0.78rem !important;
+      border-radius: 10px !important;
+    }
+
+    /* กระชับกล่องตัวกรองและแท็บด้านบน */
+    #schedulePage .card:has(#schedModernToolbar) {
+      padding: 12px 14px !important;
+      margin-bottom: 12px !important;
+    }
+    #schedModernToolbar {
+      gap: 8px !important;
+    }
+    #schedModernToolbar .smt-stage-btn {
+      padding: 6px 13px !important;
+      font-size: 0.8rem !important;
+    }
+    #schedModernToolbar .smt-cat-row {
+      padding-top: 8px !important;
+      gap: 6px !important;
+    }
+    #schedModernToolbar .smt-cat-pill {
+      padding: 4px 12px !important;
+      font-size: 0.76rem !important;
+    }
+
+    /* กระชับแถบตัวเลขสรุป (KPI Strip) */
+    #schedulePage .tl-kpi-strip {
+      margin-bottom: 12px !important;
+      border-radius: 14px !important;
+    }
+    #schedulePage .tl-kpi-item {
+      padding: 10px 14px !important;
+    }
+    #schedulePage .tl-kpi-num {
+      font-size: 1.35rem !important;
+    }
+
+    /* กล่องมอบหมายกรรมการ & สนามให้เพรียวและคลีนขึ้น */
+    #scheduleTimelineContainer .mc-assign-box {
+      padding: 7px 9px !important;
+      gap: 5px !important;
+      border-radius: 10px !important;
+    }
+    #scheduleTimelineContainer .mc-assign-row {
+      grid-template-columns: minmax(0, 1fr) minmax(105px, 0.85fr) auto !important;
+      gap: 5px !important;
+    }
+    #scheduleTimelineContainer .mc-assign-select,
+    #scheduleTimelineContainer .mc-assign-court,
+    #scheduleTimelineContainer .mc-assign-btn {
+      height: 30px !important;
+      font-size: 0.74rem !important;
+      border-radius: 8px !important;
+    }
+
+    /* จัดระเบียบปุ่มท้ายการ์ดให้อยู่เป็นแถวเดียวสวย ๆ ไม่หล่นซ้อนกัน */
+    #scheduleTimelineContainer .mc-foot-actions-only {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 5px !important;
+      padding-top: 8px !important;
+      margin-top: 2px !important;
+    }
+    #scheduleTimelineContainer .mc-foot-actions-only .btn,
+    #scheduleTimelineContainer .mc-foot-actions-only .sm-mini-btn {
+      height: 28px !important;
+      padding: 0 9px !important;
+      font-size: 0.73rem !important;
+      border-radius: 8px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    #scheduleTimelineContainer .mc-foot-actions-only .sm-mini-btn {
+      width: 28px !important;
+      padding: 0 !important;
+    }
+    /* ดันปุ่มเลื่อนคิว ↑ ↓ ไปชิดซ้าย แยกกับปุ่มจัดการฝั่งขวา */
+    #scheduleTimelineContainer .mc-foot-actions-only .sm-mini-btn:first-child {
+      margin-right: 0 !important;
+    }
+    #scheduleTimelineContainer .mc-foot-actions-only .mc-defer-btn,
+    #scheduleTimelineContainer .mc-foot-actions-only .mc-undefer-btn {
+      margin-left: auto !important;
+    }
+
+    /* ปรับปุ่มลอย "แมตช์ปัจจุบัน" ให้กะทัดรัดและไม่บังการ์ด */
+    .tl-fab-current {
+      right: 18px !important;
+      bottom: 16px !important;
+      padding: 9px 15px !important;
+      font-size: 0.8rem !important;
+      box-shadow: 0 8px 20px rgba(8, 21, 46, 0.28) !important;
+    }
   </style>
 </head>
 <body>
@@ -1705,6 +1811,20 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
         liveCards[0].parentElement.classList.add('bw-live-2col');
       }
     }
+/* ซ่อนแถบเลือกกรรมการซ้ำซ้อนด้านล่างการ์ดในหน้าตารางแข่งขัน */
+      const schedWrap = document.getElementById('scheduleTimelineContainer');
+      if (schedWrap) {
+        schedWrap.querySelectorAll('.match-card-tl > div, .mc-card-inner > div').forEach(el => {
+          if (el.classList.contains('mc-assign-box') || el.classList.contains('mc-card-inner') || el.classList.contains('mc-foot-actions-only')) return;
+          const txt = (el.textContent || '').trim();
+          if (
+            (txt.includes('ยังไม่ระบุกรรมการ') && txt.includes('เลือกกรรมการ')) ||
+            (txt.includes('กรรมการ:') && txt.includes('เปลี่ยน') && !el.querySelector('select'))
+          ) {
+            el.style.setProperty('display', 'none', 'important');
+          }
+        });
+      }
 
     function patchAdminLiveCards_() {
       ensureLateStyles_();

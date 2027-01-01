@@ -5079,14 +5079,41 @@ function renderScheduleAndOverview(skipFetch) {
 
       let assignHtml = '';
       if (canManage && !isFinished) {
+        const cStatesMap = (SM_STATE.courtStates && SM_STATE.courtStates.courts && Object.keys(SM_STATE.courtStates.courts).length)
+          ? SM_STATE.courtStates.courts
+          : smComputeFallbackCourtStates_(all, courtList).courts;
+
         const uOpts = ['<option value="">-- เลือกกรรมการ --</option>'].concat(
           (typeof UMPIRES_CACHE !== 'undefined' ? UMPIRES_CACHE : []).map(function(u) {
-            return '<option value="' + esc(u.umpireId) + '"' + (String(u.umpireId) === assignedId ? ' selected' : '') + '>' + esc(u.fullName) + '</option>';
+            const uid = String(u.umpireId || '').trim();
+            let uStatus = '🟢 ว่าง';
+            const busyM = all.find(function(other) {
+              if (!other || String(other.matchId) === String(m.matchId)) return false;
+              if (other.status === 'Finished' || smIsDeferredMatch_(other)) return false;
+              if (other.holdReason && String(other.holdReason).trim()) return false;
+              return String(other.assignedUmpireId || '').trim() === uid;
+            });
+            if (busyM) {
+              const bc = smHasCourt_(busyM.assignedCourt) ? busyM.assignedCourt : (smHasCourt_(busyM.court) ? busyM.court : '');
+              if (busyM.status === 'Live') uStatus = '🔴 แข่งอยู่' + (bc ? ' ' + bc : '');
+              else if (bc) uStatus = '🟡 รอเรียก ' + bc;
+              else uStatus = '🔵 ติดคิวรอ';
+            }
+            return '<option value="' + esc(uid) + '"' + (uid === assignedId ? ' selected' : '') + '>' + esc(u.fullName) + ' (' + uStatus + ')</option>';
           })
         ).join('');
+
         const cOpts = ['<option value="">คิวรอ (ว่าง)</option>'].concat(
           courtList.map(function(cn) {
-            return '<option value="' + esc(cn) + '"' + (cn === courtVal ? ' selected' : '') + '>' + esc(cn) + '</option>';
+            const cs = cStatesMap[cn] || { state: 'IDLE' };
+            const st = String(cs.state || 'IDLE').toUpperCase();
+            let cStatus = '🟢 ว่าง';
+            if (cn === courtVal) cStatus = 'ปัจจุบัน';
+            else if (st === 'LIVE') cStatus = '🔴 แข่งอยู่';
+            else if (st === 'CALLED') cStatus = '🟡 รอเรียก';
+            else if (st === 'PAUSED') cStatus = '⏸ พักสนาม';
+            else if (st === 'CLOSED') cStatus = '⛔ ปิดสนาม';
+            return '<option value="' + esc(cn) + '"' + (cn === courtVal ? ' selected' : '') + '>' + esc(cn) + ' (' + cStatus + ')</option>';
           })
         ).join('');
         const alertBoxStyle = needsUmpireAlert
