@@ -7221,7 +7221,11 @@ function pushMatchUpdateToSheet(m) {
 
   updateSyncBadge_(navigator.onLine ? '💾 รอบันทึกคะแนน...' : '📴 ออฟไลน์ (เก็บคะแนนในเครื่องแล้ว)', navigator.onLine ? 'syncing' : 'offline');
   if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
-  saveDebounceTimer = setTimeout(flushOfflineScoreQueue, 350);
+  if (m.status === 'Finished') {
+    flushOfflineScoreQueue();
+  } else {
+    saveDebounceTimer = setTimeout(flushOfflineScoreQueue, 350);
+  }
 }
 
 function flushOfflineScoreQueue() {
@@ -8068,6 +8072,21 @@ function detectMatchWinnerSide_(st) {
   return { side: '', auto: false };
 }
 
+function getRealTeamDisplayName_(m, side) {
+  const raw = side === 'A' ? (m.teamA || '') : (m.teamB || '');
+  const clean = (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(raw) : raw;
+  const det = (typeof getTeamDetailsFromPlayers === 'function')
+    ? getTeamDetailsFromPlayers(
+        raw,
+        side === 'A' ? (m.avatarA1 || '') : (m.avatarB1 || ''),
+        side === 'A' ? (m.avatarA2 || '') : (m.avatarB2 || ''),
+        m.category || ''
+      )
+    : null;
+  if (det && det.club && det.club !== 'อิสระ' && det.club !== '-') return det.club;
+  return clean || (side === 'A' ? 'ฝ่าย A' : 'ฝ่าย B');
+}
+
 function updateEndMatchWinnerUI_() {
   const m = (DB.matches || []).find(function(x) { return x.matchId === activeUmpireMatchId; });
   if (!m) return;
@@ -8084,9 +8103,11 @@ function updateEndMatchWinnerUI_() {
 
   if (autoBox) {
     if (useAuto) {
-      const wName = det.side === 'A' ? stripSeedBadge_(m.teamA) : stripSeedBadge_(m.teamB);
+      const realTeamName = getRealTeamDisplayName_(m, det.side);
+      const wPlayers = det.side === 'A' ? stripSeedBadge_(m.teamA) : stripSeedBadge_(m.teamB);
+      const labelLine = (realTeamName !== wPlayers) ? (realTeamName + ' — ' + wPlayers) : wPlayers;
       autoBox.style.display = 'block';
-      autoBox.innerHTML = '🏆 <b>ผู้ชนะ (อัตโนมัติตามสกอร์):</b> ทีม ' + det.side + ' — ' + esc(wName) +
+      autoBox.innerHTML = '🏆 <b>ผู้ชนะ (อัตโนมัติตามสกอร์):</b> ' + esc(labelLine) +
         '<div style="font-size:0.75rem; color:#a7f3d0; margin-top:2px;">หากถอนตัวหรือไม่มาแข่ง ให้เปลี่ยน "หมายเหตุการจบแมตช์" ด้านล่างเพื่อเลือกผู้ชนะเอง</div>';
     } else {
       autoBox.style.display = 'none';
@@ -8106,8 +8127,10 @@ function renderEndMatchWinnerHero_(m, st, winnerSide, reasonText) {
   const shuttles = (typeof getShuttleCount_ === 'function') ? getShuttleCount_(st) : 0;
   const isD = (typeof isDoubleCategory === 'function') ? isDoubleCategory(m.category) : false;
 
-  const teamALabel = (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(m.teamA || 'ทีม A') : (m.teamA || 'ทีม A');
-  const teamBLabel = (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(m.teamB || 'ทีม B') : (m.teamB || 'ทีม B');
+  const teamALabel = (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(m.teamA || '-') : (m.teamA || '-');
+  const teamBLabel = (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(m.teamB || '-') : (m.teamB || '-');
+  const clubAName = getRealTeamDisplayName_(m, 'A');
+  const clubBName = getRealTeamDisplayName_(m, 'B');
 
   const buildAvs = function(rawName, av1, av2, extraCls) {
     const det = (typeof getTeamDetailsFromPlayers === 'function')
@@ -8128,8 +8151,9 @@ function renderEndMatchWinnerHero_(m, st, winnerSide, reasonText) {
   if (hasWinner) {
     const winRawName = isA ? m.teamA : m.teamB;
     const winClean = isA ? teamALabel : teamBLabel;
+    const winClub = isA ? clubAName : clubBName;
     const built = buildAvs(winRawName, isA ? m.avatarA1 : m.avatarB1, isA ? m.avatarA2 : m.avatarB2, '');
-    tagHtml = '<div class="em-hero-winner-tag">🏆 MATCH WINNER • ทีม ' + (isA ? 'A' : 'B') + (reasonText ? (' • ' + esc(reasonText)) : '') + '</div>';
+    tagHtml = '<div class="em-hero-winner-tag">🏆 MATCH WINNER • ' + esc(winClub) + (reasonText ? (' • ' + esc(reasonText)) : '') + '</div>';
     avatarsHtml = built.html;
     nameText = winClean;
     const det = built.det;
@@ -8140,7 +8164,7 @@ function renderEndMatchWinnerHero_(m, st, winnerSide, reasonText) {
     tagHtml = '<div class="em-hero-winner-tag is-undecided">⚖️ สกอร์เสมอ / ยังไม่ระบุผู้ชนะ' + (reasonText ? (' • ' + esc(reasonText)) : '') + '</div>';
     avatarsHtml = '<div class="em-hero-vs-wrap">' + aBuilt.html + '<span class="em-hero-vs-dot">VS</span>' + bBuilt.html + '</div>';
     nameText = 'กรุณาเลือกทีมผู้ชนะด้านล่าง';
-    playerSub = teamALabel + ' vs ' + teamBLabel;
+    playerSub = clubAName + ' vs ' + clubBName;
   }
 
   // รวมรายการคะแนนรายเซตจาก st.games และเซตล่าสุดที่ยังไม่จบ (ถ้ามี)
@@ -8153,6 +8177,10 @@ function renderEndMatchWinnerHero_(m, st, winnerSide, reasonText) {
   if (!st.isOver && (Number(st.scoreA || 0) > 0 || Number(st.scoreB || 0) > 0 || !setList.length)) {
     setList.push({ no: setList.length + 1, a: Number(st.scoreA || 0), b: Number(st.scoreB || 0), ongoing: !st.isOver });
   }
+  const lastGame = setList.length ? setList[setList.length - 1] : null;
+  const dispScoreA = (st.isOver && lastGame) ? lastGame.a : (st.scoreA || 0);
+  const dispScoreB = (st.isOver && lastGame) ? lastGame.b : (st.scoreB || 0);
+
   const setsChipsHtml = setList.length
     ? '<div class="em-hero-sets-chips">' + setList.map(function(s) {
         return '<span class="em-set-chip' + (s.ongoing ? ' is-current' : '') + '">เซต ' + s.no + ': <b>' + s.a + '-' + s.b + '</b></span>';
@@ -8172,19 +8200,19 @@ function renderEndMatchWinnerHero_(m, st, winnerSide, reasonText) {
       (playerSub && playerSub !== nameText ? '<div class="em-hero-players">' + esc(playerSub) + '</div>' : '') +
       '<div class="em-hero-scorebar">' +
         '<div class="em-hero-side ' + (hasWinner && isA ? 'is-win' : '') + '">' +
-          '<div class="em-hero-side-lbl">ทีม A</div>' +
+          '<div class="em-hero-side-lbl">' + esc(clubAName) + '</div>' +
           '<div class="em-hero-side-team">' + esc(teamALabel) + '</div>' +
         '</div>' +
         '<div class="em-hero-score-center">' +
           '<div class="em-hero-pts">' +
-            '<span class="em-pt-a">' + (st.scoreA || 0) + '</span>' +
+            '<span class="em-pt-a">' + dispScoreA + '</span>' +
             '<span class="em-pt-sep">-</span>' +
-            '<span class="em-pt-b">' + (st.scoreB || 0) + '</span>' +
+            '<span class="em-pt-b">' + dispScoreB + '</span>' +
           '</div>' +
           '<div class="em-hero-sets">เซต ' + (st.setsA || 0) + ' - ' + (st.setsB || 0) + '</div>' +
         '</div>' +
         '<div class="em-hero-side ' + (hasWinner && !isA ? 'is-win' : '') + '">' +
-          '<div class="em-hero-side-lbl">ทีม B</div>' +
+          '<div class="em-hero-side-lbl">' + esc(clubBName) + '</div>' +
           '<div class="em-hero-side-team">' + esc(teamBLabel) + '</div>' +
         '</div>' +
       '</div>' +
@@ -8202,13 +8230,17 @@ function openEndMatchModal() {
   const st = safeParseState(m.liveJson);
   const det = detectMatchWinnerSide_(st);
   const defaultSide = (det.side === 'A' || det.side === 'B') ? det.side : '';
+  const clubAName = getRealTeamDisplayName_(m, 'A');
+  const clubBName = getRealTeamDisplayName_(m, 'B');
+  const nameA = stripSeedBadge_(m.teamA);
+  const nameB = stripSeedBadge_(m.teamB);
 
   const sel = document.getElementById('endMatchWinnerSelect');
   if (sel) {
     sel.innerHTML =
       '<option value=""' + (!defaultSide ? ' selected' : '') + '>-- กรุณาเลือกทีมผู้ชนะ --</option>' +
-      '<option value="A"' + (defaultSide === 'A' ? ' selected' : '') + '>ทีม A: ' + esc(stripSeedBadge_(m.teamA)) + '</option>' +
-      '<option value="B"' + (defaultSide === 'B' ? ' selected' : '') + '>ทีม B: ' + esc(stripSeedBadge_(m.teamB)) + '</option>';
+      '<option value="A"' + (defaultSide === 'A' ? ' selected' : '') + '>' + esc(clubAName !== nameA ? (clubAName + ' — ' + nameA) : nameA) + '</option>' +
+      '<option value="B"' + (defaultSide === 'B' ? ' selected' : '') + '>' + esc(clubBName !== nameB ? (clubBName + ' — ' + nameB) : nameB) + '</option>';
     sel.onchange = function() {
       updateEndMatchWinnerUI_();
     };
