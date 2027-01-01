@@ -5499,5 +5499,205 @@ syncCompAliases_();
       };
       window.navigateTo._sm20Hooked = true;
     }
+ /* ==========================================================================
+   BAD WEB — AUTO SORT PLAYERS + STATUS TIMESTAMPS + CLEAN QUEUE NUMBER
+   ========================================================================== */
+(function () {
+  let teamMetaMap = new Map();
+  let lastFetchAt = 0;
+  let isApplying = false;
+
+  // 1) เพิ่มสไตล์เลขคิวแบบตัวเลขเด่น (ไม่มี #) และแถบเวลาแบบกะทัดรัด
+  if (!document.getElementById('bwPlayerSortMetaStyle')) {
+    const st = document.createElement('style');
+    st.id = 'bwPlayerSortMetaStyle';
+    st.textContent = `
+      #playersCardsGrid .bw-qnum-clean {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 30px !important;
+        height: 26px !important;
+        padding: 0 8px !important;
+        border-radius: 8px !important;
+        font-family: 'Inter', 'Prompt', sans-serif !important;
+        font-size: 0.96rem !important;
+        font-weight: 900 !important;
+        line-height: 1 !important;
+        letter-spacing: -0.02em !important;
+        font-variant-numeric: tabular-nums !important;
+      }
+      .bw-status-time-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #64748b;
+      }
+      .bw-time-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        font-variant-numeric: tabular-nums;
+      }
+      .bw-time-chip.is-pass { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+      .bw-time-chip.is-paid { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+      .bw-time-chip.is-fail { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function formatShortThaiDateTime_(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return `${dd}/${mm} ${hh}:${mi}`;
+  }
+
+  async function fetchTeamTimes_(force = false) {
+    const now = Date.now();
+    if (!force && now - lastFetchAt < 4000 && teamMetaMap.size > 0) return;
+    const client = window.sb || window.supabaseClient || (window.supabase && window.SUPABASE_CONFIG
+      ? window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.anonKey)
+      : null);
+    if (!client) return;
+
+    const params = new URLSearchParams(location.search);
+    const tid = params.get('t') || localStorage.getItem('BADWEB_ACTIVE_TOURNAMENT_ID') || '';
+    try {
+      let q = client.from('teams').select('id, team_code, verify_status, payment_status, verified_at, paid_at');
+      if (tid) q = q.eq('tournament_id', tid);
+      const { data, error } = await q;
+      if (error || !Array.isArray(data)) return;
+      const next = new Map();
+      data.forEach(r => {
+        if (r.team_code) next.set(String(r.team_code).trim().toUpperCase(), r);
+      });
+      teamMetaMap = next;
+      lastFetchAt = now;
+    } catch (e) {}
+  }
+
+  function extractTeamCodeFromCard_(card) {
+    const txt = card.textContent || '';
+    const m = txt.match(/[A-Za-z0-9/+-]+-\d{2,4}/);
+    return m ? m[0].trim().toUpperCase() : '';
+  }
+
+  function getCardRank_(card, meta) {
+    const txt = (card.textContent || '').replace(/\s+/g, ' ');
+    const vStat = meta ? String(meta.verify_status || '').toUpperCase() : '';
+    const pStat = meta ? String(meta.payment_status || '').toUpperCase() : '';
+
+    const isFail = vStat === 'REJECTED' || txt.includes('ไม่ผ่าน') || txt.includes('ถอนตัว');
+    const isPass = !isFail && (vStat === 'VERIFIED' || txt.includes('ผ่าน'));
+    const isPaid = pStat === 'PAID' || txt.includes('ชำระเงินแล้ว');
+
+    // ลำดับ: 1 = ผ่าน+โอนแล้ว, 2 = ผ่านยังไม่โอน, 3 = รอประเมิน, 4 = ไม่ผ่าน/ถอนตัว
+    if (isPass && isPaid) return 1;
+    if (isPass && !isPaid) return 2;
+    if (isFail) return 4;
+    return 3;
+  }
+
+  function applySortAndTimestamps_() {
+    const grid = document.getElementById('playersCardsGrid');
+    if (!grid || isApplying) return;
+    const cards = Array.from(grid.children);
+    if (!cards.length) return;
+
+    isApplying = true;
+    try {
+      const decorated = cards.map((card, idx) => {
+        const code = extractTeamCodeFromCard_(card);
+        const meta = code ? teamMetaMap.get(code) : null;
+        const rank = getCardRank_(card, meta);
+        const vTime = meta && meta.verified_at ? new Date(meta.verified_at).getTime() : Number.MAX_SAFE_INTEGER;
+        return { card, idx, meta, rank, vTime };
+      });
+
+      // เรียงตามกลุ่ม (1->2->3->4) และในกลุ่มเดียวกันเรียงตามเวลาประเมินผ่านก่อนอยู่บนสุด
+      decorated.sort((a, b) => {
+        if (a.rank !== b.rank) return a.rank - b.rank;
+        if (a.vTime !== b.vTime) return a.vTime - b.vTime;
+        return a.idx - b.idx;
+      });
+
+      // จัดเรียง DOM + รันเลขคิวใหม่แบบไม่มี # + แสดงเวลา
+      decorated.forEach((item, newIdx) => {
+        const { card, meta, rank } = item;
+        grid.appendChild(card);
+
+        // 1) ปรับเลขคิวเป็นตัวเลขเด่น ๆ ไม่มี #
+        card.querySelectorAll('span, div').forEach(el => {
+          if (el.children.length > 0) return;
+          const raw = (el.textContent || '').trim();
+          if (/^#?\d+$/.test(raw) && (raw.startsWith('#') || el.classList.contains('bw-qnum-clean'))) {
+            el.textContent = String(newIdx + 1);
+            el.classList.add('bw-qnum-clean');
+          }
+        });
+
+        // 2) แสดงเวลาประเมิน และเวลาชำระเงิน (ถ้ามี)
+        const oldRow = card.querySelector('.bw-status-time-row');
+        if (oldRow) oldRow.remove();
+
+        if (meta && (meta.verified_at || meta.paid_at)) {
+          const chips = [];
+          if (meta.verified_at) {
+            const tStr = formatShortThaiDateTime_(meta.verified_at);
+            if (rank === 4) {
+              chips.push(`<span class="bw-time-chip is-fail">✕ ไม่ผ่าน ${tStr}</span>`);
+            } else {
+              chips.push(`<span class="bw-time-chip is-pass">✓ ผ่าน ${tStr}</span>`);
+            }
+          }
+          if (meta.paid_at && meta.payment_status === 'PAID') {
+            chips.push(`<span class="bw-time-chip is-paid">💳 ชำระ ${formatShortThaiDateTime_(meta.paid_at)}</span>`);
+          }
+          if (chips.length) {
+            const row = document.createElement('div');
+            row.className = 'bw-status-time-row';
+            row.innerHTML = chips.join('');
+            card.appendChild(row);
+          }
+        }
+      });
+    } finally {
+      isApplying = false;
+    }
+  }
+
+  async function refreshAndApply_(force = false) {
+    await fetchTeamTimes_(force);
+    applySortAndTimestamps_();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const grid = document.getElementById('playersCardsGrid');
+    if (grid) {
+      new MutationObserver(() => {
+        if (!isApplying) refreshAndApply_(false);
+      }).observe(grid, { childList: true });
+    }
+    refreshAndApply_(true);
+    setTimeout(() => refreshAndApply_(true), 1000);
+  });
+
+  // รีเฟรชเวลาใหม่ทุกครั้งที่แอดมินคลิกเปลี่ยนสถานะในหน้านี้
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest('#playersCardsGrid button, #playersCardsGrid select')) {
+      setTimeout(() => refreshAndApply_(true), 900);
+    }
   });
 })();
