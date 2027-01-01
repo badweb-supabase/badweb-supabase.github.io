@@ -9,7 +9,7 @@
   const DEFAULT_REST_MINS_ = 10;
   const NO_AVATAR_ = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23cbd5e1'/%3E%3C/svg%3E";
 
-  /* ---------- 1. Field Compatibility Sync ---------- */
+ /* ---------- 1. Field Compatibility Sync ---------- */
   function syncCompAliases_() {
     if (typeof DB === 'undefined' || !DB) return;
 
@@ -23,24 +23,32 @@
     });
 
     (DB.matches || []).forEach(function(m) {
-      // 1) ดึงสถานะสกอร์จาก liveJson / scoreStateJson / score_json และแปลงเป็น JSON String เสมอ
-      let rawState = null;
+      // 1) ดึงสถานะสกอร์และตรวจว่าเป็น JSON ที่สมบูรณ์จริง (กัน "[object Object]" หรือ "{}")
+      let parsedObj = null;
       const cands = [m.liveJson, m.scoreStateJson, m.score_json];
       for (let i = 0; i < cands.length; i++) {
         const v = cands[i];
         if (!v) continue;
-        if (typeof v === 'object' && Object.keys(v).length > 0) {
-          rawState = JSON.stringify(v);
+        if (typeof v === 'object' && Object.keys(v).length > 0 && (v.scoreA !== undefined || v.scoreB !== undefined || Array.isArray(v.games))) {
+          parsedObj = v;
           break;
         }
-        if (typeof v === 'string' && v.trim() && v.trim() !== '{}') {
-          rawState = v.trim();
-          break;
+        if (typeof v === 'string') {
+          const s = v.trim();
+          if (s.startsWith('{') && s !== '{}') {
+            try {
+              const obj = JSON.parse(s);
+              if (obj && typeof obj === 'object' && (obj.scoreA !== undefined || obj.scoreB !== undefined || Array.isArray(obj.games))) {
+                parsedObj = obj;
+                break;
+              }
+            } catch (e) {}
+          }
         }
       }
 
-      // 2) กันเหนียว: ถ้า JSON ว่างเปล่าแต่ scoreSummary มีแต้ม (เช่น "4-9") ให้สร้าง state คืนจาก scoreSummary
-      if (!rawState && m.scoreSummary && m.scoreSummary !== '0-0' && String(m.scoreSummary).indexOf('BYE') === -1) {
+      // 2) ถ้า JSON ว่างหรือเสีย แต่ scoreSummary มีแต้ม (เช่น "4-9") ให้สร้าง state คืนจาก scoreSummary
+      if (!parsedObj && m.scoreSummary && m.scoreSummary !== '0-0' && String(m.scoreSummary).indexOf('BYE') === -1) {
         const parts = String(m.scoreSummary).split(',').map(function(p) {
           const ab = p.trim().split('-');
           return { a: parseInt(ab[0], 10) || 0, b: parseInt(ab[1], 10) || 0 };
@@ -50,7 +58,7 @@
           const prevGames = parts.slice(0, -1);
           let sA = 0, sB = 0;
           prevGames.forEach(function(g) { if (g.a > g.b) sA++; else if (g.b > g.a) sB++; });
-          rawState = JSON.stringify({
+          parsedObj = {
             scoreA: last.a,
             scoreB: last.b,
             setsA: sA,
@@ -62,11 +70,11 @@
             visualSwapped: false,
             shuttles: 1,
             isOver: m.status === 'Finished'
-          });
+          };
         }
       }
 
-      m.liveJson = rawState || '{}';
+      m.liveJson = parsedObj ? JSON.stringify(parsedObj) : '{}';
       m.scoreStateJson = m.liveJson;
 
       if (m.winnerName === undefined) m.winnerName = m.winner || '';
@@ -77,8 +85,6 @@
       if (m.scheduledDuration === undefined) m.scheduledDuration = m.duration || 30;
     });
   }
-  
-
   window.addEventListener('DOMContentLoaded', function() {
     if (typeof window.renderAllViews === 'function' && !window.renderAllViews._sbAliased) {
       const origRender = window.renderAllViews;
@@ -4251,6 +4257,7 @@
     };
 
     window.renderUmpireConsole = function() {
+syncCompAliases_();
       const sel = document.getElementById('umpireMatchSelect');
       const area = document.getElementById('umpireConsoleArea');
       if (!sel || !area || !currentUser) return;
