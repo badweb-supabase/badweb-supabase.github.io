@@ -606,6 +606,130 @@
     }
   }
 </style>
+<style id="bwPublicPlayersUpgrade">
+  /* 1) ซ่อนแถบเลือก "ทุกทีม / สโมสร" และ "ทุกสถานะ" */
+  #playersPage #plClubFilter,
+  #playersPage #plStatusFilter {
+    display: none !important;
+  }
+
+  /* 2) จัดแถบ Filter ให้ปุ่มเลือกประเภทเด่นและใหญ่ขึ้น */
+  #playersPage .filter-toolbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    flex-wrap: wrap !important;
+    padding: 12px 16px !important;
+    border-radius: 18px !important;
+  }
+  #playersPage #plSearchInput {
+    max-width: 340px !important;
+    flex: 1 1 240px !important;
+  }
+  #playersPage #plCatPills {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+  }
+  #playersPage #plCatPills button,
+  #playersPage #plCatPills .pill-btn {
+    padding: 10px 22px !important;
+    font-size: 0.96rem !important;
+    font-weight: 800 !important;
+    border-radius: 14px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #08152E !important;
+    box-shadow: 0 4px 12px rgba(8, 21, 46, 0.06) !important;
+    transition: all 0.16s ease !important;
+  }
+  #playersPage #plCatPills button:hover,
+  #playersPage #plCatPills .pill-btn:hover {
+    border-color: #00D1FF !important;
+    background: #F0F9FF !important;
+    transform: translateY(-1px);
+  }
+  #playersPage #plCatPills button.active,
+  #playersPage #plCatPills .pill-btn.active {
+    background: linear-gradient(135deg, #08152E 0%, #163168 100%) !important;
+    color: #FACC15 !important;
+    border-color: #08152E !important;
+    box-shadow: 0 8px 20px rgba(8, 21, 46, 0.24) !important;
+  }
+
+  /* 3) ปรับกล่อง KPI ด้านบน 4 ช่องให้สมดุลกัน */
+  #playersPage .pl-kpi-card {
+    border: 1px solid #e2e8f0 !important;
+    border-top: 4px solid #cbd5e1 !important;
+    box-shadow: 0 6px 18px rgba(8, 21, 46, 0.04) !important;
+  }
+  #playersPage .pl-kpi-card:nth-child(1) { border-top-color: #1d4ed8 !important; }
+  #playersPage .pl-kpi-card:nth-child(2) { border-top-color: #059669 !important; }
+  #playersPage .pl-kpi-card:nth-child(3) { border-top-color: #d97706 !important; }
+  #playersPage .pl-kpi-card:nth-child(4) { border-top-color: #dc2626 !important; }
+
+  /* 4) กรอบการ์ดนักกีฬาแบบรูปที่ 2 (แถบซ้ายสีเขียวหนา + ป้ายลำดับสีเขียว) */
+  #playersCardsGrid > * {
+    border-radius: 18px !important;
+    border: 1.5px solid #e2e8f0 !important;
+    border-left: 6px solid #cbd5e1 !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+  }
+  #playersCardsGrid > *:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(8, 21, 46, 0.09) !important;
+  }
+
+  /* สถานะ: ผ่าน */
+  #playersCardsGrid > .bw-pl-pass {
+    border-color: #a7f3d0 !important;
+    border-left: 6px solid #059669 !important;
+    box-shadow: 0 8px 22px rgba(5, 150, 105, 0.09) !important;
+  }
+  #playersCardsGrid .bw-pl-num-pass {
+    background: #059669 !important;
+    color: #ffffff !important;
+    border-color: #059669 !important;
+    font-weight: 900 !important;
+  }
+
+  /* สถานะ: รอตรวจ */
+  #playersCardsGrid > .bw-pl-wait {
+    border-color: #fde68a !important;
+    border-left: 6px solid #f59e0b !important;
+  }
+  #playersCardsGrid .bw-pl-num-wait {
+    background: #f59e0b !important;
+    color: #ffffff !important;
+    border-color: #f59e0b !important;
+    font-weight: 900 !important;
+  }
+
+  /* สถานะ: ไม่ผ่าน / ถอนตัว */
+  #playersCardsGrid > .bw-pl-fail {
+    border-color: #fecaca !important;
+    border-left: 6px solid #dc2626 !important;
+  }
+  #playersCardsGrid .bw-pl-num-fail {
+    background: #dc2626 !important;
+    color: #ffffff !important;
+    border-color: #dc2626 !important;
+    font-weight: 900 !important;
+  }
+
+  @media (max-width: 640px) {
+    #playersPage #plSearchInput { max-width: 100% !important; }
+    #playersPage #plCatPills { width: 100% !important; }
+    #playersPage #plCatPills button,
+    #playersPage #plCatPills .pill-btn {
+      flex: 1 1 auto !important;
+      justify-content: center !important;
+      padding: 10px 14px !important;
+    }
+  }
+</style>
 </head>
 <body>
 
