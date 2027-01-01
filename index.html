@@ -509,14 +509,14 @@
        B. GAME CONTROL BUTTONS (แถบควบคุมเกมด้านบน — Grid 4 ช่องเต็มแถบ)
        ========================================================================== */
     #umpirePage .bwf-arena-wrapper .sm-ump-quickbar {
-      display: grid !important;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-      background: var(--bw-bg-sec) !important;
-      border: 1px solid var(--bw-border) !important;
-      border-radius: 12px !important;
-      padding: 6px !important;
-      gap: 8px !important;
-    }
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important;
+  background: var(--bw-bg-sec) !important;
+  border: 1px solid var(--bw-border) !important;
+  border-radius: 12px !important;
+  padding: 6px !important;
+  gap: 8px !important;
+}
 
     #umpirePage .bwf-arena-wrapper .sm-qbtn {
       width: 100% !important;
@@ -1979,9 +1979,9 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 
 <script src="./supabase-config.js"></script>
 <script src="./app-core.js"></script>
-<script src="./supabase-bridge.js"></script>
-<script src="./app-comp.js"></script>
-<script src="./umpire-coupon.js"></script>
+<script src="./supabase-bridge.js?v=2"></script>
+<script src="./app-comp.js?v=2"></script>
+<script src="./umpire-coupon.js?v=2"></script>
 <script src="./app-hub-admin.js"></script>
 <script src="./admin-users-create.js"></script>
 <script src="./umpire-console-skin.js"></script>
