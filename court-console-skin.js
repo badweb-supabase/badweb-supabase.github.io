@@ -1,7 +1,7 @@
 /* ============================================================================
    BAD WEB — court-console-skin.js
    หน้าคุมสนามสดโฉมใหม่ (Dark Slate + Emerald Console Style)
-   ครอบทับ ensureCourtControlStyles_() และ renderCourtControlPage() ของ app-comp.js
+   ครอบทับ ensureCourtControlStyles_(), renderCourtControlPage() และซิงก์จำนวนสนามจากหน้าตั้งค่า
    ============================================================================ */
 (function() {
   function ccEsc_(s) {
@@ -18,6 +18,52 @@
       : ccEsc_(String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
   }
 
+  /* ซิงก์จำนวนสนามจากหน้าตั้งค่ารายการ (DB.settings) เป็นหลักเสมอ */
+  function ccResolveCourtsFromSettings_() {
+    const s = (typeof DB !== 'undefined' && DB && DB.settings) ? DB.settings : {};
+
+    // 1) เช็กฟิลด์ที่เป็นตัวเลขจำนวนสนามในหน้าตั้งค่ารายการ
+    const numKeys = ['courts', 'courtCount', 'courtsCount', 'totalCourts', 'numCourts', 'activeCourtsCount'];
+    for (let i = 0; i < numKeys.length; i++) {
+      const val = s[numKeys[i]];
+      if (val !== undefined && val !== null && String(val).trim() !== '') {
+        const n = parseInt(val, 10);
+        if (!isNaN(n) && n >= 1 && n <= 30 && String(n) === String(val).trim()) {
+          return Array.from({ length: n }, function(_, idx) { return 'Court ' + (idx + 1); });
+        }
+      }
+    }
+
+    // 2) เช็กฟิลด์ที่เป็นรายชื่อสนามคั่นด้วยคอมมา (เช่น "Court 1, Court 2")
+    const listKeys = ['courtNames', 'courtsList', 'courts'];
+    for (let i = 0; i < listKeys.length; i++) {
+      const raw = s[listKeys[i]];
+      if (Array.isArray(raw) && raw.length > 0) {
+        return raw.map(function(x) { return String(x || '').trim(); }).filter(Boolean);
+      }
+      if (typeof raw === 'string' && raw.indexOf(',') !== -1) {
+        const parts = raw.split(',').map(function(x) { return x.trim(); }).filter(Boolean);
+        if (parts.length > 0) return parts;
+      }
+    }
+
+    // 3) สำรอง: ใช้ getConfiguredCourtsList_() หรือค่าเริ่มต้น 4 สนาม
+    if (typeof getConfiguredCourtsList_ === 'function') {
+      const list = getConfiguredCourtsList_();
+      if (Array.isArray(list) && list.length > 0) return list;
+    }
+    return ['Court 1', 'Court 2', 'Court 3', 'Court 4'];
+  }
+
+  /* ครอบทับ smGetCourtNamesClient_ ให้ทุกหน้าใช้จำนวนสนามจากหน้าตั้งค่าตรงกัน */
+  window.smGetCourtNamesClient_ = function() {
+    const list = ccResolveCourtsFromSettings_();
+    if (typeof SM_STATE !== 'undefined' && SM_STATE) {
+      SM_STATE.courtNames = list.slice();
+    }
+    return list;
+  };
+
   window.ensureCourtControlStyles_ = function() {
     if (document.getElementById('ccRacketProSkinV1')) return;
     const st = document.createElement('style');
@@ -31,12 +77,13 @@
       '.rp-title{font-size:1.08rem;font-weight:900;color:#fff;letter-spacing:-0.01em;}' +
       '.rp-sub{font-size:0.76rem;color:#94a3b8;margin-top:2px;}' +
       '.rp-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}' +
-      '.rp-btn{border:1px solid #334155;background:#111827;color:#e2e8f0;padding:7px 12px;border-radius:10px;font-size:0.78rem;font-weight:800;cursor:pointer;transition:.15s;}' +
+      '.rp-btn{border:1px solid #334155;background:#111827;color:#e2e8f0;padding:7px 12px;border-radius:10px;font-size:0.78rem;font-weight:800;cursor:pointer;transition:.15s;white-space:nowrap;}' +
       '.rp-btn:hover{border-color:#10b981;color:#fff;}' +
       '.rp-btn.is-primary{background:linear-gradient(135deg,#10b981,#059669);border-color:#10b981;color:#052e16;}' +
       '.rp-btn.is-on{background:rgba(16,185,129,0.16);border-color:#34d399;color:#6ee7b7;}' +
-'.rp-btn.is-defer{background:rgba(239,68,68,0.16);border-color:rgba(248,113,113,0.55);color:#fca5a5;}' +
+      '.rp-btn.is-defer{background:rgba(239,68,68,0.16);border-color:rgba(248,113,113,0.55);color:#fca5a5;}' +
       '.rp-btn.is-defer:hover{background:#dc2626;border-color:#ef4444;color:#fff;}' +
+      '.rp-btn.is-icon{padding:7px 9px;min-width:34px;display:inline-flex;align-items:center;justify-content:center;}' +
       /* 3-Column Court Grid */
       '#ccCourtsGrid.rp-courts-grid{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:14px !important;margin-bottom:16px;}' +
       '@media(max-width:1100px){#ccCourtsGrid.rp-courts-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}}' +
@@ -72,16 +119,16 @@
       '.rp-rule-txt{font-size:0.68rem;color:#94a3b8;font-weight:700;background:#0f172a;border:1px solid #1e293b;border-radius:999px;padding:3px 9px;white-space:nowrap;}' +
       '.rp-c-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;border-top:1px dashed #1e293b;}' +
       '.rp-ump{font-size:0.72rem;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
-      '.rp-c-btns{display:flex;gap:6px;flex-shrink:0;}' +
+      '.rp-c-btns{display:flex;gap:6px;flex-shrink:0;align-items:center;}' +
       '.rp-idle-box{min-height:112px;border:1px dashed #334155;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;color:#94a3b8;font-size:0.82rem;}' +
       /* Next Match Strip */
       '.rp-next-bar{background:#0f172a;border:1px solid #1e293b;border-left:4px solid #10b981;border-radius:14px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}' +
       '.rp-next-lbl{font-size:0.74rem;font-weight:800;color:#34d399;text-transform:uppercase;letter-spacing:.04em;}' +
       '.rp-next-teams{font-size:0.9rem;font-weight:800;color:#fff;margin-top:2px;}' +
-     /* Waiting Queue (Per-side busy status + all idle court buttons) */
+      /* Waiting Queue */
       '.rp-q-summary{font-size:0.78rem;color:#475569;font-weight:700;margin-bottom:8px;}' +
       '.rp-q-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border:1px solid #e2e8f0;border-radius:14px;background:#ffffff;box-shadow:0 2px 8px rgba(15,23,42,0.04);}' +
-      '.rp-q-row.is-busy{background:#fffaf5;border-color:#fed7aa;}' +
+      '.rp-q-row.is-busy{background:#fffbeb;border-color:#fcd34d;}' +
       '.rp-q-row.is-def{background:#fef2f2;border-color:#fca5a5;}' +
       '.rp-q-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:130px;}' +
       '.rp-q-no{background:#0f172a;color:#fbbf24;font-size:0.74rem;font-weight:800;padding:3px 9px;border-radius:8px;white-space:nowrap;}' +
@@ -103,13 +150,10 @@
       '.rp-q-tag.is-called{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;}' +
       '.rp-q-vs{font-size:0.72rem;font-weight:900;color:#94a3b8;text-align:center;}' +
       '.rp-q-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap;}' +
+      '.rp-q-actions .rp-btn.is-primary{background:#1e2a5a;border-color:#1e2a5a;color:#fff;}' +
       '.rp-q-wait{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;font-size:0.74rem;font-weight:800;background:#fffbeb;color:#b45309;border:1px solid #fcd34d;white-space:nowrap;}' +
       '.rp-q-def{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;font-size:0.74rem;font-weight:800;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;white-space:nowrap;}' +
-      '@media(max-width:860px){.rp-q-teams{grid-template-columns:1fr;gap:6px;}.rp-q-vs{display:none;}.rp-q-actions{width:100%;justify-content:flex-end;border-top:1px dashed #e2e8f0;padding-top:8px;}}' +
-      '@media(max-width:860px){.rp-q-item{grid-template-columns:1fr;gap:10px;}.rp-q-match{grid-template-columns:1fr;gap:8px;}.rp-q-vs{display:none;}.rp-q-right{justify-content:flex-end;border-top:1px dashed #e2e8f0;padding-top:8px;}}';
-st.textContent +=
-  '.rp-q-row.is-busy{background:#fffbeb;border-color:#fcd34d;}' +
-  '.rp-q-actions .rp-btn.is-primary{background:#1e2a5a;border-color:#1e2a5a;color:#fff;}';
+      '@media(max-width:860px){.rp-q-teams{grid-template-columns:1fr;gap:6px;}.rp-q-vs{display:none;}.rp-q-actions{width:100%;justify-content:flex-end;border-top:1px dashed #e2e8f0;padding-top:8px;}}';
     document.head.appendChild(st);
   };
 
@@ -127,7 +171,7 @@ st.textContent +=
     const canManage = (typeof isManagerRole_ === 'function') ? isManagerRole_() : false;
     const isAdmin = (typeof smIsAdminRole_ === 'function') ? smIsAdminRole_() : canManage;
     const allMatches = (typeof DB !== 'undefined' && Array.isArray(DB.matches)) ? DB.matches : [];
-    const courtNames = (typeof smGetCourtNamesClient_ === 'function') ? smGetCourtNamesClient_() : ['Court 1', 'Court 2', 'Court 3', 'Court 4'];
+    const courtNames = window.smGetCourtNamesClient_();
     const cStatesObj = (typeof SM_STATE !== 'undefined' && SM_STATE.courtStates && SM_STATE.courtStates.courts && Object.keys(SM_STATE.courtStates.courts).length)
       ? SM_STATE.courtStates
       : (typeof smComputeFallbackCourtStates_ === 'function' ? smComputeFallbackCourtStates_(allMatches, courtNames) : { courts: {} });
@@ -177,7 +221,7 @@ st.textContent +=
       else { idleCnt++; idleCourts.push(cn); }
 
       const gearBtn = canManage
-        ? '<button type="button" class="rp-btn" title="ตั้งค่าสนาม" onclick="event.stopPropagation(); smOpenCourtControlModal(\'' + ccJs_(cn) + '\')">⚙️</button>'
+        ? '<button type="button" class="rp-btn is-icon" title="ตั้งค่าสนาม" onclick="event.stopPropagation(); smOpenCourtControlModal(\'' + ccJs_(cn) + '\')">⚙️</button>'
         : '';
 
       if (m) {
@@ -188,10 +232,10 @@ st.textContent +=
         const ruleTxt = (typeof smFormatRulePill_ === 'function') ? smFormatRulePill_(m) : '';
         const umpName = String(m.assignedUmpireName || m.assignedUmpireId || '').trim();
         const deferBtn = (isAdmin && m.status !== 'Finished')
-          ? '<button type="button" class="rp-btn is-defer" title="ตกค้าง / เลื่อนแมตช์" onclick="event.stopPropagation(); smToggleDeferredMatch(\'' + ccJs_(m.matchId) + '\', true)">⏸ ตกค้าง</button>'
+          ? '<button type="button" class="rp-btn is-defer is-icon" title="ตกค้าง / เลื่อนแมตช์" onclick="event.stopPropagation(); smToggleDeferredMatch(\'' + ccJs_(m.matchId) + '\', true)">⏸</button>'
           : '';
         const moveBtn = canManage
-          ? '<button type="button" class="rp-btn" title="ย้าย/สลับสนาม" onclick="event.stopPropagation(); smOpenMatchControlModal(\'' + ccJs_(m.matchId) + '\')">⇄</button>'
+          ? '<button type="button" class="rp-btn is-icon" title="ย้าย/สลับสนาม" onclick="event.stopPropagation(); smOpenMatchControlModal(\'' + ccJs_(m.matchId) + '\')">⇄</button>'
           : '';
 
         return '<div class="rp-court-card ' + cls + '">' +
@@ -289,9 +333,11 @@ st.textContent +=
       const bCnt = queueItems.filter(function(x) { return x.state === 'BUSY'; }).length;
       qSumEl.textContent = 'Waiting Queue (' + queueItems.length + ') • พร้อม ' + rCnt + ' • รอนักกีฬา ' + bCnt;
     }
-const ccStripSeed_ = (typeof stripSeedBadge_ === 'function')
-  ? stripSeedBadge_
-  : function(v) { return String(v || '').replace(/^\s*\[[^\]]+\]\s*/, '').trim(); };
+
+    const ccStripSeed_ = (typeof stripSeedBadge_ === 'function')
+      ? stripSeedBadge_
+      : function(v) { return String(v || '').replace(/^\s*\[[^\]]+\]\s*/, '').trim(); };
+
     const activeCourtsBusy_ = [];
     courtNames.forEach(function(cn) {
       const cs = cStatesObj.courts && cStatesObj.courts[cn];
