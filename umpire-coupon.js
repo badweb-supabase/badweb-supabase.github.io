@@ -10,6 +10,8 @@
     shuttles: 1,
     teamA: '',
     teamB: '',
+    labelA: 'ฝ่าย A',
+    labelB: 'ฝ่าย B',
     paidA: 0,
     paidB: 0,
     ownerA: null,
@@ -24,6 +26,16 @@
 
   function ucCleanPhone_(s) {
     return String(s || '').replace(/[^0-9]/g, '');
+  }
+
+  function ucGetTeamLabel_(m, side) {
+    if (!m) return side === 'A' ? 'ฝ่าย A' : 'ฝ่าย B';
+    if (typeof getRealTeamDisplayName_ === 'function') {
+      return getRealTeamDisplayName_(m, side);
+    }
+    const raw = side === 'A' ? (m.teamA || '') : (m.teamB || '');
+    const clean = (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(raw) : raw;
+    return clean || (side === 'A' ? 'ฝ่าย A' : 'ฝ่าย B');
   }
 
   function ucGetQueueNo_(m) {
@@ -74,8 +86,8 @@
     return (
       '<div style="background:#020617; border:1px solid #1e293b; border-top:3px solid ' + accentColor + '; border-radius:14px; padding:14px;">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">' +
-          '<b style="color:' + accentColor + '; font-size:0.9rem;">' + label + '</b>' +
-          '<span id="ucStatus' + side + '" style="font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#1e293b; color:#cbd5e1;">รอตัดคูปอง</span>' +
+          '<b id="ucSideTitle' + side + '" style="color:' + accentColor + '; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">' + label + '</b>' +
+          '<span id="ucStatus' + side + '" style="font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:999px; background:#1e293b; color:#cbd5e1; white-space:nowrap; flex-shrink:0;">รอตัดคูปอง</span>' +
         '</div>' +
         '<div id="ucTeamName' + side + '" style="font-size:0.82rem; color:#e2e8f0; margin-bottom:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">-</div>' +
         '<div style="display:flex; gap:6px; margin-bottom:8px;">' +
@@ -145,6 +157,8 @@
     const rec = ucGetPaidRecord_(m.matchId);
     const doneAll = shuttles <= 0 || (rec.paidA >= shuttles && rec.paidB >= shuttles);
     const partial = !doneAll && (rec.paidA > 0 || rec.paidB > 0);
+    const labelA = ucGetTeamLabel_(m, 'A');
+    const labelB = ucGetTeamLabel_(m, 'B');
 
     let bar = document.getElementById('ucEndMatchCouponBar');
     if (!bar) {
@@ -165,10 +179,10 @@
     bar.style.border = doneAll ? '1.5px solid #10b981' : '1.5px solid #f59e0b';
 
     const statusBadge = doneAll
-      ? '<span style="font-size:0.75rem; font-weight:800; color:#047857;">✅ ตัดคูปองครบแล้ว (ฝ่ายละ ' + shuttles + ' ใบ)</span>'
+      ? '<span style="font-size:0.75rem; font-weight:800; color:#047857;">✅ ตัดคูปองครบแล้ว (ทีมละ ' + shuttles + ' ใบ)</span>'
       : (partial
-          ? '<span style="font-size:0.75rem; font-weight:800; color:#b45309;">⚠️ ตัดแล้ว ฝ่าย A: ' + rec.paidA + '/' + shuttles + ' • ฝ่าย B: ' + rec.paidB + '/' + shuttles + '</span>'
-          : '<span style="font-size:0.75rem; font-weight:800; color:#b45309;">⏳ ยังไม่ได้ตัดคูปอง (ใช้ ' + shuttles + ' ลูก / ฝ่ายละ ' + shuttles + ' ใบ)</span>');
+          ? '<span style="font-size:0.75rem; font-weight:800; color:#b45309;">⚠️ ตัดแล้ว ' + ucEsc_(labelA) + ': ' + rec.paidA + '/' + shuttles + ' • ' + ucEsc_(labelB) + ': ' + rec.paidB + '/' + shuttles + '</span>'
+          : '<span style="font-size:0.75rem; font-weight:800; color:#b45309;">⏳ ยังไม่ได้ตัดคูปอง (ใช้ ' + shuttles + ' ลูก / ทีมละ ' + shuttles + ' ใบ)</span>');
 
     const safeId = String(m.matchId || '').replace(/'/g, "\\'");
     bar.innerHTML =
@@ -192,13 +206,19 @@
     const shuttles = (typeof getShuttleCount_ === 'function') ? getShuttleCount_(st) : 1;
     const qNo = ucGetQueueNo_(m);
     const rec = ucGetPaidRecord_(m.matchId);
+    const teamAPlayers = (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(m.teamA) : (m.teamA || '-');
+    const teamBPlayers = (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(m.teamB) : (m.teamB || '-');
+    const labelA = ucGetTeamLabel_(m, 'A');
+    const labelB = ucGetTeamLabel_(m, 'B');
 
     UC_STATE = {
       matchId: m.matchId,
       queueNo: qNo,
       shuttles: shuttles,
-      teamA: (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(m.teamA) : (m.teamA || 'ฝ่าย A'),
-      teamB: (typeof stripSeedBadge_ === 'function') ? stripSeedBadge_(m.teamB) : (m.teamB || 'ฝ่าย B'),
+      teamA: teamAPlayers,
+      teamB: teamBPlayers,
+      labelA: labelA,
+      labelB: labelB,
       paidA: rec.paidA,
       paidB: rec.paidB,
       ownerA: null,
@@ -206,7 +226,13 @@
     };
 
     document.getElementById('ucModalTitle').textContent = '🎟️ ตัดคูปองลูกแบด — คิวที่ ' + qNo;
-    document.getElementById('ucModalSub').textContent = 'ลูกแบดที่ใช้จริง: ' + shuttles + ' ลูก (ฝ่ายละ ' + shuttles + ' คูปอง)';
+    document.getElementById('ucModalSub').textContent = 'ลูกแบดที่ใช้จริง: ' + shuttles + ' ลูก (ทีมละ ' + shuttles + ' คูปอง)';
+
+    const titleA = document.getElementById('ucSideTitleA');
+    const titleB = document.getElementById('ucSideTitleB');
+    if (titleA) { titleA.textContent = '🔵 ' + labelA; titleA.title = labelA; }
+    if (titleB) { titleB.textContent = '🟢 ' + labelB; titleB.title = labelB; }
+
     document.getElementById('ucTeamNameA').textContent = UC_STATE.teamA;
     document.getElementById('ucTeamNameB').textContent = UC_STATE.teamB;
 
@@ -258,10 +284,11 @@
 
   window.ucDeductSide = async function(side) {
     ucHideAlert_();
+    const sideLabel = side === 'A' ? UC_STATE.labelA : UC_STATE.labelB;
     const phone = ucCleanPhone_(document.getElementById('ucPhone' + side).value);
     const qty = parseInt(document.getElementById('ucQty' + side).value || '0', 10) || 0;
     if (!phone || qty <= 0) {
-      ucShowAlert_('กรุณากรอกเบอร์โทรศัพท์และจำนวนคูปองของฝ่าย ' + side, false);
+      ucShowAlert_('กรุณากรอกเบอร์โทรศัพท์และจำนวนคูปองของทีม ' + sideLabel, false);
       return;
     }
 
@@ -280,7 +307,7 @@
         p_phone: phone,
         p_amount: qty,
         p_match_code: 'คิวที่ ' + UC_STATE.queueNo,
-        p_note: 'ตัดคูปองฝ่าย ' + side + ' (คิวที่ ' + UC_STATE.queueNo + ')'
+        p_note: 'ตัดคูปองทีม ' + sideLabel + ' (คิวที่ ' + UC_STATE.queueNo + ')'
       });
       if (error) throw error;
 
@@ -299,7 +326,7 @@
       const remain = Math.max(0, UC_STATE.shuttles - (side === 'A' ? UC_STATE.paidA : UC_STATE.paidB));
       if (remain > 0) document.getElementById('ucQty' + side).value = remain;
 
-      ucShowAlert_('✅ ตัดคูปองฝ่าย ' + side + ' (' + data.owner_name + ') -' + data.deducted + ' ใบ เรียบร้อย (คงเหลือ ' + data.balance + ' ใบ)', true);
+      ucShowAlert_('✅ ตัดคูปองทีม ' + sideLabel + ' (' + data.owner_name + ') -' + data.deducted + ' ใบ เรียบร้อย (คงเหลือ ' + data.balance + ' ใบ)', true);
     } catch (err) {
       ucShowAlert_('ตัดคูปองไม่สำเร็จ: ' + (err.message || err), false);
     } finally {
@@ -334,8 +361,10 @@
           if (shuttles > 0 && (rec.paidA < shuttles || rec.paidB < shuttles)) {
             const remA = Math.max(0, shuttles - rec.paidA);
             const remB = Math.max(0, shuttles - rec.paidB);
+            const lblA = ucGetTeamLabel_(m, 'A');
+            const lblB = ucGetTeamLabel_(m, 'B');
             const okLater = confirm(
-              '⚠️ ยังตัดคูปองไม่ครบ (ฝ่าย A ค้าง ' + remA + ' ใบ / ฝ่าย B ค้าง ' + remB + ' ใบ)\n\n' +
+              '⚠️ ยังตัดคูปองไม่ครบ (' + lblA + ' ค้าง ' + remA + ' ใบ / ' + lblB + ' ค้าง ' + remB + ' ใบ)\n\n' +
               'ต้องการ "ตัดคูปองภายหลัง" และยืนยันจบแมตช์เลยหรือไม่?\n' +
               '(กด "ยกเลิก" เพื่อกลับไปกดตัดคูปองก่อน)'
             );
