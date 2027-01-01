@@ -976,14 +976,23 @@
         ? (stateObj.winnerSide === 'A' ? m.teamAId : (stateObj.winnerSide === 'B' ? m.teamBId : findTeamUuid_(winnerName, m.category)))
         : null;
 
-      await must_(sb.rpc('submit_score', {
+      const reqPayload = {
         p_match_id: m.uuid,
         p_status: status === 'Finished' ? 'Finished' : 'Live',
         p_state: stateObj,
         p_summary: scoreSummary || '0-0',
         p_winner: winUuid,
         p_seq: Number(clientSeq || Date.now())
-      }));
+      };
+      console.log('📤 [1. ส่งแต้มไป Supabase]', matchId, reqPayload);
+
+      const rpcRes = await must_(sb.rpc('submit_score', reqPayload));
+      console.log('📥 [2. คำตอบจาก submit_score]', rpcRes);
+
+      // เช็กค่าจริงในตาราง matches ทันทีหลังบันทึก
+      const checkRow = await sb.from('matches').select('*').eq('id', m.uuid).single();
+      console.log('🔎 [3. ค่าจริงในตาราง matches ตอนนี้]', checkRow.data, checkRow.error);
+
       if (status !== 'Finished') {
         m.status = 'Live';
         m.scoreSummary = scoreSummary || '0-0';
