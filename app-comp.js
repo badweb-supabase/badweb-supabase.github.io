@@ -3121,8 +3121,18 @@ function smFormatRulePill_(m) {
 }
 
 function smGetCourtNamesClient_() {
+  if (typeof getConfiguredCourtsList_ === 'function') {
+    const list = getConfiguredCourtsList_();
+    if (Array.isArray(list) && list.length > 0) {
+      SM_STATE.courtNames = list.slice();
+      return list;
+    }
+  }
+  if (SM_STATE.config && Number(SM_STATE.config.activeCourtsCount) > 0) {
+    const cnt = Math.max(1, Math.min(30, Number(SM_STATE.config.activeCourtsCount)));
+    return Array.from({ length: cnt }, function(_, i) { return 'Court ' + (i + 1); });
+  }
   if (Array.isArray(SM_STATE.courtNames) && SM_STATE.courtNames.length > 0) return SM_STATE.courtNames;
-  if (typeof getConfiguredCourtsList_ === 'function') return getConfiguredCourtsList_();
   return ['Court 1', 'Court 2', 'Court 3', 'Court 4'];
 }
 
@@ -3358,6 +3368,11 @@ function smCloseQuickCourtAssignModal() {
 function smQuickAssignMatchToCourt(matchId, courtName, btnEl) {
   const m = (DB.matches || []).find(function(x) { return String(x.matchId) === String(matchId); });
   if (!m) { showToast('ไม่พบข้อมูลแมตช์ ' + matchId, 'error'); return; }
+const validCourts = smGetCourtNamesClient_();
+  if (validCourts.indexOf(String(courtName || '').trim()) === -1) {
+    showToast('สนาม ' + courtName + ' ไม่อยู่ในจำนวนสนามที่เปิดใช้งาน (' + validCourts.length + ' สนาม)', 'error');
+    return;
+  }
   if (smIsDeferredMatch_(m) || (m.holdReason && String(m.holdReason).trim())) {
     showToast('แมตช์นี้อยู่ในสถานะตกค้าง/พักแมตช์ กรุณาปลดสถานะก่อน', 'warning');
     return;
@@ -3990,6 +4005,9 @@ function renderCourtControlPage(skipFetch) {
         ? '<span class="cc-ump" style="color:#334155;" title="' + esc(umpName) + '">👤 ' + esc(umpName) + '</span>'
         : '<span class="cc-ump" style="color:#b45309;">⚠️ ยังไม่ระบุกรรมการ</span>';
 
+    const deferBtn = (isAdmin && m.status !== 'Finished')
+        ? '<button type="button" class="cc-icon-btn" style="background:#fef2f2; color:#b91c1c; border-color:#fca5a5;" title="ตกค้าง / เลื่อนแมตช์" onclick="event.stopPropagation(); smToggleDeferredMatch(\'' + smJsStr_(m.matchId) + '\', true)">⏸</button>'
+        : '';
       const moveBtn = canManage
         ? '<button type="button" class="cc-icon-btn" title="ย้าย/สลับสนาม/คืนคิว" onclick="event.stopPropagation(); smOpenMatchControlModal(\'' + smJsStr_(m.matchId) + '\')">⇄</button>'
         : '';
@@ -4016,7 +4034,7 @@ function renderCourtControlPage(skipFetch) {
         '</div>' +
         '<div class="cc-foot">' +
           umpHtml +
-          '<div class="cc-acts">' + umpBtn + moveBtn + gearBtn + '</div>' +
+         '<div class="cc-acts">' + umpBtn + deferBtn + moveBtn + gearBtn + '</div>' +
         '</div>';
     } else if (st === 'IDLE') {
       bodyHtml =
@@ -4125,17 +4143,22 @@ function renderCourtControlPage(skipFetch) {
         let showBusyStatus = false;
         let rightHtml = '';
 
+       const qDeferBtn = isAdmin
+          ? '<button type="button" class="btn btn-sm mc-defer-btn" style="padding:4px 9px; font-size:0.72rem; border-radius:8px;" onclick="smToggleDeferredMatch(\'' + smJsStr_(m.matchId) + '\', true)">⏸ ตกค้าง/เลื่อน</button>'
+          : '';
+
         if (it.state === 'READY') {
-          rightHtml = (canManage && idleCourts.length)
+          const assignBtns = (canManage && idleCourts.length)
             ? idleCourts.map(function(cn) {
                 return '<button type="button" class="btn btn-primary btn-sm" style="padding:5px 10px; font-size:0.74rem; border-radius:8px;" onclick="ccAssignToCourt_(\'' + smJsStr_(m.matchId) + '\', \'' + smJsStr_(cn) + '\', this)">ลง ' + esc(cn) + '</button>';
               }).join('')
             : '<span style="font-size:0.74rem; color:#94a3b8; font-weight:700;">' + (idleCourts.length ? 'พร้อมลงสนาม' : 'รอสนามว่าง') + '</span>';
+          rightHtml = assignBtns + qDeferBtn;
         } else if (it.state === 'BUSY') {
           rowCls += ' is-busy';
           rowStyle = 'background:#fffbeb; border-color:#fcd34d;';
           showBusyStatus = true;
-          rightHtml = '<span style="display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; font-size:0.74rem; font-weight:800; background:#ffedd5; color:#c2410c; border:1px solid #fdba74; white-space:nowrap;">⏳ รอนักกีฬา (ข้ามชั่วคราว)</span>';
+          rightHtml = '<span style="display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border-radius:999px; font-size:0.74rem; font-weight:800; background:#ffedd5; color:#c2410c; border:1px solid #fdba74; white-space:nowrap;">⏳ รอนักกีฬา (ข้ามชั่วคราว)</span>' + qDeferBtn;
         } else {
           rowCls += ' is-busy';
           rowStyle = 'background:#fef2f2; border-color:#fca5a5;';
@@ -4317,6 +4340,10 @@ function smApplyScheduleServerRes_(res, okMsg) {
     showToast(okMsg, 'success');
     if (typeof smFetchControlData_ === 'function') smFetchControlData_(true);
     if (typeof renderScheduleAndOverview === 'function') renderScheduleAndOverview(true);
+if (typeof renderCourtControlPage === 'function') {
+      const pgC = document.getElementById('courtControlPage');
+      if (pgC && pgC.classList.contains('active')) renderCourtControlPage(true);
+    }
   } catch (err) {
     showToast(okMsg, 'success');
     if (typeof forceSyncNow === 'function') forceSyncNow();
@@ -5631,7 +5658,12 @@ function smRenderConfigModalBody_() {
     '<div class="sm-cfg-sec">' +
       '<h4>🏟️ สนามและเวลาเฉลี่ย</h4>' +
       '<div class="sm-cfg-grid-3">' +
-        '<div><label class="field-label">จำนวนคอร์ทใช้งาน</label><input type="number" min="1" max="30" class="form-control" value="' + cfg.activeCourtsCount + '" onchange="SM_STATE.draftConfig.activeCourtsCount=Number(this.value)||4"></div>' +
+       '<div><label class="field-label">จำนวนคอร์ทใช้งาน (จากหน้าตั้งค่า)</label>' +
+          '<div style="display:flex; gap:6px; align-items:center;">' +
+            '<input type="text" class="form-control" value="' + smGetCourtNamesClient_().length + ' สนาม" disabled style="background:#e2e8f0; color:#334155; font-weight:800; cursor:not-allowed;">' +
+            '<button type="button" class="btn btn-outline btn-sm" style="white-space:nowrap;" onclick="closeModal(\'smConfigModal\'); navigateTo(\'settingsPage\');">แก้ที่ตั้งค่า</button>' +
+          '</div>' +
+        '</div>' +
         '<div><label class="field-label">เฉลี่ย/แมตช์ (นาที)</label><input type="number" min="10" max="120" class="form-control" value="' + cfg.avgMatchMinutes + '" onchange="SM_STATE.draftConfig.avgMatchMinutes=Number(this.value)||30"></div>' +
         '<div><label class="field-label">พักระหว่างแมตช์ (นาที)</label><input type="number" min="0" max="180" class="form-control" value="' + cfg.restMinutes + '" onchange="SM_STATE.draftConfig.restMinutes=Number(this.value)||0"></div>' +
       '</div>' +
@@ -5686,6 +5718,7 @@ function smRenderConfigModalBody_() {
 
 function smSaveConfigModal() {
   const recalc = !!(document.getElementById('smCfgRecalcCheck') && document.getElementById('smCfgRecalcCheck').checked);
+if (SM_STATE.draftConfig) SM_STATE.draftConfig.activeCourtsCount = smGetCourtNamesClient_().length;
   pendingWrites++;
   google.script.run
     .withSuccessHandler(function(res) {
