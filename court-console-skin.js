@@ -35,6 +35,8 @@
       '.rp-btn:hover{border-color:#10b981;color:#fff;}' +
       '.rp-btn.is-primary{background:linear-gradient(135deg,#10b981,#059669);border-color:#10b981;color:#052e16;}' +
       '.rp-btn.is-on{background:rgba(16,185,129,0.16);border-color:#34d399;color:#6ee7b7;}' +
+'.rp-btn.is-defer{background:rgba(239,68,68,0.16);border-color:rgba(248,113,113,0.55);color:#fca5a5;}' +
+      '.rp-btn.is-defer:hover{background:#dc2626;border-color:#ef4444;color:#fff;}' +
       /* 3-Column Court Grid */
       '#ccCourtsGrid.rp-courts-grid{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:14px !important;margin-bottom:16px;}' +
       '@media(max-width:1100px){#ccCourtsGrid.rp-courts-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}}' +
@@ -185,6 +187,9 @@ st.textContent +=
         const scoreTxt = (typeof smGetCourtLiveScoreText_ === 'function') ? smGetCourtLiveScoreText_(m) : (m.scoreSummary || '0-0');
         const ruleTxt = (typeof smFormatRulePill_ === 'function') ? smFormatRulePill_(m) : '';
         const umpName = String(m.assignedUmpireName || m.assignedUmpireId || '').trim();
+        const deferBtn = (isAdmin && m.status !== 'Finished')
+          ? '<button type="button" class="rp-btn is-defer" title="ตกค้าง / เลื่อนแมตช์" onclick="event.stopPropagation(); smToggleDeferredMatch(\'' + ccJs_(m.matchId) + '\', true)">⏸ ตกค้าง</button>'
+          : '';
         const moveBtn = canManage
           ? '<button type="button" class="rp-btn" title="ย้าย/สลับสนาม" onclick="event.stopPropagation(); smOpenMatchControlModal(\'' + ccJs_(m.matchId) + '\')">⇄</button>'
           : '';
@@ -203,7 +208,7 @@ st.textContent +=
             '<span class="rp-ump">' + (umpName ? ('👤 ' + ccEsc_(umpName)) : '⚠️ ยังไม่ระบุกรรมการ') + '</span>' +
             '<div class="rp-c-btns">' +
               '<button type="button" class="rp-btn is-primary" onclick="event.stopPropagation(); openMatchInUmpire(\'' + ccJs_(m.matchId) + '\')">🏸 ตัดสิน</button>' +
-              moveBtn + gearBtn +
+              deferBtn + moveBtn + gearBtn +
             '</div>' +
           '</div>' +
         '</div>';
@@ -362,6 +367,10 @@ const ccStripSeed_ = (typeof stripSeedBadge_ === 'function')
       let rowCls = 'rp-q-row';
       let rightHtml = '';
 
+      const qDeferBtn = isAdmin
+        ? '<button type="button" class="rp-btn is-defer" onclick="smToggleDeferredMatch(\'' + ccJs_(m.matchId) + '\', true)">⏸ ตกค้าง/เลื่อน</button>'
+        : '';
+
       if (isDef) {
         defCnt_++;
         rowCls += ' is-def';
@@ -370,14 +379,15 @@ const ccStripSeed_ = (typeof stripSeedBadge_ === 'function')
       } else if (isSideBusy) {
         waitCnt_++;
         rowCls += ' is-busy';
-        rightHtml = '<span class="rp-q-wait">⏳ รอนักกีฬา (ข้ามชั่วคราว)</span>';
+        rightHtml = '<span class="rp-q-wait">⏳ รอนักกีฬา (ข้ามชั่วคราว)</span>' + qDeferBtn;
       } else {
         readyCnt_++;
-        rightHtml = (canManage && idleCourts.length)
+        const assignBtns = (canManage && idleCourts.length)
           ? idleCourts.map(function(cn) {
               return '<button type="button" class="rp-btn is-primary" onclick="ccAssignToCourt_(\'' + ccJs_(m.matchId) + '\', \'' + ccJs_(cn) + '\', this)">ลง ' + ccEsc_(cn) + '</button>';
             }).join('')
           : '<span class="rp-q-tag is-free">' + (idleCourts.length ? 'พร้อมลงสนาม' : 'รอสนามว่าง') + '</span>';
+        rightHtml = assignBtns + qDeferBtn;
       }
 
       const grpLabel = (typeof smExtractGroupLabel_ === 'function' && smExtractGroupLabel_(m))
