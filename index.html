@@ -2490,12 +2490,18 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 </script>
 <script>
   (function () {
+    <script>
+  (function () {
     function styleAdminPlayerStatusCards_() {
       const grid = document.getElementById('playersCardsGrid');
       if (!grid) return;
 
       Array.from(grid.children).forEach(card => {
-        const txt = (card.textContent || '').replace(/\s+/g, ' ');
+        const selects = card.querySelectorAll('select');
+        const txt = selects.length > 0
+          ? Array.from(selects).map(s => (s.options[s.selectedIndex]?.textContent || s.value || '')).join(' ')
+          : (card.textContent || '').replace(/\s+/g, ' ');
+
         card.classList.remove('bw-pl-pass', 'bw-pl-wait', 'bw-pl-fail');
 
         let mode = '';
@@ -2512,7 +2518,7 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
 
         card.querySelectorAll('span, div').forEach(el => {
           if (el.children.length > 0) return;
-          if (/^#\d+$/.test((el.textContent || '').trim())) {
+          if (/^#?\d+$/.test((el.textContent || '').trim()) && (el.textContent.trim().startsWith('#') || el.classList.contains('bw-qnum-clean'))) {
             el.classList.remove('bw-pl-num-pass', 'bw-pl-num-wait', 'bw-pl-num-fail');
             if (mode) el.classList.add('bw-pl-num-' + mode);
           }
@@ -2523,7 +2529,10 @@ MD, กิตติ รักกีฬา, ธนพล ชนะชัย, ท�
     const obs = new MutationObserver(styleAdminPlayerStatusCards_);
     window.addEventListener('DOMContentLoaded', () => {
       const grid = document.getElementById('playersCardsGrid');
-      if (grid) obs.observe(grid, { childList: true, subtree: true });
+      if (grid) {
+        obs.observe(grid, { childList: true, subtree: true });
+        grid.addEventListener('change', styleAdminPlayerStatusCards_);
+      }
       styleAdminPlayerStatusCards_();
       setTimeout(styleAdminPlayerStatusCards_, 500);
     });

@@ -5594,16 +5594,19 @@ syncCompAliases_();
     return m ? m[0].trim().toUpperCase() : '';
   }
 
-  function getCardRank_(card, meta) {
-    const txt = (card.textContent || '').replace(/\s+/g, ' ');
+ function getCardRank_(card, meta) {
+    const selects = card.querySelectorAll('select');
+    const txt = selects.length > 0
+      ? Array.from(selects).map(s => (s.options[s.selectedIndex]?.textContent || s.value || '')).join(' ')
+      : (card.textContent || '').replace(/\s+/g, ' ');
+
     const vStat = meta ? String(meta.verify_status || '').toUpperCase() : '';
     const pStat = meta ? String(meta.payment_status || '').toUpperCase() : '';
 
-    const isFail = vStat === 'REJECTED' || txt.includes('ไม่ผ่าน') || txt.includes('ถอนตัว');
-    const isPass = !isFail && (vStat === 'VERIFIED' || txt.includes('ผ่าน'));
-    const isPaid = pStat === 'PAID' || txt.includes('ชำระเงินแล้ว');
+    const isFail = vStat ? (vStat === 'REJECTED') : (txt.includes('ไม่ผ่าน') || txt.includes('ถอนตัว'));
+    const isPass = vStat ? (vStat === 'VERIFIED') : (!isFail && txt.includes('ผ่าน'));
+    const isPaid = pStat ? (pStat === 'PAID') : txt.includes('ชำระเงินแล้ว');
 
-    // ลำดับ: 1 = ผ่าน+โอนแล้ว, 2 = ผ่านยังไม่โอน, 3 = รอประเมิน, 4 = ไม่ผ่าน/ถอนตัว
     if (isPass && isPaid) return 1;
     if (isPass && !isPaid) return 2;
     if (isFail) return 4;
@@ -5622,7 +5625,7 @@ syncCompAliases_();
         const code = extractTeamCodeFromCard_(card);
         const meta = code ? teamMetaMap.get(code) : null;
         const rank = getCardRank_(card, meta);
-        const vTime = meta && meta.verified_at ? new Date(meta.verified_at).getTime() : Number.MAX_SAFE_INTEGER;
+        const vTime = meta && meta.verified_at ? new Date(meta.verified_at).getTime() : 0;
         return { card, idx, meta, rank, vTime };
       });
 
