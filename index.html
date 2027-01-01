@@ -751,6 +751,180 @@
       }
     }
   </style>
+<style id="bwResponsiveAllDevices">
+  /* ==========================================================================
+     BAD WEB — GLOBAL RESPONSIVE (IPAD & MOBILE) ALL PAGES
+     ========================================================================== */
+
+  /* 1) ป้องกันหน้าเว็บล้นขอบขวา + กัน iOS ซูมจอเองเวลากดปุ่มรัว ๆ */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, a, .btn, .nav-item, .pill-btn {
+    touch-action: manipulation;
+  }
+
+  /* ตารางทุกหน้าเลื่อนซ้าย-ขวาได้ลื่นบน iPad/มือถือ */
+  .table-responsive {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* ==========================================================================
+     2) IPAD & TABLET (ความกว้างไม่เกิน 1024px)
+     ========================================================================== */
+  @media (max-width: 1024px) {
+    /* Dashboard & Bento Grid ปรับเป็น 2 คอลัมน์สมดุล */
+    .bento-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+    }
+    .bento-span-12, .bento-span-8, .bento-span-6, .bento-span-4 {
+      grid-column: span 2 !important;
+    }
+    .bento-span-3 {
+      grid-column: span 1 !important;
+    }
+
+    /* หน้าคุมสนามสด: การ์ดสนามเรียง 2 คอลัมน์พอดีจอ iPad */
+    #ccCourtsGrid, .sm-courts-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+    }
+
+    /* Modal กว้างพอดีจอ ไม่ล้นขอบ */
+    .modal-card, .sm-modal-wide {
+      width: min(94vw, 720px) !important;
+      max-height: 90vh !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+  }
+
+  /* ==========================================================================
+     3) MOBILE (ความกว้างไม่เกิน 640px)
+     ========================================================================== */
+  @media (max-width: 640px) {
+    /* กัน iPhone/Safari ซูมอัตโนมัติเวลาแตะช่องกรอกหรือ Dropdown */
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="url"],
+    select,
+    textarea,
+    .form-control,
+    .modern-input,
+    .modern-select,
+    .search-input-pill {
+      font-size: 16px !important;
+    }
+
+    .content-area {
+      padding: 8px 10px 76px !important;
+    }
+
+    /* หัวหน้าเว็บและปุ่มด้านบนเรียงเป็นระเบียบ กดง่าย */
+    .page-header {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 10px !important;
+    }
+    .page-header > div:last-child {
+      width: 100% !important;
+    }
+
+    /* Dashboard & การ์ดสนามเรียง 1 คอลัมน์เต็มจอ */
+    .bento-grid,
+    #ccCourtsGrid,
+    .sm-courts-grid,
+    .pl-cards-grid,
+    .st-groups-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .bento-span-3 {
+      grid-column: span 1 !important;
+    }
+
+    /* แถบกรองข้อมูลหน้าตารางแข่ง / นักกีฬา */
+    .filter-toolbar, .sm-filter-grid {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+    .search-input-pill, .sm-filter-sel {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    /* Modal เต็มขอบล่างแบบแอปมือถือ */
+    .modal-backdrop {
+      padding: 10px !important;
+      align-items: flex-end !important;
+    }
+    .modal-card, .sm-modal-wide {
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: 88vh !important;
+      border-radius: 18px 18px 12px 12px !important;
+      padding: 14px !important;
+    }
+
+    /* หน้ากรรมการตัดสิน (Umpire Console) กระชับจบใน 1 จอมือถือ */
+    #umpirePage .bwf-arena-wrapper {
+      padding: 8px 10px 12px !important;
+      border-radius: 14px !important;
+    }
+    #umpirePage .ump-hero-num {
+      font-size: 2.5rem !important;
+    }
+    #umpirePage .ump-team-tag {
+      max-width: 115px !important;
+      font-size: 0.72rem !important;
+    }
+    #umpirePage .bwf-court-large {
+      min-height: 210px !important;
+      max-height: 245px !important;
+    }
+    #umpirePage .court-avatar {
+      width: 54px !important;
+      height: 54px !important;
+    }
+    #umpirePage .sm-sig-nameplate {
+      font-size: 0.7rem !important;
+      padding: 2px 7px !important;
+      max-width: 96px !important;
+    }
+    #umpirePage .bwf-arena-wrapper .btn-ump-score {
+      min-height: 62px !important;
+      padding: 8px 8px !important;
+    }
+    #umpirePage .bwf-arena-wrapper .btn-ump-score-main {
+      font-size: 0.94rem !important;
+    }
+    #umpirePage .bwf-arena-wrapper .btn-ump-score-sub {
+      font-size: 0.72rem !important;
+    }
+    #umpirePage .bwf-arena-wrapper .btn-ump-side-swap {
+      font-size: 0.74rem !important;
+      padding: 0 8px !important;
+    }
+    /* ปุ่มสื่อสาร 3 ปุ่มเรียง 3 ช่องในแถวเดียว ไม่กินพื้นที่แนวตั้ง */
+    #umpirePage .bwf-arena-wrapper .sm-ump-comm-row {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+    }
+    #umpirePage .bwf-arena-wrapper .sm-comm-btn {
+      padding: 0 6px !important;
+      font-size: 0.72rem !important;
+      gap: 4px !important;
+    }
+  }
+</style>
 </head>
 <body>
 

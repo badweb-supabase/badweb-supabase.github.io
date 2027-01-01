@@ -464,6 +464,86 @@
       .search-wrap { flex: 1 1 100%; }
     }
   </style>
+<style id="bwHubResponsiveAll">
+  /* 1) กันหน้าล้นขอบขวา + กัน iOS ซูมจอเวลาแตะปุ่มรัว ๆ */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, a, .f-pill, .tour-card, .spotlight-card {
+    touch-action: manipulation;
+  }
+
+  /* 2) iPad & Tablet (<= 1024px) */
+  @media (max-width: 1024px) {
+    .container { padding: 0 16px; }
+    .spotlight-card {
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 20px;
+    }
+    .modal-box {
+      width: min(94vw, 540px) !important;
+      max-height: 90vh !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .spotlight-card { grid-template-columns: 1fr !important; }
+  }
+
+  /* 3) Mobile (<= 640px) */
+  @media (max-width: 640px) {
+    /* กัน iPhone/Safari ซูมอัตโนมัติเวลาแตะช่องค้นหาหรือกรอกฟอร์ม */
+    input, select, textarea, .search-box, .form-control {
+      font-size: 16px !important;
+    }
+
+    .container { padding: 0 12px !important; }
+    .hero-center { padding: 22px 0 18px !important; gap: 11px !important; }
+    .logo-emblem { width: 92px !important; height: 92px !important; border-radius: 24px !important; }
+    .hero-sub { font-size: 0.84rem !important; }
+    .hero-quick-row { width: 100%; }
+    .btn-fb-hero, .btn-guide-hero { width: 100%; justify-content: center; }
+
+    /* แถบกรอง: ปัดซ้าย-ขวาได้ในแถวเดียว ไม่กินที่แนวตั้ง */
+    .filter-strip { padding: 10px 12px !important; gap: 10px !important; border-radius: 16px !important; }
+    .filter-pills {
+      width: 100%;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+    .f-pill { flex-shrink: 0; white-space: nowrap; }
+    .search-wrap { min-width: 0 !important; flex: 1 1 100% !important; }
+
+    /* การ์ดไฮไลต์ & การ์ดรายการแข่งขันเรียง 1 คอลัมน์เต็มจอ */
+    .spotlight-card { padding: 14px !important; border-radius: 20px !important; gap: 14px !important; }
+    .spotlight-poster { max-height: 240px !important; }
+    .spotlight-actions { flex-direction: column; align-items: stretch; }
+    .btn-cta-hero, .btn-cta-manage { width: 100%; justify-content: center; text-align: center; }
+    .tour-grid { grid-template-columns: 1fr !important; gap: 14px !important; }
+    .tour-card { padding: 13px !important; border-radius: 18px !important; }
+
+    /* ปุ่มลอยด้านล่างกระชับไม่บังเนื้อหา */
+    .fab-admin { left: 12px !important; bottom: 14px !important; padding: 8px 12px !important; font-size: 0.74rem !important; }
+    .fab-line { right: 12px !important; bottom: 14px !important; width: 48px !important; height: 48px !important; font-size: 0.74rem !important; }
+
+    /* Modal เต็มขอบล่างแบบแอปมือถือ */
+    .modal-bg { padding: 10px !important; align-items: flex-end !important; }
+    .modal-box {
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: 88vh !important;
+      border-radius: 18px 18px 12px 12px !important;
+      padding: 16px 14px !important;
+    }
+  }
+</style>
 </head>
 <body>
 

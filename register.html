@@ -692,6 +692,102 @@
       .shuttle-slot { font-size: 0.82rem; border-radius: 7px; }
     }
   </style>
+<style id="bwRegisterResponsiveAll">
+  /* 1) กันหน้าล้นขอบขวา + กัน iOS ซูมจอเวลาแตะปุ่มรัว ๆ */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, a, .choice-card, .team-card, .bwf-player-item {
+    touch-action: manipulation;
+  }
+
+  /* 2) iPad & Tablet (<= 1024px) */
+  @media (max-width: 1024px) {
+    .wrap { max-width: 96%; }
+    .modal-card, .modal-card.bwf-profile-sheet {
+      width: min(94vw, 680px) !important;
+      max-height: 90vh !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+  }
+
+  /* 3) Mobile (<= 640px) */
+  @media (max-width: 640px) {
+    /* กัน iPhone/Safari ซูมอัตโนมัติเวลาแตะช่องกรอกหรือ Dropdown */
+    input[type="text"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    input[type="url"],
+    select,
+    textarea,
+    .bwf-search-input {
+      font-size: 16px !important;
+    }
+
+    .topbar { padding: 10px 12px !important; gap: 8px; }
+    .topbar a { padding: 6px 11px !important; font-size: 0.8rem !important; }
+    .topbar-tag { font-size: 0.68rem !important; padding: 4px 9px !important; }
+
+    .wrap { margin: 14px auto !important; padding: 0 12px !important; }
+    .hero-head { padding: 20px 16px !important; border-radius: 22px !important; }
+    .hero-head h1 { font-size: 1.32rem !important; }
+    .hero-head p { font-size: 0.82rem !important; }
+    .hero-action-btn { padding: 11px 13px !important; }
+
+    .card { padding: 16px 14px !important; border-radius: 18px !important; }
+    .choice-card { padding: 20px 16px 18px !important; border-radius: 20px !important; gap: 14px !important; }
+    .choice-title { font-size: 1.15rem !important; }
+    .player-box { padding: 13px 12px !important; }
+    .avatar-row { flex-wrap: wrap !important; }
+    .avatar-row input[type="file"] { min-width: 0 !important; flex: 1 1 180px !important; }
+
+    /* กระดิ่งแจ้งเตือนไม่ตกขอบจอบนมือถือ */
+    .mgr-bar { padding: 10px 12px !important; }
+    .bell-popover {
+      position: fixed !important;
+      left: 12px !important;
+      right: 12px !important;
+      top: 66px !important;
+      width: auto !important;
+      max-width: none !important;
+    }
+
+    /* คูปอง 10 ลูก: แบ่งเป็น 2 แถว แถวละ 5 ลูก กดง่ายไม่เบียด */
+    .shuttle-meter-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+    }
+    .shuttle-slot { font-size: 1.05rem !important; border-radius: 10px !important; }
+    .coupon-pass-card { padding: 16px !important; }
+    .coupon-pass-code { font-size: 1.38rem !important; }
+
+    /* แท็บคลังนักกีฬา */
+    .bwf-tab-btn { padding: 12px 10px !important; font-size: 0.78rem !important; flex: 1; }
+    .bwf-search-wrap { padding: 16px 14px 6px !important; }
+
+    /* Modal เต็มขอบล่างแบบแอปมือถือ */
+    .modal-backdrop { padding: 10px !important; align-items: flex-end !important; }
+    .modal-card {
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: 88vh !important;
+      border-radius: 18px 18px 12px 12px !important;
+      padding: 16px 14px !important;
+    }
+    .modal-card.bwf-profile-sheet { padding: 0 !important; }
+    .bwf-hero { padding: 22px 16px 20px !important; }
+    .bwf-hero-name-first { font-size: 1.45rem !important; }
+    .bwf-hero-name-sub { font-size: 1.05rem !important; }
+    .bwf-history-body { padding: 16px 14px 22px !important; }
+    .my-coupon-strip { padding: 12px 14px !important; }
+    .my-coupon-strip-btn { width: 100%; text-align: center; }
+  }
+</style>
 </head>
 <body>
 

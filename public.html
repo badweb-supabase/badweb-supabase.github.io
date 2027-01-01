@@ -530,6 +530,82 @@
       .bw-btn-apply, .bw-btn-secondary { width: 100%; justify-content: center; }
     }
   </style>
+<style id="bwPublicResponsiveAll">
+  /* 1) กันหน้าล้นขอบขวา + กัน iOS ซูมจอเวลาแตะปุ่มรัว ๆ */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, a, .btn, .bw-pill-btn, .bw-tile-btn, .pill-btn {
+    touch-action: manipulation;
+  }
+  .table-responsive {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  /* 2) iPad & Tablet (<= 1024px) */
+  @media (max-width: 1024px) {
+    .modal-card, .sm-modal-wide {
+      width: min(94vw, 720px) !important;
+      max-height: 90vh !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    .bw-live-grid {
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)) !important;
+    }
+  }
+
+  /* 3) Mobile (<= 640px) */
+  @media (max-width: 640px) {
+    /* กัน iPhone/Safari ซูมอัตโนมัติเมื่อแตะช่องค้นหาหรือ Dropdown */
+    input, select, textarea, .form-control, .search-input-pill {
+      font-size: 16px !important;
+    }
+
+    /* กระชับ Topbar แถวบนไม่ให้เบียดกัน */
+    .bw-left-cluster { gap: 8px !important; padding-top: 8px !important; }
+    .bw-right-cluster { padding-top: 8px !important; }
+    .bw-hub-pill { padding: 6px 11px 6px 8px !important; font-size: 0.74rem !important; gap: 5px !important; }
+    .bw-hub-pill .hub-ico { width: 20px !important; height: 20px !important; font-size: 0.72rem !important; }
+    .bw-login-pill { padding: 5px 6px 5px 13px !important; font-size: 0.76rem !important; gap: 6px !important; }
+    .bw-login-arrow { width: 26px !important; height: 26px !important; font-size: 0.8rem !important; }
+
+    /* Hero & การ์ดคะแนนสด ไม่ล้นขอบขวา */
+    .bw-hero-stage { padding: 18px 16px !important; border-radius: 22px !important; gap: 16px !important; }
+    .bw-bento-card, .bw-bento-dark { padding: 16px !important; border-radius: 20px !important; }
+    .bw-live-section { padding: 16px 14px !important; border-radius: 20px !important; }
+    .bw-live-grid { grid-template-columns: 1fr !important; gap: 10px !important; }
+    .bw-live-card { padding: 12px !important; }
+    .bw-pt-box { min-width: 44px !important; height: 40px !important; font-size: 1.3rem !important; }
+    .bw-set-box { width: 30px !important; height: 40px !important; font-size: 0.9rem !important; }
+
+    /* หน้าย่อยทุกหน้า (รายชื่อ, ตารางแข่ง, ตารางคะแนน, สรุปผล) */
+    .page-header { flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; }
+    .filter-toolbar, .sm-filter-grid { flex-direction: column !important; align-items: stretch !important; gap: 8px !important; }
+    .search-input-pill, .sm-filter-sel, #plClubFilter, #plStatusFilter, #repCatFilter, #repCourtFilter, #liveCourtFilter, #liveMatchFilter {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+    .pl-cards-grid, .st-groups-grid, .podium-grid {
+      grid-template-columns: 1fr !important;
+    }
+
+    /* Modal เต็มขอบล่างแบบแอปมือถือ */
+    .modal-backdrop { padding: 10px !important; align-items: flex-end !important; }
+    .modal-card, .sm-modal-wide {
+      width: 100% !important;
+      max-width: 100% !important;
+      max-height: 88vh !important;
+      border-radius: 18px 18px 12px 12px !important;
+      padding: 14px !important;
+    }
+  }
+</style>
 </head>
 <body>
 
@@ -963,8 +1039,8 @@
 
 <script src="./supabase-config.js"></script>
 <script src="./app-core.js"></script>
-<script src="./supabase-bridge.js"></script>
-<script src="./app-comp.js"></script>
+<script src="./supabase-bridge.js?v=2"></script>
+<script src="./app-comp.js?v=2"></script>
 <script>
   /* ===== POSTER BACKDROP + LIGHTBOX ===== */
   function getRealPosterSrc_() {
@@ -1168,7 +1244,7 @@
       '</div>';
 
     box.innerHTML = '<div class="bw-live-grid">' + liveMatches.map(m => {
-      const st = (typeof safeParseState === 'function') ? safeParseState(m.scoreStateJson || m.liveJson) : { scoreA: 0, scoreB: 0, setsA: 0, setsB: 0 };
+      const st = (typeof safeParseState === 'function') ? safeParseState(m.liveJson || m.scoreStateJson || m.score_json) : { scoreA: 0, scoreB: 0, setsA: 0, setsB: 0 };
       const sA = Number(st.setsA || 0), sB = Number(st.setsB || 0);
       const pA = Number(st.scoreA || 0), pB = Number(st.scoreB || 0);
       const hasSetScore = (sA + sB) > 0;
