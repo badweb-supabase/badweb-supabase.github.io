@@ -23,7 +23,52 @@
     });
 
     (DB.matches || []).forEach(function(m) {
-      if (m.liveJson === undefined) m.liveJson = m.scoreStateJson || '{}';
+      // 1) ดึงสถานะสกอร์จาก liveJson / scoreStateJson / score_json และแปลงเป็น JSON String เสมอ
+      let rawState = null;
+      const cands = [m.liveJson, m.scoreStateJson, m.score_json];
+      for (let i = 0; i < cands.length; i++) {
+        const v = cands[i];
+        if (!v) continue;
+        if (typeof v === 'object' && Object.keys(v).length > 0) {
+          rawState = JSON.stringify(v);
+          break;
+        }
+        if (typeof v === 'string' && v.trim() && v.trim() !== '{}') {
+          rawState = v.trim();
+          break;
+        }
+      }
+
+      // 2) กันเหนียว: ถ้า JSON ว่างเปล่าแต่ scoreSummary มีแต้ม (เช่น "4-9") ให้สร้าง state คืนจาก scoreSummary
+      if (!rawState && m.scoreSummary && m.scoreSummary !== '0-0' && String(m.scoreSummary).indexOf('BYE') === -1) {
+        const parts = String(m.scoreSummary).split(',').map(function(p) {
+          const ab = p.trim().split('-');
+          return { a: parseInt(ab[0], 10) || 0, b: parseInt(ab[1], 10) || 0 };
+        }).filter(function(g) { return !isNaN(g.a) && !isNaN(g.b); });
+        if (parts.length) {
+          const last = parts[parts.length - 1];
+          const prevGames = parts.slice(0, -1);
+          let sA = 0, sB = 0;
+          prevGames.forEach(function(g) { if (g.a > g.b) sA++; else if (g.b > g.a) sB++; });
+          rawState = JSON.stringify({
+            scoreA: last.a,
+            scoreB: last.b,
+            setsA: sA,
+            setsB: sB,
+            games: prevGames,
+            serverSide: 'A',
+            posA: { R: 1, L: 2 },
+            posB: { R: 1, L: 2 },
+            visualSwapped: false,
+            shuttles: 1,
+            isOver: m.status === 'Finished'
+          });
+        }
+      }
+
+      m.liveJson = rawState || '{}';
+      m.scoreStateJson = m.liveJson;
+
       if (m.winnerName === undefined) m.winnerName = m.winner || '';
       if (m.assignedCourt === undefined) m.assignedCourt = m.court || '';
       if (m.assignedUmpireId === undefined) m.assignedUmpireId = m.umpireId || '';
@@ -32,6 +77,7 @@
       if (m.scheduledDuration === undefined) m.scheduledDuration = m.duration || 30;
     });
   }
+  
 
   window.addEventListener('DOMContentLoaded', function() {
     if (typeof window.renderAllViews === 'function' && !window.renderAllViews._sbAliased) {
@@ -976,22 +1022,14 @@
         ? (stateObj.winnerSide === 'A' ? m.teamAId : (stateObj.winnerSide === 'B' ? m.teamBId : findTeamUuid_(winnerName, m.category)))
         : null;
 
-      const reqPayload = {
+      await must_(sb.rpc('submit_score', {
         p_match_id: m.uuid,
         p_status: status === 'Finished' ? 'Finished' : 'Live',
         p_state: stateObj,
         p_summary: scoreSummary || '0-0',
         p_winner: winUuid,
         p_seq: Number(clientSeq || Date.now())
-      };
-      console.log('📤 [1. ส่งแต้มไป Supabase]', matchId, reqPayload);
-
-      const rpcRes = await must_(sb.rpc('submit_score', reqPayload));
-      console.log('📥 [2. คำตอบจาก submit_score]', rpcRes);
-
-      // เช็กค่าจริงในตาราง matches ทันทีหลังบันทึก
-      const checkRow = await sb.from('matches').select('*').eq('id', m.uuid).single();
-      console.log('🔎 [3. ค่าจริงในตาราง matches ตอนนี้]', checkRow.data, checkRow.error);
+      }));
 
       if (status !== 'Finished') {
         m.status = 'Live';
