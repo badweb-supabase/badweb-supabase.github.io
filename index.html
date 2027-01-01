@@ -520,6 +520,360 @@
           border-color: rgba(248, 113, 113, 0.45) !important;
         }
   </style>
+<style id="bwPremiumUmpireButtons">
+  /* ==========================================================================
+     BAD WEB TOURNAMENT — PREMIUM SPORTS TECHNOLOGY BUTTON SYSTEM (UMPIRE UI)
+     ========================================================================== */
+  #umpirePage {
+    --bw-bg-main: #080F1D;
+    --bw-bg-sec: #111C30;
+    --bw-btn-surf: #17243A;
+    --bw-btn-hover: #22334D;
+    --bw-border: #293B55;
+    --bw-cyan: #16B9E8;
+    --bw-team-a: #0EA5E9;
+    --bw-team-b: #F5B51B;
+    --bw-green: #10B981;
+    --bw-amber: #F59E0B;
+    --bw-red: #EF4444;
+    --bw-text: #F8FAFC;
+    --bw-text-sub: #94A3B8;
+  }
+
+  /* พื้นหลังหลักและแถบหัวหน้าตัดสินให้คุมโทนเดียวกับระบบสี */
+  #umpirePage .bwf-arena-wrapper {
+    background: var(--bw-bg-main) !important;
+    border: 1px solid var(--bw-border) !important;
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45) !important;
+  }
+
+  #umpirePage .ul-board-backbar {
+    background: var(--bw-bg-sec) !important;
+    border: 1px solid var(--bw-border) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+  }
+
+  /* ปุ่มกลับหน้าหลัก & เต็มจอ */
+  #umpirePage .sm-ump-back-btn,
+  #umpirePage .sm-ump-fs-mini {
+    height: 36px !important;
+    padding: 0 14px !important;
+    border-radius: 8px !important;
+    background: var(--bw-btn-surf) !important;
+    border: 1px solid var(--bw-border) !important;
+    color: var(--bw-text) !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+    transition: background 160ms ease, border-color 160ms ease, transform 120ms ease !important;
+  }
+  #umpirePage .sm-ump-back-btn {
+    color: var(--bw-cyan) !important;
+    border-color: rgba(22, 185, 232, 0.35) !important;
+  }
+  #umpirePage .sm-ump-back-btn:hover,
+  #umpirePage .sm-ump-fs-mini:hover {
+    background: var(--bw-btn-hover) !important;
+    border-color: #3B5275 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  /* ==========================================================================
+     A. PRIMARY SCORING BUTTONS (ปุ่มเพิ่มคะแนนหลัก — เด่นที่สุด กดง่าย)
+     ========================================================================== */
+  #umpirePage .bwf-arena-wrapper .ump-primary-score-row {
+    gap: 12px !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .btn-ump-score {
+    min-height: 70px !important;
+    padding: 12px 16px !important;
+    border-radius: 12px !important;
+    border: 1px solid transparent !important;
+    border-bottom-width: 1px !important; /* ตัดขอบหนาแบบเกมมือถือออก */
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    cursor: pointer !important;
+    transition: background 160ms ease, border-color 160ms ease, transform 120ms ease, box-shadow 160ms ease !important;
+  }
+
+  /* ทีมซ้าย: Cyan Blue */
+  #umpirePage .bwf-arena-wrapper .btn-ump-score.team-a {
+    background: linear-gradient(180deg, #16B9E8 0%, #0EA5E9 100%) !important;
+    border-color: rgba(125, 211, 252, 0.45) !important;
+    color: #041322 !important;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.22) !important;
+  }
+  #umpirePage .bwf-arena-wrapper .btn-ump-score.team-a:hover:not(:disabled) {
+    background: linear-gradient(180deg, #29C4F0 0%, #16B9E8 100%) !important;
+    box-shadow: 0 6px 16px rgba(22, 185, 232, 0.28) !important;
+  }
+
+  /* ทีมขวา: Amber Gold */
+  #umpirePage .bwf-arena-wrapper .btn-ump-score.team-b {
+    background: linear-gradient(180deg, #F8C136 0%, #F5B51B 100%) !important;
+    border-color: rgba(253, 224, 71, 0.5) !important;
+    color: #1A1202 !important;
+    box-shadow: 0 4px 12px rgba(245, 181, 27, 0.2) !important;
+  }
+  #umpirePage .bwf-arena-wrapper .btn-ump-score.team-b:hover:not(:disabled) {
+    background: linear-gradient(180deg, #FBD059 0%, #F8C136 100%) !important;
+    box-shadow: 0 6px 16px rgba(245, 181, 27, 0.26) !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .btn-ump-score:active:not(:disabled) {
+    transform: translateY(1px) scale(0.992) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .btn-ump-score-main {
+    font-size: 1.08rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+  }
+  #umpirePage .bwf-arena-wrapper .btn-ump-score-sub {
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    opacity: 0.85 !important;
+  }
+
+  /* ==========================================================================
+     B. GAME CONTROL BUTTONS (แถบควบคุมเกมด้านบน — Compact Dark Slate)
+     ========================================================================== */
+  #umpirePage .bwf-arena-wrapper .sm-ump-quickbar {
+    background: var(--bw-bg-sec) !important;
+    border: 1px solid var(--bw-border) !important;
+    border-radius: 10px !important;
+    padding: 6px !important;
+    gap: 8px !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .sm-qbtn {
+    height: 38px !important;
+    padding: 0 14px !important;
+    border-radius: 8px !important;
+    background: var(--bw-btn-surf) !important;
+    border: 1px solid var(--bw-border) !important;
+    color: var(--bw-text) !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+    transition: background 160ms ease, border-color 160ms ease, transform 120ms ease !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .sm-qbtn:hover:not(:disabled) {
+    background: var(--bw-btn-hover) !important;
+    border-color: #3B5275 !important;
+    transform: none !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .sm-qbtn:active:not(:disabled) {
+    transform: translateY(1px) !important;
+  }
+
+  /* แยกความหมายด้วยเส้นขอบและสีข้อความแบบสุภาพ */
+  #umpirePage .bwf-arena-wrapper .sm-qbtn.is-serve {
+    color: #34D399 !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+    background: var(--bw-btn-surf) !important;
+  }
+  #umpirePage .bwf-arena-wrapper .sm-qbtn.is-serve:hover:not(:disabled) {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(16, 185, 129, 0.55) !important;
+  }
+
+  /* ปุ่มพัก 60 วินาที: สี Amber แยกจากคำสั่งทั่วไป */
+  #umpirePage .bwf-arena-wrapper .sm-qbtn.is-rest {
+    color: #FBBF24 !important;
+    border-color: rgba(245, 158, 11, 0.42) !important;
+    background: rgba(245, 158, 11, 0.1) !important;
+  }
+  #umpirePage .bwf-arena-wrapper .sm-qbtn.is-rest:hover:not(:disabled) {
+    background: rgba(245, 158, 11, 0.18) !important;
+    border-color: rgba(245, 158, 11, 0.65) !important;
+  }
+
+  /* ==========================================================================
+     C. PLAYER ROTATION BUTTONS (ปุ่มสลับผู้เล่น — Secondary Action)
+     ========================================================================== */
+  #umpirePage .bwf-arena-wrapper .ump-side-swap-row {
+    gap: 12px !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .btn-ump-side-swap {
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 14px !important;
+    border-radius: 10px !important;
+    background: var(--bw-btn-surf) !important;
+    border: 1px solid var(--bw-border) !important;
+    color: var(--bw-text) !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22) !important;
+    transition: background 160ms ease, border-color 160ms ease, transform 120ms ease !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .btn-ump-side-swap.team-a {
+    border-left: 3px solid var(--bw-cyan) !important;
+    color: #E0F2FE !important;
+  }
+  #umpirePage .bwf-arena-wrapper .btn-ump-side-swap.team-b {
+    border-left: 3px solid var(--bw-team-b) !important;
+    color: #FEF3C7 !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .btn-ump-side-swap:hover:not(:disabled) {
+    background: var(--bw-btn-hover) !important;
+    border-color: #3B5275 !important;
+  }
+  #umpirePage .bwf-arena-wrapper .btn-ump-side-swap.team-a:hover:not(:disabled) {
+    border-left-color: var(--bw-cyan) !important;
+  }
+  #umpirePage .bwf-arena-wrapper .btn-ump-side-swap.team-b:hover:not(:disabled) {
+    border-left-color: var(--bw-team-b) !important;
+  }
+  #umpirePage .bwf-arena-wrapper .btn-ump-side-swap:active:not(:disabled) {
+    transform: translateY(1px) !important;
+  }
+
+  /* ==========================================================================
+     D. SPECIAL ACTIONS (ประกาศซ้ำ / ขอลูกเพิ่ม / แพทย์สนาม) + แถบล่างสุด
+     ========================================================================== */
+  #umpirePage .bwf-arena-wrapper .sm-ump-comm-row {
+    gap: 10px !important;
+    border-top: 1px solid var(--bw-border) !important;
+    padding-top: 12px !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .sm-comm-btn {
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 14px !important;
+    border-radius: 10px !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    border-width: 1px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22) !important;
+    transition: background 160ms ease, border-color 160ms ease, transform 120ms ease !important;
+  }
+
+  /* ประกาศซ้ำ: Dark Slate / Neutral */
+  #umpirePage .bwf-arena-wrapper .sm-comm-btn.is-recall {
+    background: var(--bw-btn-surf) !important;
+    border-color: var(--bw-border) !important;
+    color: var(--bw-text) !important;
+  }
+  #umpirePage .bwf-arena-wrapper .sm-comm-btn.is-recall:hover:not(:disabled) {
+    background: var(--bw-btn-hover) !important;
+    border-color: #3B5275 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  /* ขอลูกเพิ่ม: Cyan Blue */
+  #umpirePage .bwf-arena-wrapper .sm-comm-btn.is-shuttle {
+    background: rgba(22, 185, 232, 0.12) !important;
+    border-color: rgba(22, 185, 232, 0.4) !important;
+    color: #E0F2FE !important;
+  }
+  #umpirePage .bwf-arena-wrapper .sm-comm-btn.is-shuttle:hover:not(:disabled) {
+    background: rgba(22, 185, 232, 0.2) !important;
+    border-color: rgba(22, 185, 232, 0.65) !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  /* แพทย์สนาม: Danger Red */
+  #umpirePage .bwf-arena-wrapper .sm-comm-btn.is-medic {
+    background: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(239, 68, 68, 0.45) !important;
+    color: #FECACA !important;
+  }
+  #umpirePage .bwf-arena-wrapper .sm-comm-btn.is-medic:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.24) !important;
+    border-color: rgba(239, 68, 68, 0.7) !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .sm-comm-btn:active:not(:disabled) {
+    transform: translateY(1px) !important;
+  }
+
+  /* แถบล่างสุด: ตัวนับลูกแบด + ปุ่มจบแมตช์ */
+  #umpirePage .bwf-arena-wrapper .sm-ump-footer {
+    border-top: 1px solid var(--bw-border) !important;
+    padding-top: 12px !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .ump-st-btn {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 8px !important;
+    background: var(--bw-btn-surf) !important;
+    border: 1px solid var(--bw-border) !important;
+    color: var(--bw-text) !important;
+    transition: background 150ms ease !important;
+  }
+  #umpirePage .bwf-arena-wrapper .ump-st-btn:hover:not(:disabled) {
+    background: var(--bw-btn-hover) !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper .btn-ump-end {
+    height: 42px !important;
+    padding: 0 20px !important;
+    border-radius: 10px !important;
+    background: #DC2626 !important;
+    border: 1px solid rgba(248, 113, 113, 0.5) !important;
+    color: #FFFFFF !important;
+    font-size: 0.86rem !important;
+    font-weight: 700 !important;
+    box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25) !important;
+    transition: background 160ms ease, transform 120ms ease !important;
+  }
+  #umpirePage .bwf-arena-wrapper .btn-ump-end:hover:not(:disabled) {
+    background: #EF4444 !important;
+  }
+  #umpirePage .bwf-arena-wrapper .btn-ump-end:active:not(:disabled) {
+    transform: translateY(1px) !important;
+  }
+
+  /* ==========================================================================
+     FOCUS RING & DISABLED STATE (ใช้ร่วมกันทุกปุ่ม)
+     ========================================================================== */
+  #umpirePage .bwf-arena-wrapper button:focus-visible {
+    outline: 2px solid var(--bw-cyan) !important;
+    outline-offset: 2px !important;
+  }
+
+  #umpirePage .bwf-arena-wrapper button:disabled {
+    opacity: 0.42 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  /* รองรับ Tablet & Mobile ให้กดง่ายไม่พลาด */
+  @media (max-width: 640px) {
+    #umpirePage .bwf-arena-wrapper .btn-ump-score {
+      min-height: 64px !important;
+      padding: 10px 10px !important;
+    }
+    #umpirePage .bwf-arena-wrapper .sm-ump-comm-row {
+      grid-template-columns: 1fr !important;
+    }
+    #umpirePage .bwf-arena-wrapper .sm-qbtn {
+      flex: 1 1 auto !important;
+      justify-content: center !important;
+    }
+  }
+</style>
 </head>
 <body>
 
