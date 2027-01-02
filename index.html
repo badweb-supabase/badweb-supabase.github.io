@@ -1047,14 +1047,14 @@
   }
 </style>
 <style id="bwSignatureBg">
-  /* 1. พื้นหลังโทน Champagne Silk (เรียบ หรู ไม่มีเส้น ไม่มีลาย) */
+  /* 1. พื้นหลังสีเหลืองสว่างไล่เฉดนุ่มตา (ไม่มีเส้น ไม่มีลาย) */
   body,
   .main-wrapper {
-    background-color: #EFECE5 !important;
+    background-color: #FEF3C7 !important;
     background-image:
-      radial-gradient(circle at 88% 8%, rgba(212, 175, 55, 0.10) 0%, transparent 42%),
-      radial-gradient(circle at 12% 90%, rgba(15, 23, 42, 0.05) 0%, transparent 45%),
-      linear-gradient(155deg, #F6F4EF 0%, #ECE8DF 55%, #F2EFE8 100%) !important;
+      radial-gradient(circle at 88% 8%, rgba(250, 204, 21, 0.35) 0%, transparent 45%),
+      radial-gradient(circle at 12% 92%, rgba(245, 158, 11, 0.18) 0%, transparent 42%),
+      linear-gradient(145deg, #FFFDF0 0%, #FEF3C7 52%, #FDE68A 100%) !important;
     background-attachment: fixed !important;
   }
 
@@ -1063,41 +1063,41 @@
     background: transparent !important;
   }
 
-  /* 2. การ์ดเนื้อหา: ขาวคลีน + ขอบแชมเปญบาง + เงานุ่มระดับพรีเมียม */
+  /* 2. การ์ดเนื้อหา: ขาวสว่างตัดกับพื้นเหลือง + ขอบทองอำพันบาง + เงานุ่ม */
   .kpi-card,
   .bento-card:not(.bento-hero):not(.live-match-card):not(.lux-live-card):not(.bw-live-card),
   .card:not(.live-match-card):not(.lux-live-card):not(.bw-live-card):not(.lcc-pro-card) {
     background: #FFFFFF !important;
-    border: 1px solid rgba(180, 150, 95, 0.22) !important;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05), 0 2px 6px rgba(180, 150, 95, 0.06) !important;
+    border: 1px solid rgba(217, 119, 6, 0.22) !important;
+    box-shadow: 0 10px 26px rgba(120, 53, 15, 0.08), 0 2px 6px rgba(217, 119, 6, 0.06) !important;
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
   }
   .kpi-card:hover,
   .bento-card:not(.bento-hero):not(.live-match-card):not(.lux-live-card):not(.bw-live-card):hover {
-    border-color: rgba(212, 175, 55, 0.45) !important;
-    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08), 0 4px 10px rgba(212, 175, 55, 0.08) !important;
+    border-color: rgba(217, 119, 6, 0.5) !important;
+    box-shadow: 0 14px 32px rgba(120, 53, 15, 0.12) !important;
   }
 
-  /* 3. แถบ Dock ด้านบนและปุ่มเมนู: ขาวกระจกนวล + ขอบทองจาง */
+  /* 3. แถบ Dock ด้านบนและปุ่มเมนู: ขาวคลีนรับกับพื้นเหลือง */
   header.topbar > .bw-public-dock {
-    background: rgba(255, 255, 255, 0.94) !important;
+    background: rgba(255, 255, 255, 0.95) !important;
     backdrop-filter: blur(14px) !important;
     -webkit-backdrop-filter: blur(14px) !important;
-    border: 1px solid rgba(180, 150, 95, 0.28) !important;
+    border: 1px solid rgba(217, 119, 6, 0.28) !important;
     border-top: none !important;
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07) !important;
+    box-shadow: 0 10px 26px rgba(120, 53, 15, 0.1) !important;
   }
   header.topbar #btnSidebarToggle.bw-corner-menu-btn {
     background: #FFFFFF !important;
-    border: 1px solid rgba(180, 150, 95, 0.3) !important;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+    border: 1px solid rgba(217, 119, 6, 0.3) !important;
+    box-shadow: 0 6px 18px rgba(120, 53, 15, 0.1) !important;
   }
 
-  /* 4. Hero Card & จอคะแนนสด: สีกรมท่าเข้มตัดขอบทองพรีเมียม */
+  /* 4. Hero Card & จอคะแนนสด: กรมท่าเข้มตัดขอบทองสด */
   .bento-hero {
-    border: 1px solid rgba(212, 175, 55, 0.35) !important;
-    border-bottom: 3px solid #D4AF37 !important;
-    box-shadow: 0 16px 36px rgba(11, 19, 36, 0.22) !important;
+    border: 1px solid rgba(250, 204, 21, 0.5) !important;
+    border-bottom: 3px solid #FACC15 !important;
+    box-shadow: 0 16px 36px rgba(8, 21, 46, 0.24) !important;
   }
   #liveScoreboardContainer > div,
   #liveScoreboardContainer .card,
@@ -1105,7 +1105,7 @@
   .lux-live-card,
   .bw-live-card {
     background: linear-gradient(145deg, #0B152B 0%, #102042 100%) !important;
-    border: 1px solid rgba(212, 175, 55, 0.32) !important;
+    border: 1px solid rgba(250, 204, 21, 0.45) !important;
     color: #F8FAFC !important;
   }
 </style>
