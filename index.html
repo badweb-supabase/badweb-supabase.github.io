@@ -1047,22 +1047,52 @@
   }
 </style>
 <style id="bwSignatureBg">
-  /* 1. พื้นหลังสเตเดียม + แถบแสงเชื่อมจาก Sidebar + ลายคอร์ตแบดมินตันชัดขึ้น */
+  /* 1. พื้นหลังหลักด้านล่าง: โทน Pearl-Ice สว่างสะอาด (ไม่มีเส้น ไม่มีลายตาราง) */
   body,
   .main-wrapper {
-    background-color: #DCE8F5 !important;
+    background-color: #EEF3F9 !important;
     background-image:
-      /* แถบสปอตไลต์สเตเดียมด้านบน เชื่อมโทนสีกับ Sidebar */
-      radial-gradient(ellipse 80% 340px at 50% -80px, rgba(8, 21, 46, 0.22) 0%, transparent 72%),
-      radial-gradient(circle at 92% 6%, rgba(0, 209, 255, 0.34) 0%, transparent 34%),
-      radial-gradient(circle at 8% 92%, rgba(250, 204, 21, 0.26) 0%, transparent 36%),
-      /* เส้นเฉียงสปีดคอร์ต + ลายพิมพ์เขียวสนามแบดมินตัน */
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='420' viewBox='0 0 640 420'%3E%3Cg fill='none' stroke='%2308152E' stroke-opacity='0.095' stroke-width='1.6'%3E%3Crect x='70' y='55' width='500' height='290' rx='6' transform='rotate(-7 320 200)'/%3E%3Cline x1='320' y1='55' x2='320' y2='345' stroke-dasharray='6 5' transform='rotate(-7 320 200)'/%3E%3Cline x1='70' y1='86' x2='570' y2='86' transform='rotate(-7 320 200)'/%3E%3Cline x1='70' y1='314' x2='570' y2='314' transform='rotate(-7 320 200)'/%3E%3Cline x1='240' y1='55' x2='240' y2='345' transform='rotate(-7 320 200)'/%3E%3Cline x1='400' y1='55' x2='400' y2='345' transform='rotate(-7 320 200)'/%3E%3Cline x1='70' y1='200' x2='240' y2='200' transform='rotate(-7 320 200)'/%3E%3Cline x1='400' y1='200' x2='570' y2='200' transform='rotate(-7 320 200)'/%3E%3C/g%3E%3Cpath d='M 20 340 Q 270 10 610 140' fill='none' stroke='%2300D1FF' stroke-opacity='0.34' stroke-width='2.4' stroke-dasharray='9 7'/%3E%3Ccircle cx='610' cy='140' r='6' fill='%23FACC15' fill-opacity='0.8'/%3E%3Ccircle cx='610' cy='140' r='14' fill='none' stroke='%23FACC15' stroke-opacity='0.45' stroke-width='1.8'/%3E%3C/svg%3E"),
-      linear-gradient(150deg, #E8F1FA 0%, #D5E4F3 50%, #E4EEF8 100%) !important;
-    background-size: 100% 100%, 100% 100%, 100% 100%, 640px 420px, 100% 100% !important;
-    background-position: top, right top, left bottom, right top, center !important;
-    background-repeat: no-repeat, no-repeat, no-repeat, repeat, no-repeat !important;
+      radial-gradient(circle at 85% 88%, rgba(0, 209, 255, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 12% 82%, rgba(250, 204, 21, 0.12) 0%, transparent 40%),
+      linear-gradient(180deg, #E8F0F8 0%, #F4F7FB 55%, #ECF2F9 100%) !important;
     background-attachment: fixed !important;
+  }
+
+  .main-wrapper {
+    position: relative !important;
+    overflow-x: clip !important;
+  }
+
+  /* 2. ฉากขอบฟ้าสเตเดียมด้านบน (Stadium Horizon) เชื่อมสีต่อจาก Sidebar ซ้าย */
+  .main-wrapper::before {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 265px !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    background:
+      radial-gradient(ellipse 52% 95% at 88% 12%, rgba(0, 209, 255, 0.34) 0%, transparent 68%),
+      radial-gradient(ellipse 46% 90% at 18% 95%, rgba(250, 204, 21, 0.22) 0%, transparent 65%),
+      linear-gradient(125deg, #071126 0%, #0D1F44 52%, #132D63 100%) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%) !important;
+    box-shadow: 0 16px 40px rgba(7, 17, 38, 0.24) !important;
+    animation: bwAuroraShift 14s ease-in-out infinite alternate !important;
+  }
+
+  @keyframes bwAuroraShift {
+    0%   { filter: saturate(1) brightness(1); }
+    50%  { filter: saturate(1.18) brightness(1.06); }
+    100% { filter: saturate(1.05) brightness(0.98); }
+  }
+
+  /* ดันเนื้อหาทุกส่วนให้อยู่เหนือฉากขอบฟ้า */
+  .main-wrapper > header.topbar,
+  .main-wrapper > main.content-area {
+    position: relative !important;
+    z-index: 2 !important;
   }
 
   .content-area,
@@ -1070,36 +1100,74 @@
     background: transparent !important;
   }
 
-  /* 2. การ์ดกระจกฝ้าเฉพาะการ์ดโทนสว่าง (เว้นการ์ด Live TV, คุมสนาม, กรรมการ) */
+  /* 3. ปรับหัวข้อทุกหน้าให้สว่างคมชัดเมื่อลอยอยู่บนฉากขอบฟ้าสีเข้ม */
+  .page-section > .page-header .page-title,
+  .page-section > .page-header h2 {
+    color: #FFFFFF !important;
+    text-shadow: 0 2px 10px rgba(7, 17, 38, 0.35) !important;
+  }
+  .page-section > .page-header .page-desc,
+  .page-section > .page-header p {
+    color: #CBD5E1 !important;
+  }
+
+  /* 4. แถบ Dock ด้านบน + ปุ่มเมนูซ้าย: กระจกใสเรืองแสงรับกับฉากขอบฟ้า */
+  header.topbar > .bw-public-dock {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border-top: none !important;
+    box-shadow: 0 12px 32px rgba(7, 17, 38, 0.22), 0 0 0 1px rgba(0, 209, 255, 0.16) !important;
+  }
+  header.topbar #btnSidebarToggle.bw-corner-menu-btn {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border-color: rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 8px 24px rgba(7, 17, 38, 0.25) !important;
+  }
+
+  /* 5. การ์ดเนื้อหา: ขาวกระจกฝ้ามีมิติ + เงาฟุ้ง + ขอบเรืองแสง Cyan ตอนชี้เมาส์ */
   .kpi-card,
   .bento-card:not(.bento-hero):not(.live-match-card):not(.lux-live-card):not(.bw-live-card),
   .card:not(.live-match-card):not(.lux-live-card):not(.bw-live-card):not(.lcc-pro-card) {
-    background: rgba(255, 255, 255, 0.88) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.92) !important;
-    box-shadow: 0 10px 28px rgba(8, 21, 46, 0.07) !important;
+    background: rgba(255, 255, 255, 0.93) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 12px 30px rgba(8, 21, 46, 0.08), 0 2px 6px rgba(8, 21, 46, 0.04) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+  }
+  .kpi-card:hover,
+  .bento-card:not(.bento-hero):not(.live-match-card):not(.lux-live-card):not(.bw-live-card):hover {
+    border-color: rgba(0, 209, 255, 0.45) !important;
+    box-shadow: 0 16px 36px rgba(8, 21, 46, 0.11), 0 0 0 1px rgba(0, 209, 255, 0.15) !important;
   }
 
-  /* คืนสีเข้มให้การ์ดในจอคะแนนสดทุกใบ */
+  /* Hero Card: เพิ่มแสงขอบ Cyan ให้ลอยเด่นเหนือขอบฟ้า */
+  .bento-hero {
+    border: 1px solid rgba(0, 209, 255, 0.35) !important;
+    border-bottom: 3px solid var(--bw-gold) !important;
+    box-shadow: 0 18px 40px rgba(7, 17, 38, 0.32), 0 0 24px rgba(0, 209, 255, 0.12) !important;
+  }
+
+  /* คืนสีเข้มให้การ์ดจอคะแนนสดทุกใบ */
   #liveScoreboardContainer > div,
   #liveScoreboardContainer .card,
   .live-match-card,
   .lux-live-card,
   .bw-live-card {
     background: linear-gradient(145deg, #0B152B 0%, #102042 100%) !important;
-    border: 1px solid rgba(0, 209, 255, 0.25) !important;
+    border: 1px solid rgba(0, 209, 255, 0.28) !important;
     color: #F8FAFC !important;
   }
 
-  /* Dock ด้านบนแบบกระจกใสรับแสงสเตเดียม */
-  header.topbar > .bw-public-dock {
-    background: rgba(255, 255, 255, 0.84) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.95) !important;
-    border-top: none !important;
-    box-shadow: 0 12px 30px rgba(8, 21, 46, 0.12) !important;
+  /* ซ่อนฉากสีเข้มเวลาสั่งพิมพ์ A4 */
+  @media print {
+    .main-wrapper::before { display: none !important; }
+    .page-section > .page-header .page-title,
+    .page-section > .page-header h2 { color: #0f172a !important; text-shadow: none !important; }
+    .page-section > .page-header .page-desc,
+    .page-section > .page-header p { color: #475569 !important; }
   }
 </style>
 </head>
