@@ -1047,22 +1047,48 @@
   }
 </style>
 <style id="bwSignatureBg">
+  /* 1. พื้นหลังลายพิมพ์เขียวสนามแบดมินตัน + แสงสปอตไลต์สเตเดียม */
   body,
   .main-wrapper {
-    background-color: #EDF3FA !important;
+    background-color: #E6EFF8 !important;
     background-image:
-      radial-gradient(circle at 90% 8%, rgba(0, 209, 255, 0.16) 0%, transparent 38%),
-      radial-gradient(circle at 10% 90%, rgba(250, 204, 21, 0.13) 0%, transparent 36%),
-      radial-gradient(circle at 50% 40%, rgba(19, 41, 82, 0.05) 0%, transparent 55%),
-      linear-gradient(rgba(8, 21, 46, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(8, 21, 46, 0.03) 1px, transparent 1px) !important;
-    background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px !important;
+      /* แสงสปอตไลต์ Cyan มุมขวาบน + Gold มุมซ้ายล่าง */
+      radial-gradient(ellipse 65% 45% at 88% 0%, rgba(0, 209, 255, 0.24) 0%, transparent 65%),
+      radial-gradient(ellipse 55% 45% at 12% 100%, rgba(250, 204, 21, 0.20) 0%, transparent 65%),
+      radial-gradient(ellipse 70% 35% at 50% -5%, rgba(8, 21, 46, 0.14) 0%, transparent 70%),
+      /* ลายเวกเตอร์คอร์ตแบดมินตัน + เส้นวิถีลูกขนไก่ (SVG) */
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600' viewBox='0 0 900 600'%3E%3Cg fill='none' stroke='%2308152E' stroke-opacity='0.055' stroke-width='1.5'%3E%3Crect x='140' y='80' width='620' height='360' rx='6' transform='rotate(-8 450 260)'/%3E%3Cline x1='450' y1='80' x2='450' y2='440' stroke-dasharray='6 6' transform='rotate(-8 450 260)'/%3E%3Cline x1='140' y1='115' x2='760' y2='115' transform='rotate(-8 450 260)'/%3E%3Cline x1='140' y1='405' x2='760' y2='405' transform='rotate(-8 450 260)'/%3E%3Cline x1='350' y1='80' x2='350' y2='440' transform='rotate(-8 450 260)'/%3E%3Cline x1='550' y1='80' x2='550' y2='440' transform='rotate(-8 450 260)'/%3E%3Cline x1='140' y1='260' x2='350' y2='260' transform='rotate(-8 450 260)'/%3E%3Cline x1='550' y1='260' x2='760' y2='260' transform='rotate(-8 450 260)'/%3E%3C/g%3E%3Cpath d='M 40 480 Q 380 40 860 220' fill='none' stroke='%2300D1FF' stroke-opacity='0.22' stroke-width='2.5' stroke-dasharray='10 8'/%3E%3Ccircle cx='860' cy='220' r='7' fill='%23FACC15' fill-opacity='0.55'/%3E%3Ccircle cx='860' cy='220' r='16' fill='none' stroke='%23FACC15' stroke-opacity='0.35' stroke-width='2'/%3E%3C/svg%3E"),
+      /* ไล่เฉดพื้นหลักให้ดูละมุน */
+      linear-gradient(145deg, #F4F8FC 0%, #E2ECF7 52%, #EBF2F9 100%) !important;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 900px 600px, 100% 100% !important;
+    background-position: center, center, top, right bottom, center !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
     background-attachment: fixed !important;
   }
 
   .content-area,
   #schedulePage {
     background: transparent !important;
+  }
+
+  /* 2. อัปเกรดการ์ดและ Dock ด้านบนเป็นกระจกฝ้า (Frosted Glass) ให้รับกับพื้นหลัง */
+  .card,
+  .kpi-card,
+  .bento-card:not(.bento-hero) {
+    background: rgba(255, 255, 255, 0.86) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 10px 30px rgba(8, 21, 46, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  }
+
+  header.topbar > .bw-public-dock {
+    background: rgba(255, 255, 255, 0.82) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border-top: none !important;
+    box-shadow: 0 12px 32px rgba(8, 21, 46, 0.1) !important;
   }
 </style>
 </head>
