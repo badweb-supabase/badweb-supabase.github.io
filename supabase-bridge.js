@@ -5707,3 +5707,416 @@ syncCompAliases_();
     }
   });
 })();
+
+/* ==========================================================================
+   BAD WEB — SCHEDULE PAGE COMPACT UPGRADE (TOOLS MENU + SLIM KPI + CARD MORE)
+   ========================================================================== */
+(function () {
+  if (!document.getElementById('bwScheduleCompactUpgradeStyle')) {
+    const st = document.createElement('style');
+    st.id = 'bwScheduleCompactUpgradeStyle';
+    st.textContent = `
+      /* 1) บีบแถบ KPI ด้านบนให้บางและประหยัดพื้นที่แนวตั้ง */
+      #schedulePage .tl-kpi-strip {
+        padding: 4px 8px !important;
+        margin-bottom: 10px !important;
+      }
+      #schedulePage .tl-kpi-item {
+        padding: 6px 12px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: baseline !important;
+        gap: 8px !important;
+        flex-wrap: wrap !important;
+      }
+      #schedulePage .tl-kpi-num {
+        font-size: 1.18rem !important;
+        line-height: 1.1 !important;
+      }
+      #schedulePage .tl-kpi-label {
+        font-size: 0.75rem !important;
+      }
+      #schedulePage .tl-progress-track {
+        width: 100% !important;
+        margin-top: 4px !important;
+        height: 6px !important;
+      }
+
+      /* 2) ปุ่มเมนูรวม "⚙️ เครื่องมือ" ส่วนหัวตารางแข่ง */
+      .bw-sched-tools-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+      .bw-sched-tools-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        min-height: 36px !important;
+        padding: 0 13px !important;
+        border-radius: 10px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1.5px solid #cbd5e1 !important;
+        font-size: 0.82rem !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+      }
+      .bw-sched-tools-btn:hover {
+        border-color: #1e3a8a !important;
+        background: #f8fafc !important;
+      }
+      .bw-sched-tools-menu {
+        display: none;
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        min-width: 210px;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 6px;
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+        z-index: 200;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .bw-sched-tools-menu.open {
+        display: flex;
+      }
+      .bw-sched-tools-menu > button {
+        width: 100% !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        border: none !important;
+        background: transparent !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        padding: 8px 10px !important;
+        min-height: 34px !important;
+        border-radius: 8px !important;
+        font-size: 0.8rem !important;
+        font-weight: 700 !important;
+      }
+      .bw-sched-tools-menu > button:hover {
+        background: #f1f5f9 !important;
+      }
+
+      /* 3) กระชับกล่องเลือกกรรมการในการ์ด และเปิด overflow ให้เมนู ⋮ ลอยพ้นขอบการ์ดได้ */
+      #scheduleTimelineContainer .match-card-tl {
+        overflow: visible !important;
+      }
+      #scheduleTimelineContainer .mc-assign-box {
+        padding: 5px 8px !important;
+        gap: 4px !important;
+      }
+
+      /* 4) จัดปุ่มท้ายการ์ดให้อยู่ 1 แถว + ปุ่มเมนู ⋮ */
+      #scheduleTimelineContainer .mc-foot-actions-only {
+        flex-wrap: nowrap !important;
+        gap: 5px !important;
+      }
+      .bw-mc-more-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+      .bw-mc-more-btn {
+        width: 30px !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 !important;
+        border-radius: 8px !important;
+        background: #f8fafc !important;
+        border: 1.5px solid #cbd5e1 !important;
+        color: #334155 !important;
+        font-size: 1rem !important;
+        font-weight: 900 !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      .bw-mc-more-btn:hover {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+      }
+      .bw-mc-more-menu {
+        display: none;
+        position: absolute;
+        bottom: calc(100% + 6px);
+        right: 0;
+        min-width: 155px;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 11px;
+        padding: 5px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+        z-index: 220;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .bw-mc-more-menu.open {
+        display: flex;
+      }
+      .bw-mc-more-menu > button {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 30px !important;
+        padding: 5px 9px !important;
+        margin: 0 !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        border-radius: 7px !important;
+        font-size: 0.76rem !important;
+        font-weight: 700 !important;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function closeAllSchedMenus_() {
+    document.querySelectorAll('.bw-sched-tools-menu.open, .bw-mc-more-menu.open').forEach(function (m) {
+      m.classList.remove('open');
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.bw-sched-tools-wrap, .bw-mc-more-wrap')) {
+      closeAllSchedMenus_();
+    }
+  });
+
+  function compactScheduleHeaderTools_() {
+    const header = document.querySelector('#schedulePage .page-header');
+    if (!header) return;
+    const btnBar = header.querySelector('.sm-nav-bar-styled') || header.children[1];
+    if (!btnBar) return;
+
+    let wrap = btnBar.querySelector('.bw-sched-tools-wrap');
+    let menu = wrap ? wrap.querySelector('.bw-sched-tools-menu') : null;
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'bw-sched-tools-wrap';
+      wrap.innerHTML =
+        '<button type="button" class="bw-sched-tools-btn">⚙️ เครื่องมือ ▾</button>' +
+        '<div class="bw-sched-tools-menu"></div>';
+      menu = wrap.querySelector('.bw-sched-tools-menu');
+      wrap.querySelector('.bw-sched-tools-btn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        const isOpen = menu.classList.contains('open');
+        closeAllSchedMenus_();
+        if (!isOpen) menu.classList.add('open');
+      });
+      menu.addEventListener('click', function () {
+        menu.classList.remove('open');
+      });
+      btnBar.appendChild(wrap);
+    }
+
+    const secondaryKeywords = ['ตั้งค่าวันแข่ง', 'กติกาการแข่ง', 'จัดลำดับบล็อก', 'พิมพ์ตาราง', 'เพิ่มคู่แข่งขัน'];
+    Array.from(btnBar.children).forEach(function (el) {
+      if (el.tagName !== 'BUTTON') return;
+      const txt = (el.textContent || '').trim();
+      if (secondaryKeywords.some(function (k) { return txt.indexOf(k) !== -1; })) {
+        menu.appendChild(el);
+      }
+    });
+  }
+
+  function compactScheduleCardFooters_() {
+    const container = document.getElementById('scheduleTimelineContainer');
+    if (!container) return;
+
+    container.querySelectorAll('.mc-foot-actions-only').forEach(function (foot) {
+      if (foot.dataset.bwMorePatched === '1') return;
+      const btns = Array.from(foot.querySelectorAll(':scope > button'));
+      if (btns.length < 5) return; // การ์ดที่จบแล้วมีแค่ 3 ปุ่ม ไม่ต้องยุบ
+
+      const moveList = btns.filter(function (b) {
+        const txt = (b.textContent || '').trim();
+        return txt.indexOf('ตกค้าง') !== -1 ||
+               txt.indexOf('เลื่อน') !== -1 ||
+               txt.indexOf('แก้ไข') !== -1 ||
+               txt === 'ลบ';
+      });
+      if (!moveList.length) return;
+
+      foot.dataset.bwMorePatched = '1';
+      const wrap = document.createElement('div');
+      wrap.className = 'bw-mc-more-wrap';
+      wrap.innerHTML =
+        '<button type="button" class="bw-mc-more-btn" title="ตัวเลือกเพิ่มเติม">⋮</button>' +
+        '<div class="bw-mc-more-menu"></div>';
+
+      const moreBtn = wrap.querySelector('.bw-mc-more-btn');
+      const moreMenu = wrap.querySelector('.bw-mc-more-menu');
+
+      moreBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const isOpen = moreMenu.classList.contains('open');
+        closeAllSchedMenus_();
+        if (!isOpen) moreMenu.classList.add('open');
+      });
+
+      moreMenu.addEventListener('click', function (e) {
+        e.stopPropagation();
+        moreMenu.classList.remove('open');
+      });
+
+      moveList.forEach(function (b) {
+        moreMenu.appendChild(b);
+      });
+      foot.appendChild(wrap);
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    setTimeout(compactScheduleHeaderTools_, 350);
+    setTimeout(compactScheduleHeaderTools_, 950);
+    setTimeout(compactScheduleCardFooters_, 400);
+
+    const tl = document.getElementById('scheduleTimelineContainer');
+    if (tl) {
+      new MutationObserver(function () {
+        compactScheduleCardFooters_();
+      }).observe(tl, { childList: true, subtree: true });
+    }
+  });
+})();
+
+/* ==========================================================================
+   BAD WEB — SCHEDULE QUICK STATUS FILTER BAR (ALL / LIVE / QUEUE / DEFERRED / DONE)
+   ========================================================================== */
+(function () {
+  let activeStatusFilter = 'ALL';
+
+  if (!document.getElementById('bwSchedQuickFilterStyle')) {
+    const st = document.createElement('style');
+    st.id = 'bwSchedQuickFilterStyle';
+    st.textContent = `
+      #bwSchedQuickFilterBar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin: 0 0 10px;
+      }
+      .bw-qf-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1.5px solid #cbd5e1;
+        background: #ffffff;
+        color: #334155;
+        font-size: 0.78rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.14s ease;
+      }
+      .bw-qf-pill:hover {
+        border-color: #1e3a8a;
+        background: #f8fafc;
+      }
+      .bw-qf-pill.active {
+        background: #0f172a;
+        color: #facc15;
+        border-color: #0f172a;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+      }
+      .bw-qf-cnt {
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 0.7rem;
+        font-weight: 900;
+      }
+      .bw-qf-pill.active .bw-qf-cnt {
+        background: rgba(250, 204, 21, 0.2);
+        color: #facc15;
+      }
+      #scheduleTimelineContainer .match-card-tl.bw-qf-hidden {
+        display: none !important;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function detectCardStatus_(card) {
+    const txt = (card.textContent || '').replace(/\s+/g, ' ');
+    if (txt.includes('กำลังแข่งขัน')) return 'LIVE';
+    if (txt.includes('ตกค้าง') || txt.includes('เลื่อนแข่ง')) return 'DEFERRED';
+    if (txt.includes('จบการแข่งขันแล้ว')) return 'DONE';
+    return 'QUEUE';
+  }
+
+  function applyQuickFilter_() {
+    const tl = document.getElementById('scheduleTimelineContainer');
+    if (!tl) return;
+
+    const cards = Array.from(tl.querySelectorAll('.match-card-tl'));
+    const counts = { ALL: cards.length, LIVE: 0, QUEUE: 0, DEFERRED: 0, DONE: 0 };
+
+    cards.forEach(function (card) {
+      const st = detectCardStatus_(card);
+      counts[st]++;
+      const show = activeStatusFilter === 'ALL' || st === activeStatusFilter;
+      card.classList.toggle('bw-qf-hidden', !show);
+    });
+
+    const bar = document.getElementById('bwSchedQuickFilterBar');
+    if (bar) {
+      bar.querySelectorAll('.bw-qf-pill').forEach(function (btn) {
+        const key = btn.getAttribute('data-qf');
+        btn.classList.toggle('active', key === activeStatusFilter);
+        const cntEl = btn.querySelector('.bw-qf-cnt');
+        if (cntEl) cntEl.textContent = String(counts[key] || 0);
+      });
+    }
+  }
+
+  function ensureQuickFilterBar_() {
+    const page = document.getElementById('schedulePage');
+    const tl = document.getElementById('scheduleTimelineContainer');
+    if (!page || !tl) return;
+
+    if (!document.getElementById('bwSchedQuickFilterBar')) {
+      const bar = document.createElement('div');
+      bar.id = 'bwSchedQuickFilterBar';
+      bar.innerHTML =
+        '<button type="button" class="bw-qf-pill active" data-qf="ALL">ทั้งหมด <span class="bw-qf-cnt">0</span></button>' +
+        '<button type="button" class="bw-qf-pill" data-qf="LIVE">🟢 กำลังแข่ง <span class="bw-qf-cnt">0</span></button>' +
+        '<button type="button" class="bw-qf-pill" data-qf="QUEUE">⏳ คิวรอ <span class="bw-qf-cnt">0</span></button>' +
+        '<button type="button" class="bw-qf-pill" data-qf="DEFERRED">🔴 ตกค้าง <span class="bw-qf-cnt">0</span></button>' +
+        '<button type="button" class="bw-qf-pill" data-qf="DONE">✅ จบแล้ว <span class="bw-qf-cnt">0</span></button>';
+
+      bar.addEventListener('click', function (e) {
+        const btn = e.target.closest('.bw-qf-pill');
+        if (!btn) return;
+        activeStatusFilter = btn.getAttribute('data-qf') || 'ALL';
+        applyQuickFilter_();
+      });
+
+      tl.parentNode.insertBefore(bar, tl);
+    }
+    applyQuickFilter_();
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    setTimeout(ensureQuickFilterBar_, 450);
+    setTimeout(ensureQuickFilterBar_, 1100);
+
+    const tl = document.getElementById('scheduleTimelineContainer');
+    if (tl) {
+      new MutationObserver(function () {
+        ensureQuickFilterBar_();
+      }).observe(tl, { childList: true, subtree: true });
+    }
+  });
+})();
+
