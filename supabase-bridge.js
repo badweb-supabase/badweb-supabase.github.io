@@ -5490,7 +5490,7 @@ syncCompAliases_();
       window.renderAllViews._sm20Hooked = true;
     }
 
-    if (typeof window.navigateTo === 'function' && !window.navigateTo._sm20Hooked) {
+   if (typeof window.navigateTo === 'function' && !window.navigateTo._sm20Hooked) {
       const origNav = window.navigateTo;
       window.navigateTo = function() {
         const res = origNav.apply(this, arguments);
@@ -5499,7 +5499,10 @@ syncCompAliases_();
       };
       window.navigateTo._sm20Hooked = true;
     }
- /* ==========================================================================
+  });
+})();
+
+/* ==========================================================================
    BAD WEB — AUTO SORT PLAYERS + STATUS TIMESTAMPS + CLEAN QUEUE NUMBER
    ========================================================================== */
 (function () {
