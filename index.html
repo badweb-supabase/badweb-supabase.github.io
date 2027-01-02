@@ -1047,22 +1047,21 @@
   }
 </style>
 <style id="bwSignatureBg">
-  /* 1. พื้นหลังลายพิมพ์เขียวสนามแบดมินตัน + แสงสปอตไลต์สเตเดียม */
+  /* 1. พื้นหลังสเตเดียม + แถบแสงเชื่อมจาก Sidebar + ลายคอร์ตแบดมินตันชัดขึ้น */
   body,
   .main-wrapper {
-    background-color: #E6EFF8 !important;
+    background-color: #DCE8F5 !important;
     background-image:
-      /* แสงสปอตไลต์ Cyan มุมขวาบน + Gold มุมซ้ายล่าง */
-      radial-gradient(ellipse 65% 45% at 88% 0%, rgba(0, 209, 255, 0.24) 0%, transparent 65%),
-      radial-gradient(ellipse 55% 45% at 12% 100%, rgba(250, 204, 21, 0.20) 0%, transparent 65%),
-      radial-gradient(ellipse 70% 35% at 50% -5%, rgba(8, 21, 46, 0.14) 0%, transparent 70%),
-      /* ลายเวกเตอร์คอร์ตแบดมินตัน + เส้นวิถีลูกขนไก่ (SVG) */
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='600' viewBox='0 0 900 600'%3E%3Cg fill='none' stroke='%2308152E' stroke-opacity='0.055' stroke-width='1.5'%3E%3Crect x='140' y='80' width='620' height='360' rx='6' transform='rotate(-8 450 260)'/%3E%3Cline x1='450' y1='80' x2='450' y2='440' stroke-dasharray='6 6' transform='rotate(-8 450 260)'/%3E%3Cline x1='140' y1='115' x2='760' y2='115' transform='rotate(-8 450 260)'/%3E%3Cline x1='140' y1='405' x2='760' y2='405' transform='rotate(-8 450 260)'/%3E%3Cline x1='350' y1='80' x2='350' y2='440' transform='rotate(-8 450 260)'/%3E%3Cline x1='550' y1='80' x2='550' y2='440' transform='rotate(-8 450 260)'/%3E%3Cline x1='140' y1='260' x2='350' y2='260' transform='rotate(-8 450 260)'/%3E%3Cline x1='550' y1='260' x2='760' y2='260' transform='rotate(-8 450 260)'/%3E%3C/g%3E%3Cpath d='M 40 480 Q 380 40 860 220' fill='none' stroke='%2300D1FF' stroke-opacity='0.22' stroke-width='2.5' stroke-dasharray='10 8'/%3E%3Ccircle cx='860' cy='220' r='7' fill='%23FACC15' fill-opacity='0.55'/%3E%3Ccircle cx='860' cy='220' r='16' fill='none' stroke='%23FACC15' stroke-opacity='0.35' stroke-width='2'/%3E%3C/svg%3E"),
-      /* ไล่เฉดพื้นหลักให้ดูละมุน */
-      linear-gradient(145deg, #F4F8FC 0%, #E2ECF7 52%, #EBF2F9 100%) !important;
-    background-size: 100% 100%, 100% 100%, 100% 100%, 900px 600px, 100% 100% !important;
-    background-position: center, center, top, right bottom, center !important;
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat !important;
+      /* แถบสปอตไลต์สเตเดียมด้านบน เชื่อมโทนสีกับ Sidebar */
+      radial-gradient(ellipse 80% 340px at 50% -80px, rgba(8, 21, 46, 0.22) 0%, transparent 72%),
+      radial-gradient(circle at 92% 6%, rgba(0, 209, 255, 0.34) 0%, transparent 34%),
+      radial-gradient(circle at 8% 92%, rgba(250, 204, 21, 0.26) 0%, transparent 36%),
+      /* เส้นเฉียงสปีดคอร์ต + ลายพิมพ์เขียวสนามแบดมินตัน */
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='420' viewBox='0 0 640 420'%3E%3Cg fill='none' stroke='%2308152E' stroke-opacity='0.095' stroke-width='1.6'%3E%3Crect x='70' y='55' width='500' height='290' rx='6' transform='rotate(-7 320 200)'/%3E%3Cline x1='320' y1='55' x2='320' y2='345' stroke-dasharray='6 5' transform='rotate(-7 320 200)'/%3E%3Cline x1='70' y1='86' x2='570' y2='86' transform='rotate(-7 320 200)'/%3E%3Cline x1='70' y1='314' x2='570' y2='314' transform='rotate(-7 320 200)'/%3E%3Cline x1='240' y1='55' x2='240' y2='345' transform='rotate(-7 320 200)'/%3E%3Cline x1='400' y1='55' x2='400' y2='345' transform='rotate(-7 320 200)'/%3E%3Cline x1='70' y1='200' x2='240' y2='200' transform='rotate(-7 320 200)'/%3E%3Cline x1='400' y1='200' x2='570' y2='200' transform='rotate(-7 320 200)'/%3E%3C/g%3E%3Cpath d='M 20 340 Q 270 10 610 140' fill='none' stroke='%2300D1FF' stroke-opacity='0.34' stroke-width='2.4' stroke-dasharray='9 7'/%3E%3Ccircle cx='610' cy='140' r='6' fill='%23FACC15' fill-opacity='0.8'/%3E%3Ccircle cx='610' cy='140' r='14' fill='none' stroke='%23FACC15' stroke-opacity='0.45' stroke-width='1.8'/%3E%3C/svg%3E"),
+      linear-gradient(150deg, #E8F1FA 0%, #D5E4F3 50%, #E4EEF8 100%) !important;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 640px 420px, 100% 100% !important;
+    background-position: top, right top, left bottom, right top, center !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat, no-repeat !important;
     background-attachment: fixed !important;
   }
 
@@ -1071,24 +1070,36 @@
     background: transparent !important;
   }
 
-  /* 2. อัปเกรดการ์ดและ Dock ด้านบนเป็นกระจกฝ้า (Frosted Glass) ให้รับกับพื้นหลัง */
-  .card,
+  /* 2. การ์ดกระจกฝ้าเฉพาะการ์ดโทนสว่าง (เว้นการ์ด Live TV, คุมสนาม, กรรมการ) */
   .kpi-card,
-  .bento-card:not(.bento-hero) {
-    background: rgba(255, 255, 255, 0.86) !important;
+  .bento-card:not(.bento-hero):not(.live-match-card):not(.lux-live-card):not(.bw-live-card),
+  .card:not(.live-match-card):not(.lux-live-card):not(.bw-live-card):not(.lcc-pro-card) {
+    background: rgba(255, 255, 255, 0.88) !important;
     backdrop-filter: blur(12px) !important;
     -webkit-backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.9) !important;
-    box-shadow: 0 10px 30px rgba(8, 21, 46, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 10px 28px rgba(8, 21, 46, 0.07) !important;
   }
 
+  /* คืนสีเข้มให้การ์ดในจอคะแนนสดทุกใบ */
+  #liveScoreboardContainer > div,
+  #liveScoreboardContainer .card,
+  .live-match-card,
+  .lux-live-card,
+  .bw-live-card {
+    background: linear-gradient(145deg, #0B152B 0%, #102042 100%) !important;
+    border: 1px solid rgba(0, 209, 255, 0.25) !important;
+    color: #F8FAFC !important;
+  }
+
+  /* Dock ด้านบนแบบกระจกใสรับแสงสเตเดียม */
   header.topbar > .bw-public-dock {
-    background: rgba(255, 255, 255, 0.82) !important;
+    background: rgba(255, 255, 255, 0.84) !important;
     backdrop-filter: blur(16px) !important;
     -webkit-backdrop-filter: blur(16px) !important;
     border: 1px solid rgba(255, 255, 255, 0.95) !important;
     border-top: none !important;
-    box-shadow: 0 12px 32px rgba(8, 21, 46, 0.1) !important;
+    box-shadow: 0 12px 30px rgba(8, 21, 46, 0.12) !important;
   }
 </style>
 </head>
